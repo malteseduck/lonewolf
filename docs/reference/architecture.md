@@ -83,7 +83,8 @@ tools/
                             shared/ink.js; the map editor loads it too: ADR 0021)
   map-editor.html           the map steps' page (docs/reference/map-upscale.md), shown only inside the dashboard
   herdr.py                  Send to Herdr (ADR 0036): a Claude Code tab in the book's Herdr Desktop space, the
-                            prompt sent once Claude is ready, its state and screen read (api/admin/herdr)
+                            prompt sent once Claude is ready, its state and screen read (api/admin/herdr);
+                            the map's repaint as an agy tab (ADR 0004, api/map/<book>/agy/<n>)
   plates_file.py            reads and writes assets/plates/plates.json in its layout; the owner's pictures from the
                             picture sheet (api/admin/plate)
   art_sources.py            art/sources.json: each art/ picture's link (ADR 0038); what is here, what can be

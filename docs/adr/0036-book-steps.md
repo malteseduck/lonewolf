@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-13 (order); offered steps 2026-10-14; scripts first 2026-10-14
-- Amended: 2026-11-16
+- Amended: 2026-11-17
 
 ## Context
 
@@ -52,10 +52,11 @@ everything; but a draft that flags every section is just as pointless (2026-10-1
 - **Copy prompt** stays beside each script, as the refinement: the agent starts from the script's
   draft; the owner pastes the prompt into a session of their choosing. Beside it, **Send to Herdr**
   opens a Claude Code tab in the book's Herdr Desktop space (or picks an idle one there), sends the
-  prompt once Claude is ready, and shows its state and reply on the dashboard.
+  prompt once Claude is ready, and shows its state and reply on the dashboard. The map's repaint
+  (step 7) sends to an agy tab instead (ADR 0004).
 - A fresh checkout is set up from the dashboard: a Setup panel checks and installs each tool (uv,
   npm), and downloads the tools' own files (Real-ESRGAN, OCR models) behind a gated button.
-- The map's Gemini repaint stays the owner's manual hand-off (no paid API).
+- The map's Gemini repaint is started by the owner, by hand or through agy (no paid API).
 - **Test play is driven in Node, the browser only spot-checks** (2026-10-23). After the walk, the
   agent checks the book with the engine in Node, as `walk_book.mjs` loads it (no server): each
   section's text beside what the engine reads from it, then scripted checks of the gates, draws,
@@ -89,3 +90,4 @@ everything; but a draft that flags every section is just as pointless (2026-10-1
   play-through spent most of its effort clicking through the page).
 - 2026-11-16: Send to Herdr added beside Copy prompt: Herdr Desktop's own commands open the tab and
   start Claude, so the session stays visible and reusable (owner).
+- 2026-11-17: the map editor's step 7 sends to agy rather than Claude Code (owner, ADR 0004).

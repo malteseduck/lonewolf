@@ -1,5 +1,6 @@
 """Herdr Desktop for the dashboard's "Send to Herdr" (ADR 0036): a Claude Code tab in the book's space,
-the prompt sent once Claude is ready, and its state and screen read back.
+the prompt sent once Claude is ready, and its state and screen read back. The map editor's repaint (step 7,
+ADR 0004) opens an agy (Antigravity CLI) tab instead, its prompt given on its command line.
 
 Two programs of the desktop app do it: herdr-app (the window: spaces and tabs, `herdr-app commands`) and
 herdr-core (the terminals behind them: send, get, read; `herdr-core --help`). Every call to either is in
@@ -21,9 +22,10 @@ _PROGRAMS = os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Programs')
 APP = os.environ.get('HERDR_APP') or os.path.join(_PROGRAMS, 'herdr-app', 'herdr-app.exe')
 CORE = os.environ.get('HERDR_CORE') or os.path.join(_PROGRAMS, 'herdr-core', 'herdr-core.exe')
 CLAUDE = ['claude']
+AGY = os.environ.get('AGY') or os.path.join(os.environ.get('LOCALAPPDATA', ''), 'agy', 'bin', 'agy.exe')
 READY_WAIT = 60      # seconds for a new Claude to say it is ready
 LONG = 20000         # a prompt longer than this goes by file: Windows caps a command line at 32767 characters
-TERMINAL = re.compile(r't\d{1,6}\Z')
+TERMINAL = re.compile(r't[0-9a-z]{1,8}\Z')  # Herdr's own ids: t1 ... t1f, t1g
 STEP = re.compile(r'[A-Za-z0-9_-]{1,40}\Z')
 
 
@@ -57,6 +59,10 @@ def found():
     return os.path.isfile(APP) and os.path.isfile(CORE)
 
 
+def agy_found():
+    return os.path.isfile(AGY)
+
+
 def space_name(book):
     return f'LW {book}'
 
@@ -79,6 +85,12 @@ def claudes(book, listing=None):
             if t.get('app') == 'claude-code' and TERMINAL.match(str(t.get('terminal')))]
 
 
+def in_space(book, t, listing=None):
+    """Whether terminal t is in the book's space, whatever runs in it (Claude, or agy for a repaint)."""
+    s = _space(book, listing)
+    return any(x.get('terminal') == t for tab in (s or {}).get('tabs', []) for x in tab.get('terminals', []))
+
+
 def status():
     """For the dashboard: whether Herdr is there, and every book space's Claude tabs."""
     if not found():
@@ -91,11 +103,11 @@ def status():
                                       for s in listing if str(s.get('name', '')).startswith('LW ')]}
 
 
-def open_tab(book, step):
-    """A new tab running Claude in the book's space (made if missing), in the background. Its terminal."""
+def open_tab(book, step, argv=None):
+    """A new tab running Claude (or argv) in the book's space (made if missing), in the background. Its terminal."""
     if not STEP.match(book) or not STEP.match(step):
         raise HerdrError('not a book or step name')
-    rest = ['--folder', ROOT, '--argv', json.dumps(CLAUDE), '--focus', 'false']
+    rest = ['--folder', ROOT, '--argv', json.dumps(argv or CLAUDE), '--focus', 'false']
     s = _space(book)
     if s:
         got = _call(APP, ['do', 'tab.new', '--space', s['id'], '--name', step, *rest])

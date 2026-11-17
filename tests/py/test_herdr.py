@@ -17,6 +17,7 @@ class FakeHerdr:
 
     def __init__(self):
         self.spaces, self.states, self.sent, self.calls, self.n = [], {}, [], [], 0
+        self.name = lambda n: f't{n}'
 
     def __call__(self, exe, args, timeout=30):
         self.calls.append((os.path.basename(exe), list(args)))
@@ -25,7 +26,7 @@ class FakeHerdr:
         if args[:2] in (['do', 'space.new'], ['do', 'tab.new']):
             o = dict(zip(args[2::2], args[3::2]))
             self.n += 1
-            t = f't{self.n}'
+            t = self.name(self.n)
             self.states[t] = None  # Claude still starting
             term = {'terminal': t, 'app': 'claude-code', 'status': 'idle'}
             if args[1] == 'space.new':
@@ -95,6 +96,12 @@ def test_a_busy_tab_is_refused_and_a_long_prompt_goes_by_file(fake):
     os.remove(path)
 
 
+def test_herdrs_terminal_ids_with_letters_are_taken(fake):
+    fake.name = lambda n: 't1g'  # Herdr names terminals t1 ... t1f, t1g: not digits only
+    assert herdr.open_tab('28thos', 'repaint-3') == 't1g' and herdr.in_space('28thos', 't1g')
+    assert not herdr.TERMINAL.match('t1g;x') and not herdr.TERMINAL.match('1g') and not herdr.TERMINAL.match('t')
+
+
 def test_a_read_drops_the_blank_rows_between_reply_and_footer(monkeypatch):
     monkeypatch.setattr(herdr, '_call', lambda exe, args, timeout=30: {'text': '\n reply\n\n\n  \n\n footer\n\n'})
     assert herdr.read('t1') == 'reply\n\n footer'
@@ -148,6 +155,61 @@ def test_the_panel_replies_answers_a_dialog_and_stops_claude(root, fake):  # noq
     assert st == 200 and fake.states[t] == 'idle'
     st, got = jsend('POST', '/api/admin/herdr/reply', {'book': '25totw', 'terminal': 't99', 'text': 'x'})
     assert st == 404
+
+
+def _round_ready(root, code='28thos', n=2):  # noqa: F811
+    """A book at step 7: its lettered map, round n's prompt, and the example pair."""
+    from test_serve import book, write
+    d = book(root, code)
+    write(str(d / 'work' / 'map-2k-lettered.jpg'), 'jpg')
+    write(str(root / 'maps' / code / 'rounds' / f'prompt-{n}.txt'), 'paint it')
+    for f in ('map-2k-lettered.jpg', serve.EXAMPLE_LIGHT):
+        write(str(root / 'data' / 'projectaon' / serve.EXAMPLE_BOOK / 'work' / f), 'jpg')
+    return d
+
+
+def test_step_7_sends_the_round_to_agy_with_the_three_pictures_and_the_prompt(root, fake, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(herdr, 'agy_found', lambda: True)
+    d = _round_ready(root)
+    st, got = jsend('POST', '/api/map/28thos/agy/2')
+    assert st == 200 and got['terminal'] == 't1' and got['file'] == 'agy-2.png'
+    args = fake.calls[-1][1]
+    argv = json.loads(args[args.index('--argv') + 1])
+    assert argv[0] == herdr.AGY and argv[1] == '-i' and args[args.index('--tab') + 1] == 'repaint-2'
+    text = argv[2]
+    ex = os.path.join(str(root), 'data', 'projectaon', serve.EXAMPLE_BOOK, 'work')
+    order = [os.path.join(ex, 'map-2k-lettered.jpg'), os.path.join(ex, serve.EXAMPLE_LIGHT),
+             os.path.join(str(d), 'work', 'map-2k-lettered.jpg')]
+    assert all(p in text for p in order) and [text.index(p) for p in order] == sorted(text.index(p) for p in order)
+    assert os.path.join(str(root), 'maps', '28thos', 'rounds', 'prompt-2.txt') in text
+    assert os.path.join(str(d), 'work', 'agy-2.png') in text and '\n' not in text
+    # a round that has its picture, or has no prompt yet, is not sent
+    write_round = d / 'work' / 'map-gemini-2.png'
+    write_round.write_bytes(b'\x89PNG')
+    assert jsend('POST', '/api/map/28thos/agy/2')[0] == 409
+    assert jsend('POST', '/api/map/28thos/agy/3')[0] == 404
+    write_round.unlink()
+    monkeypatch.setattr(herdr, 'agy_found', lambda: False)
+    st, got = jsend('POST', '/api/map/28thos/agy/2')
+    assert st == 404 and 'agy' in got['error']
+
+
+def test_agys_picture_is_taken_as_the_round_by_its_bytes(root, monkeypatch):  # noqa: F811
+    d = _round_ready(root)
+    assert jsend('GET', '/api/map/28thos/agy/2')[1] == {'size': 0}
+    assert jsend('POST', '/api/map/28thos/agy/2/take')[0] == 404
+    staged = d / 'work' / 'agy-2.png'
+    staged.write_bytes(b'not an image')
+    assert jsend('POST', '/api/map/28thos/agy/2/take')[0] == 400
+    jpeg = b'\xff\xd8\xff' + b'0' * 20  # saved under .png, a JPEG inside: kept as what it is
+    staged.write_bytes(jpeg)
+    st, got = jsend('GET', '/api/map/28thos/agy/2')
+    assert st == 200 and got['size'] == len(jpeg) and got['mtime']
+    st, got = jsend('POST', '/api/map/28thos/agy/2/take')
+    assert st == 200 and got == {'saved': 'map-gemini-2.jpg', 'size': len(jpeg)}
+    assert (d / 'work' / 'map-gemini-2.jpg').read_bytes() == jpeg and not staged.exists()
+    staged.write_bytes(jpeg)  # the round has its picture now: not replaced
+    assert jsend('POST', '/api/map/28thos/agy/2/take')[0] == 409
 
 
 def test_herdr_missing_or_failing_is_said(root, monkeypatch):  # noqa: F811

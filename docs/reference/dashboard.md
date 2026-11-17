@@ -361,3 +361,8 @@ the browser's storage, so reloading the dashboard reopens the panel and goes on 
 `%LOCALAPPDATA%\Programs` (or `HERDR_APP`, `HERDR_CORE`). A prompt over 20,000 characters is saved to a
 temporary file and Claude is asked to read it, as Windows caps a command line. The endpoints are
 `api/admin/herdr` (`tools/serve.py`'s docstring); `python tools/herdr.py status` lists the book spaces' Claude tabs.
+
+The map editor's step 7 **Send to Herdr** is the one that is not Claude (ADR 0004): it opens an agy tab
+(`%LOCALAPPDATA%\agy\bin\agy.exe`, or `AGY`) with its request on agy's command line, and follows it in the same
+panel (`followHerdr`); the round's picture, not the tab's state, says it is done
+(`docs/reference/map-upscale.md`). Reply and Stop reach any tab in the book's space, agy's included.

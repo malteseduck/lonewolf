@@ -39,6 +39,12 @@ Static files as `python -m http.server` serves them, from the project root, plus
                                       ?undo=1 removes it. Drafting again removes it too
     POST /api/map/<book>/gemini/<n>   body: the round's image (png, jpeg or webp, up to 30 MB), saved
                                       as work/map-gemini-<n>.<ext>; 409 if there is one, unless ?force=1
+    POST /api/map/<book>/agy/<n>      step 7's Send to Herdr (ADR 0004): an agy tab in the book's Herdr space
+                                      repaints round n from the example pair, the lettered map and
+                                      prompt-<n>.txt, saving work/agy-<n>.png; {terminal, file}. 409 if
+                                      the round has its picture, 404 with no prompt, lettered map or agy
+    GET  /api/map/<book>/agy/<n>      that file's {size, mtime} ({size: 0} until it is there)
+    POST /api/map/<book>/agy/<n>/take it becomes work/map-gemini-<n>.<ext>, the type read from its bytes
     POST /api/map/<book>/clear-rounds every Gemini round gone (work/map-gemini-*, map-check-*/, and the
                                       prompts, maps/<book>/rounds/prompt-*),
                                       so the next is round 1 again; map-4k.webp and its backups stay. 409 while a job runs
@@ -465,6 +471,41 @@ def _example():
 EXAMPLE_LIGHT = 'map-gemini-8-light.jpg'
 
 
+def agy_text(book, d, n):
+    """Step 7's request to agy (ADR 0004): the pictures by path in the chat's order, the round's prompt passed to
+    its image tool unchanged, the picture saved where the editor looks. One line: it goes on agy's command line."""
+    w = os.path.join(d, 'work')
+    ex = os.path.join(ROOT, 'data', 'projectaon', EXAMPLE_BOOK, 'work')
+    pics = ([(os.path.join(ex, 'map-2k-lettered.jpg'), 'example before'), (os.path.join(ex, EXAMPLE_LIGHT), 'example after')]
+            if book != EXAMPLE_BOOK else []) + [(os.path.join(w, 'map-2k-lettered.jpg'), 'the map to repaint')]
+    listed = '; '.join(f'{i}. {p} ({what})' for i, (p, what) in enumerate(pics, 1))
+    return (f'This is an image-editing job for the map editor, book {book}, round {n}. Use your image generation tool '
+            f'(the Gemini image model); do not write code or edit any file by hand. Give the image tool these pictures '
+            f'as input, in this order: {listed}. The instructions for the image tool are in '
+            f'{os.path.join(_rounds_dir(book), f"prompt-{n}.txt")}: read that file and pass its text to the image tool '
+            f'unchanged, as the prompt. Make one picture and save it as {os.path.join(w, f"agy-{n}.png")}, at the '
+            f'full size the image tool gives. Then reply with only the width and height in pixels.')
+
+
+def agy_take(d, n):
+    """work/agy-<n>.png made round n's picture, its type read from its bytes. (code, answer)."""
+    w = _work(d)
+    src = os.path.join(w, f'agy-{n}.png')
+    if not os.path.isfile(src):
+        return 404, {'error': f'no agy-{n}.png yet'}
+    if _gemini_files(d, n):
+        return 409, {'error': f'map-gemini-{n} exists'}
+    with open(src, 'rb') as f:
+        head = f.read(12)
+    ext = next((e for e, magic in IMG_TYPES.values() if head.startswith(magic)), None)
+    if not ext or (ext == 'webp' and head[8:12] != b'WEBP'):
+        return 400, {'error': f'agy-{n}.png is not a PNG, JPEG or WebP picture'}
+    name = f'map-gemini-{n}.{ext}'
+    size = os.path.getsize(src)
+    os.replace(src, os.path.join(w, name))
+    return 200, {'saved': name, 'size': size}
+
+
 def map_commands(step, book, q):
     """(argv lists a step runs in order, None, 0), or (None, error, http code)."""
     d = f'data/projectaon/{book}'
@@ -859,6 +900,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, map_state(d))
         if method == 'POST' and len(parts) == 3 and parts[1] == 'gemini' and re.fullmatch(r'\d{1,3}', parts[2]):
             return self._map_upload(d, int(parts[2]), q)
+        if len(parts) in (3, 4) and parts[1] == 'agy' and re.fullmatch(r'\d{1,3}', parts[2]):
+            return self._map_agy(method, parts[0], d, int(parts[2]), parts[3:])
         if method == 'POST' and parts[1:] == ['clear-rounds']:
             if not _job_lock.acquire(blocking=False):  # a check or finish may be reading the round
                 return self._json(409, {'error': f'busy: {_job[0]} is running'})
@@ -1011,8 +1054,8 @@ class Handler(SimpleHTTPRequestHandler):
                 book, t, text = (str(body.get(k) or '') for k in ('book', 'terminal', 'text'))
                 if not herdr.STEP.match(book) or not herdr.TERMINAL.match(t) or (parts[1] == 'reply' and not text.strip()):
                     return self._json(400, {'error': 'expected book, terminal' + (' and text' if parts[1] == 'reply' else '')})
-                if t not in {c['terminal'] for c in herdr.claudes(book)}:
-                    return self._json(404, {'error': f'no Claude tab {t} in {herdr.space_name(book)}'})
+                if not herdr.in_space(book, t):
+                    return self._json(404, {'error': f'no tab {t} in {herdr.space_name(book)}'})
                 try:
                     herdr.reply(t, text) if parts[1] == 'reply' else herdr.stop(t)
                 except herdr.Busy as e:
@@ -1133,6 +1176,36 @@ class Handler(SimpleHTTPRequestHandler):
         finally:
             _job[0] = None
             _job_lock.release()
+
+    def _map_agy(self, method, book, d, n, rest):
+        """Step 7 through agy (ADR 0004): the tab opened, its picture watched for, then taken as the round."""
+        import herdr
+        if method == 'GET' and not rest:
+            f = os.path.join(_work(d), f'agy-{n}.png')
+            return self._json(200, {'size': os.path.getsize(f), 'mtime': os.path.getmtime(f)} if os.path.isfile(f) else {'size': 0})
+        if method == 'POST' and rest == ['take']:
+            return self._json(*agy_take(d, n))
+        if method != 'POST' or rest:
+            return self._json(404, {'error': 'nothing here'})
+        if _gemini_files(d, n):
+            return self._json(409, {'error': f'map-gemini-{n} exists'})
+        for need, what in ((os.path.join(_rounds_dir(book), f'prompt-{n}.txt'), f'no prompt-{n}.txt yet'),
+                           (os.path.join(_work(d), 'map-2k-lettered.jpg'), 'no map-2k-lettered.jpg yet: step 6')):
+            if not os.path.isfile(need):
+                return self._json(404, {'error': what})
+        if not herdr.agy_found():
+            return self._json(404, {'error': f'agy not found ({herdr.AGY})'})
+        if not herdr.found():
+            return self._json(404, {'error': f'Herdr Desktop not found ({herdr.APP})'})
+        stale = os.path.join(_work(d), f'agy-{n}.png')  # an earlier try's picture is not this one
+        if os.path.isfile(stale):
+            os.remove(stale)
+        try:
+            t = herdr.open_tab(book, f'repaint-{n}', [herdr.AGY, '-i', agy_text(book, d, n), '--add-dir', os.path.join(ROOT, 'data', 'projectaon')])
+        except herdr.HerdrError as e:
+            return self._json(502, {'error': str(e)})
+        _herdr_sends[t] = {'phase': 'sent'}
+        return self._json(200, {'terminal': t, 'file': f'agy-{n}.png'})
 
     def _map_upload(self, d, n, q):
         kind = IMG_TYPES.get((self.headers.get('Content-Type') or '').split(';')[0].strip().lower())

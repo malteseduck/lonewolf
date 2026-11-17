@@ -179,10 +179,16 @@ export async function sendToHerdr({ book, step, text, onDone }) {
   return r.j.phase === 'starting' ? 'Starting Claude in Herdr; the prompt follows once it is ready' : 'Sent to Claude in Herdr';
 }
 
+/* A tab the page opened itself (the map editor's agy repaint): the same panel follows it. */
+export function followHerdr({ book, terminal, label, onDone }) {
+  build();
+  follow(terminal, label, onDone, { book });
+}
+
 /* After a reload: the tab followed before it, panel and all, with the same onDone(label). */
 export function resumeHerdr(onDone) {
   const f = kept();
-  if (!f || !/^t\d{1,6}$/.test(f.t)) return keep(null);
+  if (!f || !/^t[0-9a-z]{1,8}$/.test(f.t)) return keep(null);
   build();
   follow(f.t, String(f.label || ''), onDone, f);
 }

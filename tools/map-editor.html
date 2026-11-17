@@ -305,6 +305,7 @@ async function init() {
   const want = params.get('bg');
   if (want && imageFiles().includes(want)) await setBg(want);
   fit(); refresh();
+  resumeAgy();
   const broken = loadLabels.broken || [];
   if (broken.length) {  // show which, selected and centred
     select(broken[0], true);
@@ -1213,7 +1214,7 @@ const STEPS = [
   { n: 6, short: 'Erase + letter', name: 'Erase and letter', bg: () => ['map-2k-lettered.jpg', 'map-2k-erased.jpg', 'map-2k.png'],
     text: 'Erase takes the place names out of the scan; Letter sets them again in the map font (Cabin, or the one maps/<book>/font.txt names). The result, map-2k-lettered.jpg, is the picture Gemini gets. Look at it: a letter joined to a line can survive as a fragment (tick clip on that label, or keep to protect something).' },
   { n: 7, short: 'Gemini', name: 'Gemini', bg: () => ['map-2k-lettered.jpg', 'map-2k.png'],
-    text: 'Start a new Gemini chat (Pro). Attach three pictures in this order: the example before (Book 1\'s lettered picture), the example after (its round 8), then this map\'s lettered picture; give it the prompt, then bring the result back here. Do not use edit prompts: each repaints the whole picture.' },
+    text: 'Send to Herdr opens agy in this book\'s Herdr space with the three pictures and the prompt; its picture becomes this round and Check runs on it, followed in the Herdr panel. Or by hand: start a new Gemini chat (Pro), attach three pictures in this order: the example before (Book 1\'s lettered picture), the example after (its round 8), then this map\'s lettered picture; give it the prompt, then bring the result back here. Do not use edit prompts: each repaints the whole picture.' },
   { n: 8, short: 'Check', name: 'Check', run: 'check', bg: () => [`map-check-${activeRound()}/aligned.png`, `map-gemini-${activeRound()}.jpg`, 'map-2k.png'],
     text: 'Lines Gemini\'s picture up with the scan and flags colour and shape changes, then reads its labels against the list. Open labels.png and compare every label by eye; the OCR diff, listed under the buttons, is only a hint (click a row to go to its label; its button ticks reset or fix). Tick reset on place names Gemini garbled, and fix on kept labels it garbled (title, captions, key), then Save.' },
   { n: 9, short: 'Finish', name: 'Finish', run: 'finish', bg: () => ['map-4k.webp', 'map-2k.png'],
@@ -1310,7 +1311,8 @@ ${runBtn('Find missed labels', 'data-do="missed"' + noRun, 'Saves, then asks Cla
       const have = !!files[`prompt-${rd}.txt`], rf = roundFile(rd);
       h += `<div class="row">${roundInput()}<span class="note">next free is ${nextFree()}${rf ? `; <span class="bad">map-gemini-${rd} exists</span>` : ''}</span>
 <button data-run data-do="copyprompt"${noRun}${tip('Copy prompt', 'Copies the Gemini prompt for this round (writing it first if needed), to paste into a new Gemini chat')}>Copy prompt${have ? '' : ' (writes it first)'}</button>
-<a href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini</a>
+<button data-run data-do="herdragy"${noRun || (rf ? ' disabled' : '')}${tip('Send to Herdr', 'Writes the prompt if needed, then opens agy in this book\'s Herdr space with the example pair, this map and the prompt; its picture becomes this round and Check runs on it. A panel follows the tab')}>Send to Herdr</button>
+${agyWatch ? `<span class="note">waiting for agy's round ${agyWatch.rd}...</span>` : ''}
 <button data-do="clearrounds"${S.rounds.length || Object.keys(files).some(k => /^(prompt|map-check)-\d+/.test(k)) ? '' : ' disabled'}${tip('Clear rounds', 'Deletes every Gemini round (its picture, prompt and check) and unticks reset, so the next round is round 1 again; the finished map-4k.webp and the earlier finishes stay')}>Clear rounds</button></div>
 <div class="row">${book === EXAMPLE_BOOK ? '' : EXAMPLE.map(([label, f], i) => `<figure class="pic"><img class="thumb" data-drag="${f}" src="/data/projectaon/${EXAMPLE_BOOK}/${f}" draggable="true"${tip(label, 'Drag this JPEG into the Gemini chat, or right-click and copy it')}><figcaption>${i + 1}. ${label}</figcaption></figure>`).join('')}
 ${files['map-2k-lettered.jpg'] ? `<figure class="pic"><img class="thumb" data-drag="work/map-2k-lettered.jpg" src="${at('map-2k-lettered.jpg')}?v=${mt('map-2k-lettered.jpg')}" draggable="true"${tip('This map', 'Drag this JPEG into the Gemini chat, or right-click and copy it. A 2048 px PNG with a long prompt was once refused; the JPEG goes through')}><figcaption>${book === EXAMPLE_BOOK ? '' : '3. '}This map</figcaption></figure>` : '<span class="bad">no map-2k-lettered.jpg yet: step 6</span>'}
@@ -1376,6 +1378,7 @@ $('panel').onclick = async e => {
   if (what === 'checked' || what === 'unchecked') return markChecked(what === 'checked');
   if (busy) return;
   if (what === 'copyprompt') return copyPrompt(b);
+  if (what === 'herdragy') return sendAgy(b);
   if (what === 'clearrounds') return clearRounds();
   await doStep(what, b);
 };
@@ -1537,26 +1540,88 @@ async function reloadBgAfter(what) {
 }
 
 // ---------- Gemini hand-off ----------
+// the round's prompt, written again after the labels or the book's style changed, but never once the round
+// has its picture: then the prompt is the record of what made it
+async function ensurePrompt(rd) {
+  if (dirtyNow() && !(await save())) return false;
+  const pm = mt(`prompt-${rd}.txt`);
+  if (!pm || (!roundFile(rd) && (pm < mt('labels.json') || pm < (mt('style.txt') || 0)))) {
+    const r = await runOne('prompt', `?round=${rd}`);
+    logs[7] = r;
+    if (!r.ok) { msg('Could not write the prompt', 6000); return false; }
+    await refreshState();
+  }
+  return true;
+}
 async function copyPrompt(btn) {
   const rd = curRound;
   setBusy(true, btn, 'prompt');
   try {
-    if (dirtyNow() && !(await save())) return;
-    // written again after the labels or the book's style changed, but never once the round has its
-    // picture: then the prompt is the record of what made it
-    const pm = mt(`prompt-${rd}.txt`);
-    if (!pm || (!roundFile(rd) && (pm < mt('labels.json') || pm < (mt('style.txt') || 0)))) {
-      const r = await runOne('prompt', `?round=${rd}`);
-      logs[7] = r;
-      if (!r.ok) { msg('Could not write the prompt', 6000); return; }
-      await refreshState();
-    }
+    if (!(await ensurePrompt(rd))) return;
     const t = await (await fetch(`${at(`prompt-${rd}.txt`)}?${Date.now()}`)).text();
     await copyText(t);
     msg(`Prompt for round ${rd} copied (${t.length} characters)`);
   } catch (e) { msg('Copy failed: ' + e.message, 6000); }
   finally { setBusy(false, btn); renderPanel(); }
 }
+// Send to Herdr (ADR 0004): agy repaints the round in a Herdr tab, followed in the Herdr panel; its picture,
+// once it has stopped growing, is taken as the round and Check runs on it. The watch survives a reload of
+// this tab only (sessionStorage): another dashboard tab must not take the picture and check it twice
+const AGY_KEY = 'lw-agy-watch';
+let agyWatch = null;  // {book, rd, size, mtime, until}
+async function sendAgy(btn) {
+  const rd = curRound;
+  if (roundFile(rd)) { msg(`map-gemini-${rd} exists: pick a free round`, 5000); return; }
+  setBusy(true, btn, 'prompt');
+  let r;
+  try {
+    if (!(await ensurePrompt(rd))) return;
+    r = await api(`agy/${rd}`, { method: 'POST' });
+  } finally { setBusy(false, btn); }
+  if (r.status !== 200) { msg('Send to Herdr: ' + (r.j.error || r.status), 7000); renderPanel(); return; }
+  const { followHerdr } = await import('./admin/herdr.js');
+  followHerdr({ book, terminal: r.j.terminal, label: `LW ${book} · repaint ${rd}` });
+  watchAgy({ book, rd, until: Date.now() + 30 * 60 * 1000 });
+  msg(`agy is painting round ${rd} in Herdr; Check runs when its picture arrives`, 6000);
+}
+function watchAgy(w) {
+  agyWatch = w;
+  try { sessionStorage.setItem(AGY_KEY, JSON.stringify(w)); } catch (e) { /* not kept over a reload */ }
+  renderPanel();
+  clearTimeout(watchAgy.timer);
+  watchAgy.timer = setTimeout(tickAgy, 4000);
+}
+function stopAgy(text) {
+  agyWatch = null; clearTimeout(watchAgy.timer);
+  try { sessionStorage.removeItem(AGY_KEY); } catch (e) { /* nothing kept */ }
+  if (text) msg(text, 7000);
+  renderPanel();
+}
+async function tickAgy() {
+  const w = agyWatch; if (!w || w.book !== book) return;
+  if (Date.now() > w.until) return stopAgy(`No picture from agy for round ${w.rd} after 30 minutes; bring it back by hand`);
+  const r = await api(`agy/${w.rd}`);
+  // taken only once two looks agree: agy may still be writing it
+  if (r.status === 200 && r.j.size && r.j.size === w.size && r.j.mtime === w.mtime) {
+    const t = await api(`agy/${w.rd}/take`, { method: 'POST' });
+    if (t.status !== 200) return stopAgy('Could not take agy\'s picture: ' + (t.j.error || t.status));
+    stopAgy();
+    received = t.j.saved; roundSet = true; curRound = w.rd;
+    await refreshState();
+    msg(`Saved ${t.j.saved} from agy (${Math.round(t.j.size / 1024)} KB): checking`, 4000);
+    await openStep(8);
+    await doStep('check');
+    return;
+  }
+  if (r.status === 200) { w.size = r.j.size; w.mtime = r.j.mtime; }
+  watchAgy(w);
+}
+function resumeAgy() {
+  let w = null;
+  try { w = JSON.parse(sessionStorage.getItem(AGY_KEY)); } catch (e) { /* none */ }
+  if (w && w.book === book && Number.isInteger(w.rd)) { watchAgy(w); import('./admin/herdr.js').then(m => m.resumeHerdr()); }
+}
+
 const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 async function upload(file) {
   const type = TYPES[file.type.replace('image/', '')] || TYPES[(file.name.split('.').pop() || '').toLowerCase()];
