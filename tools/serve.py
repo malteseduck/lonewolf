@@ -51,6 +51,16 @@ Static files as `python -m http.server` serves them, from the project root, plus
     GET  /api/admin/setup             what the tools need and have: tools/setup.py's status() (setup-<part> stages install)
     GET  /api/admin/jobs              the last ten jobs; GET /api/admin/jobs/<id>?from=n: its state and lines from n
     POST /api/admin/mark/<book>/<n>   book_status.py's done (or ?undo=1) for checklist step n
+    GET  /api/admin/herdr             Send to Herdr (tools/herdr.py, ADR 0036): {found, spaces: [{name, claudes}]}
+    POST /api/admin/herdr/send        {book, step, text, to: "new"|<terminal>}: a new Claude tab in the book's space
+                                      (the prompt follows once Claude is ready), or the prompt to an idle tab there.
+                                      {terminal, phase}. 502 with Herdr's error
+    GET  /api/admin/herdr/<terminal>  {phase: starting|sent|failed, error?, state, text: the end of its screen}
+    POST /api/admin/herdr/reply       {book, terminal, text}: the owner's own line from the panel, typed through a
+                                      dialog Claude shows; 409 while it works
+    POST /api/admin/herdr/stop        {book, terminal}: Claude's stop key
+    POST /api/admin/herdr/close      {book, terminal}: its tab closed, Claude ended; the space too with its last tab.
+                                      {closed: tab|space}; 404 for a terminal outside the book's space
     POST /api/admin/plate             the picture sheet: {book, enemy, image?: base64 WebP, link?, crop?, levels?, flip?, remove?};
                                       the owner's picture for one enemy, saved as art/plates/<book>/<slug>.webp and
                                       written into assets/plates/plates.json (tools/plates_file.py). Or src: a picture
@@ -689,6 +699,20 @@ _jobs, _jobs_lock, _job_seq = {}, threading.Lock(), [0]
 JOB_LINES = 20000
 
 
+_herdr_sends = {}  # Send to Herdr: terminal -> {phase: starting|sent|failed, error?}, until the server restarts
+
+
+def _herdr_deliver(t, text):
+    """A new Claude tab's prompt, sent once Claude says it is ready."""
+    import herdr
+    try:
+        herdr.wait_ready(t)
+        herdr.send(t, text)
+        _herdr_sends[t] = {'phase': 'sent'}
+    except herdr.HerdrError as e:
+        _herdr_sends[t] = {'phase': 'failed', 'error': str(e)}
+
+
 def _admin_job(job, cmds, timeout):
     """Run a job's commands one after another, keeping their output line by line. Holds _job_lock,
     which the caller took, so the map editor's steps wait for it and it for them."""
@@ -866,7 +890,8 @@ class Handler(SimpleHTTPRequestHandler):
         body = {}
         if method == 'POST':
             size = int(self.headers.get('Content-Length') or 0)
-            if size > (25 * 1024 * 1024 if parts in (['plate'], ['hero']) else 64 * 1024):  # these carry a picture
+            if size > (25 * 1024 * 1024 if parts in (['plate'], ['hero']) else 1024 * 1024 if parts in (['herdr', 'send'], ['herdr', 'reply'])
+                       else 64 * 1024):  # these carry a picture, or a prompt
                 self.close_connection = True
                 return self._json(413, {'error': 'too large'})
             try:
@@ -952,9 +977,66 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(200, {'type': art_sources.kind(data), 'data': base64.b64encode(data).decode('ascii')})
             except (ValueError, OSError) as e:
                 return self._json(400, {'error': str(e)})
+        if parts[:1] == ['herdr']:
+            return self._admin_herdr(method, parts, body)
         if method == 'POST' and len(parts) == 3 and parts[0] == 'mark' and parts[2].isdigit():
             ok, msg = book_status.mark(parts[1], int(parts[2]), undo=q.get('undo', [''])[0] == '1', run_checks=False)
             return self._json(200 if ok else 409, {'ok': ok, 'message': msg})
+        return self._json(404, {'error': 'nothing here'})
+
+    def _admin_herdr(self, method, parts, body):
+        """Send to Herdr (ADR 0036, tools/herdr.py): the book spaces' Claude tabs, a prompt sent to a new tab or an
+        idle one, and a tab's state and screen. The send answers at once; the wait for Claude goes on in a thread."""
+        import herdr
+        try:
+            if method == 'GET' and parts == ['herdr']:
+                return self._json(200, herdr.status())
+            if method == 'POST' and parts == ['herdr', 'send']:
+                book, step, text, to = (str(body.get(k) or '') for k in ('book', 'step', 'text', 'to'))
+                if not herdr.STEP.match(book) or not herdr.STEP.match(step) or not text.strip():
+                    return self._json(400, {'error': 'expected book, step and text'})
+                if not herdr.found():
+                    return self._json(404, {'error': f'Herdr Desktop not found ({herdr.APP})'})
+                if to and to != 'new':
+                    if to not in {c['terminal'] for c in herdr.claudes(book)}:
+                        return self._json(404, {'error': f'no Claude tab {to} in {herdr.space_name(book)}'})
+                    herdr.send(to, text)
+                    _herdr_sends[to] = {'phase': 'sent'}
+                    return self._json(200, {'terminal': to, 'phase': 'sent'})
+                t = herdr.open_tab(book, step)
+                _herdr_sends[t] = {'phase': 'starting'}
+                threading.Thread(target=_herdr_deliver, args=(t, text), daemon=True).start()
+                return self._json(200, {'terminal': t, 'phase': 'starting'})
+            if method == 'POST' and parts in (['herdr', 'reply'], ['herdr', 'stop']):
+                book, t, text = (str(body.get(k) or '') for k in ('book', 'terminal', 'text'))
+                if not herdr.STEP.match(book) or not herdr.TERMINAL.match(t) or (parts[1] == 'reply' and not text.strip()):
+                    return self._json(400, {'error': 'expected book, terminal' + (' and text' if parts[1] == 'reply' else '')})
+                if t not in {c['terminal'] for c in herdr.claudes(book)}:
+                    return self._json(404, {'error': f'no Claude tab {t} in {herdr.space_name(book)}'})
+                try:
+                    herdr.reply(t, text) if parts[1] == 'reply' else herdr.stop(t)
+                except herdr.Busy as e:
+                    return self._json(409, {'error': str(e)})
+                _herdr_sends[t] = {'phase': 'sent'}
+                return self._json(200, {'ok': True})
+            if method == 'POST' and parts == ['herdr', 'close']:
+                book, t = str(body.get('book') or ''), str(body.get('terminal') or '')
+                if not herdr.STEP.match(book) or not herdr.TERMINAL.match(t):
+                    return self._json(400, {'error': 'expected book and terminal'})
+                try:
+                    closed = herdr.close(book, t)
+                except LookupError as e:
+                    return self._json(404, {'error': str(e)})
+                _herdr_sends.pop(t, None)
+                return self._json(200, {'closed': closed})
+            if method == 'GET' and len(parts) == 2 and herdr.TERMINAL.match(parts[1]):
+                t = parts[1]
+                got = dict(_herdr_sends.get(t) or {'phase': 'sent'})
+                if got['phase'] != 'failed':
+                    got.update(state=herdr.state(t), text=herdr.read(t))
+                return self._json(200, got)
+        except herdr.HerdrError as e:
+            return self._json(502, {'error': str(e)})
         return self._json(404, {'error': 'nothing here'})
 
     def _admin_icons(self, method, parts, q, body):

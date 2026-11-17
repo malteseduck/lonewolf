@@ -5,6 +5,7 @@
    step's sheet under it; only the panes scroll. Where you are is kept in the address (#/<code>/<step>).
    docs/reference/dashboard.md. */
 import { PROMPTS } from './prompts.js';
+import { sendToHerdr, resumeHerdr } from './herdr.js';
 
 const PY = 'uv run --project tools python';
 const SIZE = 'about 400 files, about 4 MB';  // Books 1, 6 and 12 as downloaded
@@ -213,6 +214,7 @@ function actHtml(a, b) {
   if (a.t === 'sheet' || a.t === 'proposals' || a.t === 'ills' || a.t === 'items') return `<button data-act="${i}">${esc(a.label)}</button>`;
   if (a.t === 'link') return `<a class="btn" href="${esc(a.href)}" target="_blank">${esc(a.label)}</a>`;
   if (a.t === 'mark') return `<button data-act="${i}">${b.marks[a.step] ? 'Mark not done' : 'Mark done'}</button>`;
+  if (a.t === 'prompt') return `<button data-act="${i}">${esc(a.label)}</button><button data-act="${i}" data-herdr="1" title="Open Claude Code in this book's Herdr space and send the prompt (ADR 0036)">Send to Herdr</button>`;
   return `<button data-act="${i}" ${a.t === 'run' && running ? 'disabled title="a job is running"' : ''}>${esc(a.label)}</button>`;
 }
 
@@ -276,10 +278,18 @@ function renderMap(b, state) {
       <div class="acts">${act ? actHtml(act, b) : ''}</div></div>`).join('');
 }
 
+// Claude in Herdr finished a prompt sent from here (also one followed before a reload): show the new status
+const herdrDone = (label) => { toast(`Claude finished (${label}): status reloaded`, 5000); load(); };
+resumeHerdr(herdrDone);
+
 $('#detail').addEventListener('click', async (e) => {
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
   const a = acts[+btn.dataset.act];
+  if (a.t === 'prompt' && btn.dataset.herdr) {
+    const said = await sendToHerdr({ book: a.b.code, step: a.key, text: PROMPTS[a.key](a.b), onDone: herdrDone });
+    return said && toast(said, 5000);
+  }
   if (a.t === 'prompt') return copy(PROMPTS[a.key](a.b), 'Prompt copied: paste it into Claude Code');
   if (a.t === 'map') return openMap(a.b, a.step);
   if (a.t === 'sheet') return openSheet(a.b);

@@ -211,7 +211,8 @@ Each book goes through nine steps, in order (ADR 0036): 1 downloaded, 2 imported
   draft at all; but a draft that flags everything has failed too. A script reads only signs any book
   of the series might use, never a phrase matched to one section.
 - **Copy prompt** beside each judgement step gives a ready prompt (`tools/admin/prompts.js`) that the
-  owner pastes into a fresh session. The prompts lean on `AGENTS.md` (the session loads it anyway) and
+  owner pastes into a fresh session, or sends to a Claude Code tab in Herdr Desktop with **Send to Herdr**
+  (`tools/herdr.py`, ADR 0036). The prompts lean on `AGENTS.md` (the session loads it anyway) and
   carry only what is particular to the step: the book's figures, the script to start from, what to
   report, and that the script is a head start, not the whole job. A one-book miss is fixed in the
   importer or the table, never by teaching the script that book's case. Every prompt ends by marking

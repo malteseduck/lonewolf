@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-13 (order); offered steps 2026-10-14; scripts first 2026-10-14
-- Amended: 2026-10-23
+- Amended: 2026-11-16
 
 ## Context
 
@@ -50,7 +50,9 @@ everything; but a draft that flags every section is just as pointless (2026-10-1
   section or one book: a one-off miss is left to the agent's reading. This holds for every drafter,
   scanner and script of the book steps.
 - **Copy prompt** stays beside each script, as the refinement: the agent starts from the script's
-  draft; the owner pastes the prompt into a session of their choosing.
+  draft; the owner pastes the prompt into a session of their choosing. Beside it, **Send to Herdr**
+  opens a Claude Code tab in the book's Herdr Desktop space (or picks an idle one there), sends the
+  prompt once Claude is ready, and shows its state and reply on the dashboard.
 - A fresh checkout is set up from the dashboard: a Setup panel checks and installs each tool (uv,
   npm), and downloads the tools' own files (Real-ESRGAN, OCR models) behind a gated button.
 - The map's Gemini repaint stays the owner's manual hand-off (no paid API).
@@ -85,3 +87,5 @@ everything; but a draft that flags every section is just as pointless (2026-10-1
   first) into this one record.
 - 2026-10-23: test play driven in Node, the browser for spot checks only (owner, after Book 7's
   play-through spent most of its effort clicking through the page).
+- 2026-11-16: Send to Herdr added beside Copy prompt: Herdr Desktop's own commands open the tab and
+  start Claude, so the session stays visible and reusable (owner).

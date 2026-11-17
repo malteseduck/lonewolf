@@ -67,7 +67,8 @@ tools/
                             the map editor's steps (api/map, api/maplabels) and the dashboard's jobs (api/admin);
                             the last two answer this PC only
   admin/                    the import dashboard, /tools/admin/ (docs/reference/dashboard.md): index.html,
-                            admin.js, admin.css, prompts.js (the agent steps' prompts), fights.html (one
+                            admin.js, admin.css, prompts.js (the agent steps' prompts), herdr.js (Send to
+                            Herdr's dialog and panel, also loaded by the map editor: ADR 0036), fights.html (one
                             book's fight pictures on a sheet, where the owner drops, crops and removes
                             pictures), proposals.html (the agent's candidate fight pictures with the
                             book's text about each enemy and an image-generator prompt, where the owner picks or pastes an AI picture:
@@ -81,6 +82,8 @@ tools/
                             with AI: ADR 0038, 0042), iconpicker.js and icons.css (both sheets' icon picker), parchment.js (the tool pages' parchment and charred-rim filter, from
                             shared/ink.js; the map editor loads it too: ADR 0021)
   map-editor.html           the map steps' page (docs/reference/map-upscale.md), shown only inside the dashboard
+  herdr.py                  Send to Herdr (ADR 0036): a Claude Code tab in the book's Herdr Desktop space, the
+                            prompt sent once Claude is ready, its state and screen read (api/admin/herdr)
   plates_file.py            reads and writes assets/plates/plates.json in its layout; the owner's pictures from the
                             picture sheet (api/admin/plate)
   art_sources.py            art/sources.json: each art/ picture's link (ADR 0038); what is here, what can be
