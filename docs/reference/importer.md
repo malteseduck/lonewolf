@@ -341,6 +341,16 @@ discipline named without "Discipline of"); "immune to psychic attack" (140, 172,
 Left: 140, 172, 187, 222's three rounds only, Kai Weapon bonus and Platinum Amulet, and 265's first-round rules (the item table's);
 57, 108, 144, 161, 198, 272, 329 (an item, weapon, wound or "0 = 10"), 128, 151 (the number counts).
 
+Book 26 as of 2026-11-16, after its step 3: 350 sections, 46 fights, Random 60 (42) / 8, gates 54 / 23 / 0, illustrated 37, dead 5,
+puzzles 0, Meals 4, fights 1 / evasion 3, enemies 10 / 5 / 0 (before it: Random 59 (41) / 9, gates 53 / 15 / 0). Step 3 taught: an
+item before the discipline, "a Bow and X, and have reached the rank of Y (or higher)" (32, 228, 243, 251: the discipline and rank
+read, the Bow the item table's); a rank after the condition's first comma, ", and have reached ..." or in the middle of a list, "X,
+have attained the rank of Y or higher, and wish to ..." (83, 250; 11 and 103 too, found by reading: the rank had been dropped, and
+the scan has no kind for a gate read too loosely); "As you possess X, add 2" (155). The same readings kept the rank on Book 17's
+330, Book 19's 37 and 14 of Book 29's gates (3, 16, 103, 165, 166, 181, 196, 238, 250, 252, 261, 264, 272, 334); a gate with ",
+or you possess ..." further on is left open rather than read as its first part. Books 1-16, 18, 20-25, 27, 28 unchanged by it.
+Left: 164, 180, 192, 259 (an item, weapon, wound or "0 = 10"), 44, 48, 158, 262 (the number counts).
+
 Book 27 as of 2026-11-16, after its step 3: 350 sections, 11 fights, Random 55 (35) / 5, gates 46 / 9 / 0, illustrated 42, dead 13,
 puzzles 2, Meals 8, fights 3 / evasion 0, enemies 2 / 7 / 0 (before it: Random 53 (33) / 7, gates 47 / 9 / 0, fights 0). Step 3
 taught: "For every level of Kai rank you have achieved, above that of Y, add an additional 1" (51, 266); "add +2 to your COMBAT

@@ -474,6 +474,22 @@ def test_grand_master_book_19_phrasings(grand, tmp_path):
     # "your Discipline of X" in a wish to use it
     assert grand['gate']('If you wish to use your Discipline of Magi-magic again, turn to 5.') == {'disc': 'magiMagic'}
     assert grand['gate']('If you wish to use your Kai-alchemy once more, turn to 5.') == {'disc': 'kaiAlchemy'}   # Book 25's 44
+    # an item first, then the discipline, the rank after a comma (Book 26's 32): the discipline and rank read, the item the table's
+    g = grand['gate']
+    assert g('If you possess a Lantern and Magi-magic, and have reached the rank of Kai Grand Guardian (or higher), turn to 5.') == {
+        'disc': 'magiMagic', 'rank': 5}
+    assert g('If you possess a Lantern and Magi-magic, turn to 5.') == {'disc': 'magiMagic'}
+    assert g('If you possess a Lantern or Magi-magic, turn to 5.') is None   # the item instead: open
+    # a list, the rank in its middle (Book 26's 83, 250): read, not dropped; but not when the list's last word is "or"
+    assert g('If you possess Magi-magic, have attained the rank of Kai Grand Guardian or higher, and you now wish to use it, '
+             'turn to 5.') == {'disc': 'magiMagic', 'rank': 5}
+    assert g('If you possess Magi-magic, have attained the rank of Kai Grand Guardian, or you possess a Lantern, turn to 5.') is None
+    # either, after a comma: not the discipline alone, which would shut out a hero with the rank
+    assert g('If you possess Magi-magic, or have reached the rank of Kai Grand Guardian, turn to 5.') == {
+        'any': [{'disc': 'magiMagic'}, {'rank': 5}]}
+    # "As you possess X, add N" (Book 26's 155): the same bonus as "If you possess X"
+    assert grand['number_rules']('As you possess Assimilance, add 2 to the number you have picked.') == [
+        {'disc': ['assimilance'], 'plus': 2}]
     # a draw the print forgot to link to the table is still a draw, its number counting (no ranges): free
     s = secs(tmp_path, {1: '<p>Pick a number from the Random Number (0=10). You lose that many ENDURANCE points.</p>'
                            + choice('Turn to', 2), 2: '<p>A.</p>'}, book='19wb')

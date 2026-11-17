@@ -196,9 +196,24 @@ def condition(text):
 def gate(text):
     """A choice open only to a hero with a discipline, rank or Lore-circle (need), or None.
     Negative phrasings ("if you do not have", "have yet to") are left open."""
+    got = gate_head(text)
+    # "X, have reached Y, or you possess Z": another way in further on, which the head (cut at its first comma) never saw
+    if got and 'any' not in got and re.search(r',\s+or (?:if )?(?:you )?(?:have|possess|reached|attained|achieved)\b', re.split(r'\s+turn\b', text)[0]):
+        return None
+    # "X, and have reached the rank of Y (or higher)" (Book 26's 32, 228, 243, 251), or the rank in the middle of a list,
+    # "X, have attained the rank of Y or higher, and ..." (83, 250): the rank after the comma is the hero's own too
+    k = re.match(r'If you [^,]*?,\s+(?:and )?(?:you )?(?:have )?(?:reached|attained|achieved) the (?:Kai |Magnakai )?[Rr]ank of ([A-Za-z -]+?)'
+                 r'(?: or (?:higher|above|more)| \(or (?:higher|above)\))?(?:,|\s+turn\b)', text)
+    if got and k and rank_of(k.group(1)) and 'any' not in got and 'rank' not in got:
+        got['rank'] = rank_of(k.group(1))
+    return got
+
+
+def gate_head(text):
+    """gate() up to the condition's first comma."""
     # the condition ends at the first comma, unless the comma is inside a list of disciplines ("of A, B, or C")
     # nor at ", or if you possess ..." (Book 11's 215: a rank in one discipline, or another discipline)
-    head = re.split(r',(?!\s*(?:(?:or|and)\s+)?(?:%s)\b)(?!\s*or if you\b)|\s+turn to\b' % '|'.join(re.escape(k) for k in DISC), text, maxsplit=1, flags=re.I)[0]
+    head = re.split(r',(?!\s*(?:(?:or|and)\s+)?(?:%s)\b)(?!\s*or (?:if you |you )?(?:have|possess|reached|attained|achieved)\b)|\s+turn to\b' %'|'.join(re.escape(k) for k in DISC), text, maxsplit=1, flags=re.I)[0]
     if re.search(r"\b(?:not|neither|nor|yet to)\b|n't\b", head, re.I):
         return None
     # the whole condition, when it is only disciplines, a rank and Lore-circles ("... and have reached the rank of Primate")
@@ -241,6 +256,9 @@ def gate(text):
             if re.search(r'\s+or\s+(?!(?:of\s+)?(?:%s)\b)' % '|'.join(re.escape(k) for k in DISC), d.group(1), flags=re.I):
                 return None
             got = disc_list(re.split(r'\s+(?:and|or)(?:\s+(?!(?:of\s+)?(?:%s)\b)|$)' % '|'.join(re.escape(k) for k in DISC), d.group(1), maxsplit=1, flags=re.I)[0])
+            # "a Bow and Magi-magic" (Book 26's 32): the item first, the discipline after it; the item the item table's
+            item = not got and re.fullmatch(r'(?:an?|the) [A-Za-z -]+? and (.+)', d.group(1))
+            got = got or (item and disc_list(item.group(1)))
         if got:
             ids, every = got
             need = {'disc': ids[0] if len(ids) == 1 else ids}
@@ -385,7 +403,8 @@ def number_rules(whole):
         # "If have the ... Discipline of X" (Book 16's 2): the "you" is missing from the print
         # "And if you possess X, add 1." (Book 18's 343): the last of a list of bonuses, a sentence of its own
         # "..., you must deduct 2." (Book 21's 98)
-        m = re.match(r'(?:However, |Also, |And )?[Ii]f (you .+?|your .+?|(?:have|possess) .+?),? (?:then )?(?:you (?:may|must) (?:also )?)?(add|deduct|subtract) (?:another |a further |an additional |an extra )?(\d+)(?: points?)?(?: (?:to|from) (?:the|this|your) (?:total |final )?(?:number|total|score|figure)\b.*)?\.?$', s)
+        # "As you possess X, add 2" (Book 26's 155): said as a fact, read as the "If" it amounts to
+        m = re.match(r'(?:However, |Also, |And )?(?:[Ii]f|As) (you .+?|your .+?|(?:have|possess) .+?),? (?:then )?(?:you (?:may|must) (?:also )?)?(add|deduct|subtract) (?:another |a further |an additional |an extra )?(\d+)(?: points?)?(?: (?:to|from) (?:the|this|your) (?:total |final )?(?:number|total|score|figure)\b.*)?\.?$', s)
         if not m:
             return None
         cond = condition(re.sub(r'^you ', '', m.group(1)))
