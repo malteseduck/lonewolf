@@ -79,7 +79,9 @@ What a book's play-through left to the player that the engine could take over:
   asks for Varetta (56), a hut on Raider's Road, Tahou or Lake Vorndarol (90, 112, 194, 308),
   Stonewatch (121), Garthen or Torgar (175), Quarlen or the Isle of Ghosts (240), and Ixia or Lake
   Vorndarol (280). Book 23's 1 asks whether he visited Caeno in an earlier New Order book (165 or
-  299, both left open): a flag set where Book 22 reaches the city would gate it.
+  299, both left open): a flag set where Book 22 reaches the city would gate it. Book 25's 49, 67, 132,
+  294 and 325 ask the same of Duadon (255 or 136, both left open), where Book 24 is played: a flag set
+  where Book 24 reaches the city would gate them.
 - **The weapon he fights with, chosen in the fight.** The engine fights with the weapon that adds
   most, so a choice the text leaves to him is not his: Book 12's Helshezag, which costs 1 ENDURANCE
   for good a round, is taken up only where a fight names it (133, 230, 88), so "if you wish to use
@@ -119,8 +121,8 @@ What a book's play-through left to the player that the engine could take over:
   Crown offered past the first 2 (112, 209); the stake takes the Crowns, and an `rntMod` counted from
   the stake would add the points. Book 24's 328 adds every Crown offered (8 or less to 32, 9 or more to
   234), its todo there.
-- **A Discipline lost for the rest of the book** (Book 24's 61, 289 and 334: one Grand Master
-  Discipline of his choice, given back after the book). The player keeps it unused by hand; a `pick`
+- **A Discipline lost for the rest of the book** (Book 24's 61, 289 and 334, Book 25's 185 and 296: one
+  Grand Master Discipline of his choice, given back after the book). The player keeps it unused by hand; a `pick`
   of a Discipline that the gates and bonuses then leave out until the book ends would take it. It is
   the table's todo there.
 - **A money changer** (Book 23's 37: 5 Lune for each Gold Crown; 74: 4 Torqs for each, which 161's
@@ -134,9 +136,21 @@ What a book's play-through left to the player that the engine could take over:
   3 for each Backpack Item; 103, 6 for each Special Item but the Moonstone and the Iron Skull). 182's
   stake takes the Crowns but not the points; a stake or a pick that restores so much a unit would take
   all three. They are the table's todos there.
+- **A fixed total off a fight's ENDURANCE losses** (Book 25's zombie fights, 140, 172, 187 and 222:
+  the Platinum Amulet takes 5 off what their three rounds cost him in all). The rounds take each loss
+  in full; a fight field for a total spared, given back when the fight ends, would take it. It is the
+  table's todo there.
+- **A healing item eaten with a Meal** (Book 25's Obhanthor and Venell: 5 ENDURANCE a dose, with a
+  Meal). `heal` restores the points but leaves the Meal, which the player crosses off (none with Grand
+  Huntmastery where it finds food); an item flag that eats a Meal with each dose would take it.
 - **A Special Item that heals when used** (Book 22's Pouch of Seota Dust, given at 167: 10 ENDURANCE,
   once). `heal` and the Laumspur button take Backpack Items only, so the player drops it and adds the
   points by hand; `heal` read on a Special Item too would take it.
+- **A Kai Weapon notched for good** (Book 27's 46 and 323: its bonus 2 less; 122 and 248: 1 less). The
+  bonus is the item's `cs` and `more`, the same for every hero; a hero field taken off both, kept from book
+  to book, would take it. It is the table's todo there, the player taking it off by hand in each fight.
+- **Half the Arrows lost** (Book 27's 131, rounded up). `take` halves gold, Meals and coins (`'half'`,
+  `round`) but not `arrows`; the same for Arrows would take it. It is the table's todo there.
 
 ### Book notes outside the steps
 

@@ -4,7 +4,7 @@ Two jobs done by hand for each imported book, after importing it and writing its
 (`tools/reading_copy.py`): the **item table**, so the engine gives, offers, takes and gates what the
 text says (spec 4.5a), and the **fight pictures**, so every fight has a plate (spec 6.5). Book 1
 has both (2026-10-01); Book 2 has both (table 2026-10-01, pictures 2026-10-02). Books 3-22 have
-their tables (Book 3 2026-10-03, 4-12 2026-10-05, 13 and 14 2026-10-17, 15, 16, 17 and 18 2026-10-25, 19 and 20 2026-10-26, 21 2026-10-31, 22 2026-11-02, 23 2026-11-03, 24 2026-11-13). The field reference is in `book-format.md` ("Section", "Item tables").
+their tables (Book 3 2026-10-03, 4-12 2026-10-05, 13 and 14 2026-10-17, 15, 16, 17 and 18 2026-10-25, 19 and 20 2026-10-26, 21 2026-10-31, 22 2026-11-02, 23 2026-11-03, 24 and 25 2026-11-13, 27 2026-11-16). The field reference is in `book-format.md` ("Section", "Item tables").
 
 Never put the book's text anywhere but `data/projectaon/`: tools print section numbers and
 counts, the table holds only the book's short item names, and everything else is in our words.
@@ -317,6 +317,22 @@ an entry: the Kai Weapon's marks, three-round and one-round fights (75, 136, 154
 265, 312), 53's halved blows, Meals Grand Huntmastery cannot spare (13, 63, 162, 194), the vials, potions and Chalice gated and used, the
 Kai Clothes stowed (156, 348) and spared at 67, and 328's offer, a stake added to the number by hand. 178's bonus for mastering the Kai
 Weapon's kind is an `any` of each kind's weapons with its `mastery`. No importer miss came back.
+Book 25 (from the draft, 2026-11-13): no errors; 20 items, 140 sections; 102 left out. Of the draft's 159 sections, 135 with a todo,
+about 30 needed nothing (fights with no Kai Weapon named, the importer's Meals, draws and gates, shots already spent, a Rope used and kept), its
+122 Black Amulet was Book 16's (another object: Chlanzor's is its own id, as is Rimoah's Platinum Amulet) and 12's Gnallia a plain 5 Meals
+(Book 12's Meal of Gnallia), and its bow gates at 150 and 42 needed no Arrow. Sections it did not touch needed an entry: the Kai Weapon's marks,
+the zombie's three rounds (140, 172, 187, 222; the Platinum Amulet's 5 off in all by hand), 265's first round, the free draws with an item's
+bonus (57, 108, 144, 329) and 346's bonus for the Kai Weapon's kind, the odd-or-even losses (128, 151), the Kai Weapon lost at 49 and given
+back at 341 with 153's gate on it, the Arrows loosed, 276's gate on another Arrow, and the curatives (Obhanthor and Venell with a Meal the
+player crosses off). No importer miss came back.
+Book 27 (from the draft, 2026-11-16): no errors; 11 items, 96 sections; 132 left out. Of the draft's 119 sections, 79 with a todo,
+about 25 needed nothing (the importer's Meals and draws, the rangers' and the enemy's arrows read as Arrows, 316's Crown already paid at
+15's gate, 59's meal only eaten, 166's Red Key used and kept), 325's Axe is the Kai Weapon Magnara, not lost, and its 26, 42, 161, 189, 223,
+264 and 321 losses in prose or brackets it left as todos. Sections it did not touch needed an entry: the Kai Weapon's marks (97, 315, 126,
+270), the robes' prices in Ren with their worth in Crowns (2, 181, 258, 343) and 159's toll in Ren or Crowns, the Ren found (80, 311),
+the Claw and Compass given (103, 228), lost (72) and restored (246), 106's gate on Magnara, the draws by his ENDURANCE the importer left
+free (63, 237), the Arrows loosed (6, 23, 173, 253, 312), and the Kai Weapon notched by the Claw (46, 122, 248, 323: by hand, as is
+131's half of the Arrows). No importer miss came back.
 `--json` also writes `data/projectaon/<book>/check-items.json`, which `tools/book_status.py` reads
 for checklist step 5 (the dashboard's "Check items" runs it so).
 

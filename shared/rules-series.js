@@ -421,6 +421,8 @@
     22: { give: ['mapSoutheastMagnamund', 'moonstone'], gold: 20, choose: 5, from: ['quarterstaff', 'bow', 'quiver', 'flute', 'dagger', 'sword', { meal: 2 }, 'rope', 'potion', 'axe'] },
     23: { give: ['mapCentralSouthernMagnamund'], gold: 20, choose: 5, from: ['quarterstaff', 'bow', 'quiver', 'flute', 'dagger', 'sword', { meal: 2 }, 'rope', 'potion', 'axe'] },
     24: { give: ['mapCentralStornlands'], gold: 20, choose: 5, from: ['axe', 'sword', 'quiver', 'lute', 'dagger', 'bow', { meal: 2 }, 'rope', 'potion', 'broadsword'] },
+    25: { give: ['mapGazadHelkona'], gold: 20, choose: 5, from: ['axe', 'sword', 'quiver', 'flute', 'dagger', 'bow', { meal: 2 }, 'rope', 'potion', 'broadsword'] },
+    27: { give: ['mapBhanar'], gold: 20, choose: 5, from: ['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion'] },
   };
   const entry = (x) => (typeof x === 'string' ? { item: x, n: 1 } : Object.assign({ n: 1 }, x));
   const entryName = (x) => (x.meal ? x.name || (x.meal > 1 ? `${x.meal} Meals` : 'a Meal') : x.n > 1 ? `${x.n} × ${LW.itemName(x.item)}` : LW.itemName(x.item));

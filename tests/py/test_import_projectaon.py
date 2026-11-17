@@ -309,6 +309,8 @@ def test_grand_master_draw_with_both_disciplines_adding_more(grand):
     ('If you possess the Grand Master Discipline of Bardsmanship and you possess a lute, turn to 5.', {'disc': 'bardsmanship'}),
     # an item between the discipline and a rank (Book 23's 335): the rank is read too, the item the item table's
     ('If you possess Bardsmanship and a lute and have attained the rank of Sun Knight, turn to 5.', {'disc': 'bardsmanship', 'rank': 6}),
+    # or an item instead (Book 27's 130): the discipline alone would shut out a hero with the item, so it stays open
+    ('If you possess Animal Mastery or an Eye of Lhaz, turn to 5.', None),
 ])
 def test_grand_master_gate_phrasings(grand, text, expect):
     assert grand['gate'](text) == expect
@@ -361,6 +363,11 @@ def test_immune_to_your_level_of_psychic_attack(tmp_path):
                            'lets you use Kai-surge to full effect.</p>' + foe('Rat', 1, 1)}, book='24rw')
     assert s['1']['combat']['enemies'][0]['immune'] is True     # Book 24's 75, 154
     assert 'immune' not in s['2']['combat']['enemies'][0]       # Book 24's 136: not this time
+
+
+def test_immune_to_psychic_attack(tmp_path):
+    s = secs(tmp_path, {1: '<p>This possessed creature is immune to psychic attack.</p>' + foe('Rat', 1, 1)}, book='25totw')
+    assert s['1']['combat']['enemies'][0]['immune'] is True     # Book 25's 140, 172, 187, 222
 
 
 def test_combat_skill_penalty_if_you_do_not_possess_a_discipline(tmp_path):
@@ -458,13 +465,15 @@ def test_grand_master_book_19_phrasings(grand, tmp_path):
               'Add 1 to the number you have picked for every level of Kai Mastery you have attained above the rank of Kai '
               'Grand Guardian.',
               'You may add 1 to this number for every level of Kai rank you have attained above the rank of Kai Grand '
-              'Guardian.'):  # Book 24's 321
-        assert nr(s) == [{'plus': 1, 'each': 'grandmaster', 'over': 5}], s
+              'Guardian.',  # Book 24's 321
+              'For every level of Kai rank you have achieved, above that of Kai Grand Guardian, add an additional 1.'):
+        assert nr(s) == [{'plus': 1, 'each': 'grandmaster', 'over': 5}], s  # the last, Book 27's 51, 266
     # a cap on the bonus is not something a rule can hold: the draw stays free
     assert nr('For every level of Kai rank you have attained above the rank of Sun Knight, add 1 to the number you have '
               'picked. (The most you may add is 4.)') is None
     # "your Discipline of X" in a wish to use it
     assert grand['gate']('If you wish to use your Discipline of Magi-magic again, turn to 5.') == {'disc': 'magiMagic'}
+    assert grand['gate']('If you wish to use your Kai-alchemy once more, turn to 5.') == {'disc': 'kaiAlchemy'}   # Book 25's 44
     # a draw the print forgot to link to the table is still a draw, its number counting (no ranges): free
     s = secs(tmp_path, {1: '<p>Pick a number from the Random Number (0=10). You lose that many ENDURANCE points.</p>'
                            + choice('Turn to', 2), 2: '<p>A.</p>'}, book='19wb')
@@ -536,6 +545,8 @@ def test_cs_rule_a_penalty_from_the_foes_weapons_is_for_the_whole_fight(kai):
     ('Subtract 1 from your COMBAT SKILL.', (-1, None, None)),
     ('Add an additional 1 to your COMBAT SKILL.', (1, None, None)),
     ('If you have reached the Kai rank of Guardian, reduce your COMBAT SKILL by 2.', (-2, {'rank': 7}, None)),
+    # a plus sign before the figure (Book 27's 37, 186, 297)
+    ('You may add +2 to your COMBAT SKILL for the duration of this fight, for your allies are helping you.', (2, None, None)),
 ])
 def test_cs_rule_reads_a_whole_fight_adjustment(kai, text, expect):
     assert kai['cs_rule'](text) == expect

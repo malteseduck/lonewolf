@@ -229,12 +229,17 @@ def gate(text):
     d = re.search(r'If you (?:have|possess|wish to use|wish to demonstrate)[^.;]*?(?:Kai|Magnakai) Disciplines? (?:either |both )?(?:of )?((?:either |both )?[A-Za-z -]+?(?:\s*\(any weapon\))?)(?:,| to| on| you| turn| in order|\.| \(|$)', head + '.')
     if not d:  # "If you wish to use your Discipline of Kai-alchemy again" (Book 19's 179)
         d = re.search(r'If you (?:have|possess|wish to use) your (?:Grand Master |Magnakai |Kai )?Discipline of ([A-Za-z -]+?)(?: again)?(?:,| to| on| you| turn|\.| \(|$)', head + '.')
+    if not d:  # "If you wish to use your Kai-alchemy once more" (Book 25's 44): disc_list below must know the name
+        d = re.search(r'If you wish to use your ([A-Za-z -]+?) (?:again|once more)(?:,| to| turn|\.|$)', head + '.')
     if not d and series in GRAND and not re.search(r'\(with (?:a |the )?Bow\)', head):
         d = re.search(r'If you (?:have|possess) (?:the )?(?:(?:Grand Master |Magnakai |Kai )?Disciplines? of |(?:Grand )?[Mm]astery of )?([A-Za-z -]+?)(?:,| to| on| you| turn|\.| \(|$)', gm_names(head) + '.')
     if d:
         got = disc_list(d.group(1))
         if not got:  # "of Hunting and wish to ...": the list stops at the first word that is not a discipline
             # or at an "and" the match ended on: "of Bardsmanship and you possess a ..." (Book 21's 37), the item the item table's
+            # but "X or an Eye of Lhaz" (Book 27's 130) offers the item instead: X alone would shut out a hero with it
+            if re.search(r'\s+or\s+(?!(?:of\s+)?(?:%s)\b)' % '|'.join(re.escape(k) for k in DISC), d.group(1), flags=re.I):
+                return None
             got = disc_list(re.split(r'\s+(?:and|or)(?:\s+(?!(?:of\s+)?(?:%s)\b)|$)' % '|'.join(re.escape(k) for k in DISC), d.group(1), maxsplit=1, flags=re.I)[0])
         if got:
             ids, every = got
@@ -301,7 +306,8 @@ LEVEL = r'(?:level of (?:Kai |Magnakai |Grand Master )?(?:rank|Mastery)|(?:Kai |
 def per_rank(s):
     """"For every level of Kai rank you have attained above Y, add N" and its kin: (N, Y's count), or None."""
     # "that you have attained", "you have so far attained" (Book 19's 122, 120)
-    above = r'for every %s (?:that )?you (?:have (?:so far )?(?:attained|reached)|are) above (?:that of |the rank of )?(?P<rank>[A-Za-z -]+?)' % LEVEL
+    # "you have achieved, above that of ..." (Book 27's 51, 266)
+    above = r'for every %s (?:that )?you (?:have (?:so far )?(?:attained|reached|achieved)|are),? above (?:that of |the rank of )?(?P<rank>[A-Za-z -]+?)' % LEVEL
     to = r'(?: (?:to|from) the (?:number|total)\b.*)?\.?'
     # or the "add" first, with "to the number you have picked" before the "for every" (Book 19's 208)
     # "..., you may add a further 1" (Book 20's 57, 335)
@@ -415,7 +421,8 @@ def cs_rule(whole):
         if 'COMBAT SKILL' not in s:
             continue
         # "increase your COMBAT SKILL score by 3 points" (Book 15's 6)
-        m = (re.search(r'\b(add|increase)\b(?: your COMBAT SKILL(?: score)? by)? (?:an additional |a further |an extra )?(\d+)(?: points?)?(?: to your COMBAT SKILL)?', s, re.I)
+        # "add +2" (Book 27's 37, 186, 297)
+        m = (re.search(r'\b(add|increase)\b(?: your COMBAT SKILL(?: score)? by)? (?:an additional |a further |an extra )?\+?(\d+)(?: points?)?(?: to your COMBAT SKILL)?', s, re.I)
              or re.search(r'\b(deduct|subtract|reduce)\b(?: your COMBAT SKILL(?: score)? by)? (\d+)(?: points?)?(?: from your COMBAT SKILL)?', s, re.I))
         if not m or not re.search(r'(?:to|from) your COMBAT SKILL|your COMBAT SKILL(?: score)? by', s):
             continue
@@ -531,8 +538,9 @@ for n in numbers:
         if obstacle:
             combat['kind'] = 'obstacle'  # broken down, not killed: the engine words it so, and leaving it is free
         # the sentence that grants immunity; when it names some of the enemies, only they are immune
-        # "immune to your level of psychic attack" (Book 24's 75, 154), not "normally immune to ..." (136: this time it is not)
-        said = next((x for x in re.split(r'(?<=\.)\s+', whole) if re.search(r'(?<!normally )immune to (?:the effects of )?(?:Mindblast|Psi-surge|(?:all (?:forms of )?|your level of )psychic attacks?)', x, re.I)), '')
+        # "immune to your level of psychic attack" (Book 24's 75, 154), not "normally immune to ..." (136: this time it is not);
+        # "immune to psychic attack" (Book 25's 140, 172, 187, 222)
+        said = next((x for x in re.split(r'(?<=\.)\s+', whole) if re.search(r'(?<!normally )immune to (?:the effects of )?(?:Mindblast|Psi-surge|(?:all (?:forms of )?|your level of )?psychic attacks?)', x, re.I)), '')
         named = [e for e in enemies if re.sub(r'\s+\d+$', '', e['name']).lower() in said.lower()]
         for e in enemies:
             if named and e not in named:

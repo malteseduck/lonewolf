@@ -88,7 +88,8 @@ Heuristics layered on top, all by regular expression:
   looser reading still gates "If you wish to use the Kai Discipline of X ..." (also "... of X in order to ...") and "If you wish to
   use your Discipline of X (again)" (Book 19's 179). "If your current level of Kai rank is Y or higher" gates on the rank alone
   (Book 20's 21); "Y or lower" and "between Y and Z" stay open, as a gate holds no highest rank, and so does any other "If your ...".
-  "The Discipline of X and you possess <an item>" (Book 21's 37) keeps only the discipline read: the item is the item table's.
+  "The Discipline of X and you possess <an item>" (Book 21's 37) keeps only the discipline read: the item is the item table's;
+  "X or <an item>" (Book 27's 130) is left open, as X alone would shut out a hero with the item.
 - **Random Number ranges** (`span()`): "0–4", "0—4" (an em dash, Book 22's 124), "−2–+3" (the books' minus sign), "5 or more" / "or
   higher", "4 or less", "below 7", "above 6", two neighbouring numbers "0 or 1" (Book 17's 86; any
   other pair is no range), or a single number. Not in a choice about ENDURANCE
@@ -100,7 +101,7 @@ Heuristics layered on top, all by regular expression:
   "level of Kai Mastery", "Kai level" or "level", "above the rank of Y", "add N for every Kai level you are above ..." and the same after
   "If you possess X," as that discipline's bonus, Book 16; "that you have attained", "you have so far attained", "Add N to the number
   you have picked for every level ...", Book 19; "..., (you may) add a further N", Book 20; "You may add N to this number for every
-  level ...", Book 24's 321), "You may also add N if you possess X"
+  level ...", Book 24's 321; "you have achieved, above that of Y, add an additional N", Book 27's 51, 266), "You may also add N if you possess X"
   (the "add" first, Book 20's 161), rules joined by semicolons ("add 3; and if you ...") read one by one,
   "If have" (the "you" missing, Book 16's 2), "..., you must deduct N" (Book 21's 98), the same after a condition ("If you
   have Huntmastery, add 1 ... for every Magnakai Discipline ... after the first three", Book 11's 189), or "(Pick a number ... and) add N
@@ -133,7 +134,7 @@ Endurance; "If you possess X as well" is not read (it may lean on the rule befor
 - **Combat Skill adjustment** (`cs_rule()`): one sentence that adds to, deducts from or reduces
   "your COMBAT SKILL (score)" for the fight, taken as `csMod`, with "If you have X," (or "If you have X you may ...", no comma) as `csIf` and
   "unless you have X" or "if you do not possess X" (Book 24's 136) as `csUnless` (disciplines, a rank, Lore-circles). "add an additional / a
-  further / an extra N" counts. Sentences are not split after "i.e." or "e.g.". Left as text: a change for some rounds only, one
+  further / an extra N" counts, and so does a plus sign, "add +2" (Book 27's 37, 186, 297). Sentences are not split after "i.e." or "e.g.". Left as text: a change for some rounds only, one
   "instead of" the engine's own bonus, one from a weapon's or item's power (its own bonus may count
   it; the enemies' weapons given as the reason do not count), one with any other condition, and a section with two.
 - **Forced Meal**: "must (also) (now) eat a Meal" (or "1 Meal", "one Meal"), "Unless you eat a Meal now", "Meal" in either case (Book 13 writes "a meal");
@@ -332,6 +333,21 @@ foes immune 8, 4 sections with no way on). Step 3 taught: "You may add 1 to this
 level of psychic attack" (75, 154), not "normally immune" (136, where a vial lifts it); 42, 111, 267, 300 as `UNMARKED_DEATHS` (the
 mission won at the cost of his life, in plain paragraphs). Books 1-23 and 26-29 unchanged by it. Left: 136 (listed as `immune`: rightly
 not immune); 178, 222, 288, 320, 328 (a weapon or item among the bonuses), 62 (the number counts).
+
+Book 25 as of 2026-11-13, after its step 3: 350 sections, 39 fights, Random 35 (21) / 9, gates 64 / 7 / 0, illustrated 47, dead 7,
+puzzles 7, Meals 7, fights 5 (4 on a discipline) / 6 (1) / 0 / 7, enemies 8 / 11 / 0 (before it: fights with a foe immune 2; the
+section counts unchanged, 44 already holding another gate). Step 3 taught: "If you wish to use your Kai-alchemy once more" (44, the
+discipline named without "Discipline of"); "immune to psychic attack" (140, 172, 187, 222). Books 1-24 and 26-29 unchanged by it.
+Left: 140, 172, 187, 222's three rounds only, Kai Weapon bonus and Platinum Amulet, and 265's first-round rules (the item table's);
+57, 108, 144, 161, 198, 272, 329 (an item, weapon, wound or "0 = 10"), 128, 151 (the number counts).
+
+Book 27 as of 2026-11-16, after its step 3: 350 sections, 11 fights, Random 55 (35) / 5, gates 46 / 9 / 0, illustrated 42, dead 13,
+puzzles 2, Meals 8, fights 3 / evasion 0, enemies 2 / 7 / 0 (before it: Random 53 (33) / 7, gates 47 / 9 / 0, fights 0). Step 3
+taught: "For every level of Kai rank you have achieved, above that of Y, add an additional 1" (51, 266); "add +2 to your COMBAT
+SKILL" for the whole fight (37, 186, 297: allies' help, found by reading, the scan had them as design); a gate on "X or <an item>"
+left open (130, which had been read as X alone, shutting out a hero with the item: found by reading, the scan has no kind for a
+gate read too narrowly). Books 1-26, 28, 29 unchanged by it. Left: 130 (listed as `gate`: the item table's to complete), 64, 293
+(odd or even), 54, 63, 237 (an item, weapon, wound or "0 = 10").
 
 Introductions: 7, 7, 9, 4, 10, 7, 10, 10, 8, 9, 8, 8 paragraphs. The free Random Number sections
 left are those where the number counts gold or Endurance, plays a game, or is changed by a bow, a

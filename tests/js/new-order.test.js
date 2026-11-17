@@ -196,6 +196,24 @@ describe('always a new Kai, and carried on from book to book (ADR 0047)', () => 
     expect([LW.itemName('lute'), LW.itemKind('lute')]).toEqual(['Lute', 'backpack']);
     expect(kit.store || kit.storeGold).toBeFalsy();
   });
+  it('Book 25 sets out with its own map and Book 24\'s choice with the Flute for the Lute', () => {
+    const kit = LW.KITS[25];
+    expect(kit.give).toEqual(['mapGazadHelkona']);
+    expect([LW.itemName('mapGazadHelkona'), LW.itemKind('mapGazadHelkona')]).toEqual(['Map of Gazad Helkona', 'special']);
+    expect(kit.gold).toBe(20);
+    expect(kit.choose).toBe(5);
+    expect(kit.from).toEqual(['axe', 'sword', 'quiver', 'flute', 'dagger', 'bow', { meal: 2 }, 'rope', 'potion', 'broadsword']);
+    expect(kit.store || kit.storeGold).toBeFalsy();
+  });
+  it('Book 27 sets out with the map of Bhanar and the same ten, the Broadsword first', () => {
+    const kit = LW.KITS[27];
+    expect(kit.give).toEqual(['mapBhanar']);
+    expect([LW.itemName('mapBhanar'), LW.itemKind('mapBhanar')]).toEqual(['Map of Bhanar and the Chai Borderlands', 'special']);
+    expect(kit.gold).toBe(20);
+    expect(kit.choose).toBe(5);
+    expect(kit.from).toEqual(['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion']);
+    expect(kit.store || kit.storeGold).toBeFalsy();
+  });
 });
 
 describe('the hero of the player\'s own', () => {

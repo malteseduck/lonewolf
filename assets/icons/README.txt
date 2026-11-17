@@ -29,6 +29,8 @@ its white fill were removed, so the page can use the shape as a mask.
     and for Book 22 (fetched 2026-11-02): fishing-hook, quill, quill-ink, snake, voodoo-doll
     and for Book 23 (fetched 2026-11-03): beer-stein, hunting-horn, sacrificial-dagger, stiletto
     and for Book 24 (fetched 2026-11-13): molotov, pincers, test-tubes
+    and for Book 25 (fetched 2026-11-13): crystal-growth
+    and for Book 27 (fetched 2026-11-16): bird-claw, compass, three-leaves
     and picked on the item sheet (tools/admin/items.html): moebius-triangle, circle-cage, elderberry, crystal-shine, jeweled-chalice, crystal-cluster, shiny-purse, battle-gear, spinning-sword
   by Delapouite (https://delapouite.com):
     healing, health-potion, herbs-bundle, invisible, meal, quiver, two-coins,
@@ -46,6 +48,8 @@ its white fill were removed, so the page can use the shape as a mask.
     and for Book 21 (fetched 2026-10-31): candles, slippers
     and for Book 22 (fetched 2026-11-02): powder-bag
     and for Book 24 (fetched 2026-11-13): hand-saw, jug, keyring, wood-beam
+    and for Book 25 (fetched 2026-11-13): berries-bowl, fork-knife-spoon, mortar, rolling-dices
+    and for Book 27 (fetched 2026-11-16): tiger-head
     and picked on the item sheet (tools/admin/items.html): mighty-horn, power-ring, rusty-sword, holy-water, straight-pipe, dart, flanged-mace, black-belt, bow-string, globe-ring, crescent-staff, switch-weapon, fish-monster, boulder-dash, sword-brandish
   by Skoll:
     footsteps, gladius
