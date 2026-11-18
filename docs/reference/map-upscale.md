@@ -26,7 +26,8 @@ letter; see "How Book 1 got here" below.
 **The first pass** (ADR 0004; its steps in `maps/AGENTS.md`): the dashboard's Map step has "Prepare
 first pass", which runs `map_review.py prepare <book>`: upscale and draft and clean where they are not
 done (a list already there is neither drafted nor cleaned again), then measure, erase, letter, the
-review sheets and `work/map-review-fonts.jpg`, the map's names beside each font held. The prompt
+review sheets and `work/map-review-fonts.jpg`, the map's names beside each font held (`map_review.py fonts <book> --try <font> ...` adds candidates not
+held, from any path). The prompt
 beside it hands the rest to a fresh Claude Code session: the font, the corrections, the check and the
 style. The owner then finishes in the editor from the short list it leaves.
 
@@ -384,9 +385,9 @@ Commands run from the project root as
   outlines were added or lost. On Book 4 the blue cells found exactly Gemini's added forest.
 - `tools/map_letter.py`: sets labels in type, onto `map-2k-erased.jpg` (step 4, `-` for the warp)
   or onto a round's 4K upscale (step 8). See its docstring for every label field.
-- `tools/fonts/`: Cabin (used), Darkland Hand (Books 11-13, our own), Darkland Serif (Book 9, our own), Architects Daughter, IM Fell
+- `tools/fonts/`: Cabin (used), Darkland Hand (Books 11-13, our own), Darkland Serif (Book 9, our own), Darkland Uncial (Books 24-29, our own), Architects Daughter, IM Fell
   English and Almendra (tried), all OFL; sources in its README.
-- `tools/map_font.py`: builds Darkland Hand and Darkland Serif (Thin, Light, Regular, Bold each) into `tools/fonts/`. Darkland Serif uses the same nib, still angular, with rounded-diamond bowls (only C, G and c round), an angular S with a round bottom, stronger contrast, a serif at each end of a long steep stroke (an exit flick on a lower-case foot) and closer spacing, after Book 9's calligraphic hand. Darkland Hand: each
+- `tools/map_font.py`: builds Darkland Hand, Darkland Serif and Darkland Uncial (Thin, Light, Regular, Bold each) into `tools/fonts/`; `--family` builds one alone. Darkland Uncial is the round one-case Celtic uncial of Books 24-29's maps (a capital B its only capital form), each stroke swept by the nib along a smoothed path and traced to one clean outline. Darkland Serif uses the same nib, still angular, with rounded-diamond bowls (only C, G and c round), an angular S with a round bottom, stronger contrast, a serif at each end of a long steep stroke (an exit flick on a lower-case foot) and closer spacing, after Book 9's calligraphic hand. Darkland Hand: each
   letter a few straight strokes drawn with a chisel nib, after the hand of Books 12 and 13's maps
   (the drawing, the squash, width and spacing are constants at its top). Run it again after
   changing a letter, then Letter.

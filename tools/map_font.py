@@ -21,6 +21,10 @@ Darkland Serif (Book 9, the owner, 2026-10-20) is built beside it from the same 
 lettered with a broad pen in a hand still angular but serifed: every long steep stroke ends in a serif
 (serifs(), below), O and the bowls are rounded diamonds (only C, G and c round), the S is angular
 with a round bottom, contrast is stronger and the letters are closer set.
+
+Darkland Uncial (Books 24-29, the owner, 2026-11-17) is the round Celtic uncial of those maps, one case
+but for B (GU, below). Its outlines are traced(): the nib dragged along smoothed paths and the whole
+letter traced back as one clean outline, where the two angular faces are stamped segment by segment.
 """
 import argparse
 import math
@@ -130,7 +134,7 @@ def arc(cx, cy, rx, ry, a0, a1, n=BOWL):
 
 
 def cubic(*curves):
-    """Joined cubic Béziers, each (p0, p1, p2, p3), as one polyline."""
+    """Joined cubic BÃ©ziers, each (p0, p1, p2, p3), as one polyline."""
     out = []
     for p0, p1, p2, p3 in curves:
         for i in range(0 if not out else 1, 13):
@@ -217,6 +221,90 @@ def serifs(strokes, lower):
     return out
 
 
+# Darkland Uncial (Books 24-29, the owner, 2026-11-17): their maps are lettered with a broad pen held
+# nearly flat in a round Celtic uncial of one case: round o and c, an e that curls like an @ stopping
+# short, a wide a whose back leans out, a d whose stem rises off its bowl and curls back at the top, a t
+# whose stem rises a little above a wavy bar and curls into a c, an f and g reaching well below the line,
+# n, h and m ending in a leg that comes down like a 2 into a flat foot (the owner's fixes), a
+# capital-form R with a long leg, a dotless i, short ascenders with a wedge on the left. Capitals take
+# the same drawings, as the maps do, but for a capital B.
+WEDGE = 'wedge'
+
+
+def _wedge(x, y):  # a stroke starting here carries the flag the pen leaves on a stem's top, from the left
+    return [WEDGE, (x, y)]
+
+
+_O = lambda cx, rx: arc(cx, 240, rx, 240, 90, 450, 2)
+
+
+def _leg(x, w):
+    """n's right half, also h's and m's last: an arch off the stem that comes down to the left like a 2
+    and kicks out flat along the line, past the arch."""
+    return cubic(((x, 400), (x + 60, 500), (x + w, 525), (x + w, 300)),
+                 ((x + w, 300), (x + w, 140), (x + 0.62 * w, 35), (x + 0.42 * w, 0))) + [(x + w + 30, 0)]
+_G6 = cubic(((330, 560), (150, 640), (0, 450), (0, 230)), ((0, 230), (0, 0), (360, -40), (360, 190)),
+            ((360, 190), (360, 400), (60, 380), (10, 230)))
+GU = dict(G)  # punctuation as Darkland Hand's, redrawn below where the uncial differs
+GU.update({
+    'a': (500, [arc(225, 235, 225, 235, 90, 450, 2), [(400, 470), (450, 60)] + cubic(((450, 60), (455, 10), (490, 0), (520, 30)))]),
+    'b': (400, [_wedge(0, 680) + [(0, 0)], arc(200, 240, 200, 240, 180, 540, 2)]),
+    'c': (380, [arc(200, 240, 200, 240, 55, 305, 2)]),
+    'd': (420, [_O(200, 200), cubic(((390, 120), (410, 380), (390, 600), (260, 690)), ((260, 690), (230, 710), (200, 715), (180, 705)))]),
+    # e curls like an @ that stops short: the tongue runs right, turns up over the top and round the back
+    'e': (460, [cubic(((40, 230), (250, 210), (430, 290), (410, 390)), ((410, 390), (390, 480), (310, 495), (240, 495)),
+                      ((240, 495), (70, 495), (0, 370), (0, 240)), ((0, 240), (0, 80), (120, 0), (260, 0)),
+                      ((260, 0), (350, 0), (420, 40), (460, 90)))]),
+    'f': (420, [cubic(((440, 520), (340, 650), (140, 640), (130, 450))) + [(130, -210)], [(0, 400), (360, 400)]]),
+    'g': (420, [arc(200, 260, 200, 220, 90, 450, 2), cubic(((170, 40), (440, -10), (420, -240), (170, -230)), ((170, -230), (60, -225), (10, -180), (0, -120)))]),
+    'h': (440, [_wedge(0, 680) + [(0, 0)], _leg(0, 380)]),
+    'i': (0, [_wedge(0, 480) + [(0, 40)] + cubic(((0, 40), (5, 0), (40, -5), (70, 20)))]),
+    'j': (180, [_wedge(180, 480) + [(180, -120)] + cubic(((180, -120), (170, -220), (60, -230), (0, -170)))]),
+    'k': (380, [_wedge(0, 680) + [(0, 0)], [(330, 480), (20, 220)], [(130, 300), (380, 0)]]),
+    'l': (150, [_wedge(0, 680) + [(0, 60)] + cubic(((0, 60), (10, 0), (100, -10), (160, 40)))]),
+    'm': (720, [_wedge(0, 480) + [(0, 0)], cubic(((0, 400), (50, 500), (280, 520), (290, 300))) + [(290, 0)], _leg(290, 430)]),
+    'n': (520, [_wedge(0, 480) + [(0, 0)], _leg(0, 460)]),
+    'o': (440, [_O(220, 220)]),
+    'p': (400, [_wedge(0, 480) + [(0, -220)], arc(200, 240, 200, 240, 180, 540, 2)]),
+    'q': (400, [_O(200, 200), [(400, 480), (400, -100)] + cubic(((400, -100), (395, -200), (250, -230), (40, -170)))]),
+    'r': (440, [_wedge(0, 480) + [(0, 0)], [(0, 480)] + arc(110, 370, 210, 110, 90, -90, 2) + [(0, 260)],
+                cubic(((120, 260), (240, 230), (330, 20), (450, -25)))]),
+    's': (340, [cubic(((330, 420), (260, 500), (40, 490), (40, 370)), ((40, 370), (40, 250), (330, 250), (330, 120)),
+                      ((330, 120), (330, -10), (80, -20), (0, 60)))]),
+    't': (400, [cubic(((0, 430), (60, 490), (250, 440), (400, 490))),
+                cubic(((200, 580), (200, 520), (195, 490), (180, 460)), ((180, 460), (60, 300), (80, 30), (260, 0)),
+                                    ((260, 0), (330, -10), (380, 30), (400, 70)))]),
+    'u': (480, [_wedge(0, 480) + [(0, 250)] + arc(235, 250, 235, 250, 180, 360, 2), _wedge(470, 480) + [(470, 40), (500, 0)]]),
+    'v': (420, [_wedge(0, 480) + cubic(((0, 480), (20, 200), (110, 0), (220, 0)), ((220, 0), (360, 0), (420, 250), (400, 480)))]),
+    'w': (640, [_wedge(0, 480) + cubic(((0, 480), (10, 150), (90, 0), (170, 0)), ((170, 0), (270, 0), (310, 150), (320, 330))),
+                cubic(((320, 330), (330, 150), (380, 0), (470, 0)), ((470, 0), (580, 0), (650, 250), (620, 480)))]),
+    'x': (400, [[(0, 480), (400, 0)], [(400, 480), (0, 0)]]),
+    'y': (420, [_wedge(0, 480) + [(200, 80)], cubic(((410, 480), (330, 100), (250, -250), (30, -190)))]),
+    'z': (400, [[(10, 450), (30, 480), (400, 480), (0, 0)] + cubic(((0, 0), (130, 30), (280, -30), (410, 20)))]),
+    'B': (440, [_wedge(0, 680) + [(0, 0)], [(0, 680)] + arc(150, 530, 210, 150, 90, -90, 2) + [(0, 380)],
+                [(0, 380)] + arc(170, 190, 260, 190, 90, -90, 2) + [(0, 0)]]),
+    '0': (380, [arc(190, 300, 190, 300, 90, 450, 2)]),
+    '1': (140, [[(0, 470), (130, 600), (130, 0)]]),
+    '2': (360, [cubic(((20, 470), (60, 610), (330, 620), (330, 440)), ((330, 440), (330, 300), (100, 180), (0, 0))) + [(360, 0)]]),
+    '3': (360, [cubic(((20, 520), (100, 620), (330, 610), (320, 470)), ((320, 470), (310, 350), (180, 330), (140, 330))),
+                cubic(((140, 330), (360, 320), (380, 160), (330, 80)), ((330, 80), (260, -20), (60, -10), (0, 80)))]),
+    '4': (380, [[(280, 0), (280, 600), (0, 180), (380, 180)]]),
+    '5': (360, [[(340, 600), (70, 600), (40, 340)] + cubic(((40, 340), (200, 410), (370, 350), (360, 190)), ((360, 190), (350, 0), (90, -30), (0, 80)))]),
+    '6': (360, [_G6]),
+    '7': (370, [[(0, 600), (370, 600), (120, 0)]]),
+    '8': (380, [arc(190, 450, 150, 150, -90, 270, 2), arc(190, 160, 180, 160, 90, 450, 2)]),
+    '9': (360, [[(360 - x, 600 - y) for x, y in _G6]]),
+    '.': (20, [[(0, 0), (20, 60)]]),  # a lone point under a flat nib would be a dash
+    '(': (160, [arc(220, 350, 220, 420, 115, 245, 2)]),
+    ')': (160, [arc(-60, 350, 220, 420, -65, 65, 2)]),
+    '&': (480, [arc(190, 220, 190, 220, 30, 330, 2), [(250, 440), (250, 0)], [(100, 330), (480, 330)]]),
+})
+for _c in 'acdefghijklmnopqrstuvwxyz':
+    GU[_c.upper()] = GU[_c]
+UNCIAL_STYLE = dict(tall=0.8, wide=1.0, lower_wide=1.0, nib_angle=20, side=45,
+                    weights={'Thin': (45, 8), 'Light': (60, 10), 'Regular': (76, 13), 'Bold': (96, 16)})
+
+
 def hull(pts):
     pts = sorted(set(pts))
     if len(pts) < 3:
@@ -252,13 +340,97 @@ def outlines(strokes, length, thick, angle=NIB_ANGLE):
     return out
 
 
-FAMILIES = {'DarklandHand': 'Darkland Hand', 'DarklandSerif': 'Darkland Serif'}
+def traced(strokes, length, thin, angle):
+    """Darkland Uncial's outlines: each stroke drawn as a broad nib would leave it, its width
+    lengthÂ·|sin(direction âˆ’ nib angle)| (never under <thin>), its ends cut square, a wedge where a stroke
+    starts with WEDGE; all of it filled at two pixels a unit and traced back as one outline per piece
+    (clockwise) and per counter (anticlockwise). Stamping the nib segment by segment, as outlines()
+    does, leaves the blade jutting out at every flat stroke end."""
+    import cv2
+    import numpy as np
+    S, X0, TOP = 2, 400, 900  # pixels a unit; the canvas's left and top edges, in units
+    im = np.zeros((1400 * S, 1500 * S), np.uint8)
+    px = lambda x, y: (round((x + X0) * S * 4), round((TOP - y) * S * 4))  # 2 fractional bits
+    a = math.radians(angle)
+    fill = lambda pts: cv2.fillPoly(im, [np.array([px(*p) for p in pts], np.int32)], 255, cv2.LINE_8, 2)
+    for s in strokes:
+        if s[0] == WEDGE:
+            s = s[1:]
+            x, y = s[0]
+            fill([(x - 0.9 * length, y - 35), (x - 0.1 * length, y + 8), (x + 0.3 * length, y + 4), (x + 0.2 * length, y - 0.8 * length)])
+        s = [p for i, p in enumerate(s) if i == 0 or math.dist(p, s[i - 1]) > 0.5]
+        if len(s) == 1:
+            x, y = s[0]
+            s = [(x, y - 0.4 * length), (x, y + 0.4 * length)]  # a dot: a short downstroke
+        # a sharp corner (z, k's arms, R's bowl on its stem) is two strokes and the nib's print between them
+        runs, run = [], [s[0]]
+        for i in range(1, len(s)):
+            run.append(s[i])
+            if 0 < i < len(s) - 1:
+                d0 = math.atan2(s[i][1] - s[i - 1][1], s[i][0] - s[i - 1][0])
+                d1 = math.atan2(s[i + 1][1] - s[i][1], s[i + 1][0] - s[i][0])
+                if abs((d1 - d0 + math.pi) % (2 * math.pi) - math.pi) > math.radians(40):
+                    runs.append(run)
+                    run = [s[i]]
+                    fill(hull([(s[i][0] + dx, s[i][1] + dy) for dx, dy in nib(length, thin, angle)]))
+        runs.append(run)
+        closed = len(runs) == 1 and len(s) > 3 and math.dist(s[0], s[-1]) < 1  # an o: no ends, no seam
+        for run in runs:
+            dense = [run[0]]
+            for p, q in zip(run, run[1:]):
+                n = max(1, round(math.dist(p, q) / 4))
+                dense += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(1, n + 1)]
+            if closed:
+                dense.pop()
+            # the curves are polylines: smooth the path (ends held) so its edge does not step at each vertex
+            m, k = len(dense), 5
+            for _ in range(2):
+                sm = []
+                for i in range(m):
+                    r = k if closed else min(k, i, m - 1 - i)
+                    pts = [dense[(i + j) % m] for j in range(-r, r + 1)]
+                    sm.append((sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts)))
+                dense = sm
+            at = (lambda i: dense[i % m]) if closed else (lambda i: dense[max(0, min(m - 1, i))])
+            # the nib dragged along the path; near an open end it is shortened as far as the stroke runs
+            # along it, so a flat stroke ends square instead of in a blade the nib's length
+            run_len = [0]
+            for p, q in zip(dense, dense[1:]):
+                run_len.append(run_len[-1] + math.dist(p, q))
+            total, nibs = run_len[-1], []
+            for i, p in enumerate(dense):
+                d = math.atan2(at(i + 2)[1] - at(i - 2)[1], at(i + 2)[0] - at(i - 2)[0])
+                along = abs(math.cos(d - a))
+                end = 1 if closed else min(1, min(run_len[i], total - run_len[i]) / (0.6 * length))
+                shrink = 1 - along * (1 - end) * 0.75
+                nibs.append([(p[0] + dx, p[1] + dy) for dx, dy in nib(length * shrink, thin, angle)])
+            if closed:
+                nibs.append(nibs[0])
+            for n0, n1 in zip(nibs, nibs[1:]):
+                fill(hull(n0 + n1))
+    contours, tree = cv2.findContours(im, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    out = []
+    for c, (_, _, _, parent) in zip(contours, tree[0] if tree is not None else []):
+        c = cv2.approxPolyDP(c, 1.2, True)[:, 0]
+        if len(c) < 3:
+            continue
+        pts = [(round(x / S - X0), round(TOP - y / S)) for x, y in c]
+        area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+        if (area > 0) == (parent < 0):  # pieces clockwise, counters anticlockwise
+            pts.reverse()
+        out.append(pts)
+    return out
+
+
+FAMILIES = {'DarklandHand': 'Darkland Hand', 'DarklandSerif': 'Darkland Serif', 'DarklandUncial': 'Darkland Uncial'}
 
 
 def build(weight, out, family='DarklandHand'):
     serif = family == 'DarklandSerif'
-    st = SERIF_STYLE if serif else dict(tall=TALL, wide=WIDE, lower_wide=LOWER_WIDE, nib_angle=NIB_ANGLE, side=SIDE, weights=WEIGHTS)
-    glyph_set = GS if serif else G
+    by_ink = family != 'DarklandHand'  # spaced by the ink, not the drawing's width
+    st = {'DarklandSerif': SERIF_STYLE, 'DarklandUncial': UNCIAL_STYLE}.get(family) or dict(
+        tall=TALL, wide=WIDE, lower_wide=LOWER_WIDE, nib_angle=NIB_ANGLE, side=SIDE, weights=WEIGHTS)
+    glyph_set = {'DarklandSerif': GS, 'DarklandUncial': GU}.get(family, G)
     tall = st['tall']
     asc, desc = round(720 * tall), round(-220 * tall)
     length, thick = st['weights'][weight]
@@ -276,12 +448,12 @@ def build(weight, out, family='DarklandHand'):
         if serif and c.isalpha():
             strokes = strokes + serifs(strokes, c.islower())
         k = st['lower_wide'] if c.islower() else st['wide']
-        w, strokes = round(w * k), [[(x * k, y * tall) for x, y in s] for s in strokes]
+        w, strokes = round(w * k), [[p if p == WEDGE else (p[0] * k, p[1] * tall) for p in s] for s in strokes]
         pen = TTGlyphPen(None)
-        polys = outlines(strokes, length, thick, st['nib_angle'])
+        polys = (traced if family == 'DarklandUncial' else outlines)(strokes, length, thick, st['nib_angle'])
         left = min(x for poly in polys for x, _ in poly)
-        # Darkland Hand spaces by the drawing's width; the serif face by its ink, since serifs reach past it
-        dx = st['side'] - left if serif else SIDE + reach
+        # Darkland Hand spaces by the drawing's width; the others by their ink, since serifs and wedges reach past it
+        dx = st['side'] - left if by_ink else SIDE + reach
         for poly in polys:
             pen.moveTo((poly[0][0] + dx, poly[0][1]))
             for x, y in poly[1:]:
@@ -289,7 +461,7 @@ def build(weight, out, family='DarklandHand'):
             pen.closePath()
         glyphs[names[c]] = pen.glyph()
         right = max(x for poly in polys for x, _ in poly)
-        metrics[names[c]] = (round(right - left) + 2 * st['side'] if serif else w + 2 * (SIDE + reach), left + dx)
+        metrics[names[c]] = (round(right - left) + 2 * st['side'] if by_ink else w + 2 * (SIDE + reach), left + dx)
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=asc + 80, descent=desc - 60)
@@ -324,8 +496,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('out', nargs='?', default=str(Path(__file__).parent / 'fonts'))
     ap.add_argument('--sheet')
+    ap.add_argument('--family', choices=FAMILIES, help='build this family only (the others left as they are)')
     a = ap.parse_args()
-    fonts = [build(w, Path(a.out) / f'{fam}-{w}.ttf', fam) for fam in FAMILIES for w in WEIGHTS]
+    fonts = [build(w, Path(a.out) / f'{fam}-{w}.ttf', fam) for fam in FAMILIES if a.family in (None, fam) for w in WEIGHTS]
     for f in fonts:
         print(f)
     if a.sheet:

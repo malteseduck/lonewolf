@@ -25,3 +25,8 @@ Darkland Serif (DarklandSerif-Thin, -Light, -Regular, -Bold): our own, built by 
 Darkland Hand's nib, after the broad-pen hand of Book 9's printed map: still angular, with wedge
 serifs, rounded-diamond bowls and exit flicks on the lower case. Not traced from the scan. Regular is named by the maps of Books 9 and 10. 2026-10-20, under the SIL Open
 Font License 1.1 (OFL-DarklandHand.txt covers both).
+
+Darkland Uncial (DarklandUncial-Thin, -Light, -Regular, -Bold): our own, built by the same script
+after the round Celtic uncial of Books 24-29's printed maps, one case but for a capital B; drawn with
+the owner letter by letter after Uncial Antiqua, Celtica and Macondo each fell short. Not traced from
+the scans. 2026-11-17, under the SIL Open Font License 1.1 (OFL-DarklandHand.txt covers all three).
