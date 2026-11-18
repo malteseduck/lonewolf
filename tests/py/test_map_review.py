@@ -4,6 +4,7 @@ import json
 
 import cv2
 import numpy as np
+from PIL import Image
 
 import map_letter
 import map_review
@@ -215,6 +216,17 @@ def test_font_sheet_shows_each_font_held_against_the_scan(tmp_path):
     assert p.name == 'map-review-fonts.jpg' and p.is_file()
     assert [t for t in map_review.font_samples(labels)] == [labels[0], labels[1]]
     assert all((map_letter.FONTS / f.partition('|')[0]).is_file() for f in map_review.TRIAL)
+
+
+def test_font_sheet_adds_a_row_for_each_candidate_font_from_outside_the_fonts_held(tmp_path):
+    scan = paper(600, 400)
+    labels = [lab('Zarnok Hills', [20, 20, 160, 50])]
+    outside = tmp_path / 'trial' / 'Candidate.ttf'
+    outside.parent.mkdir()
+    outside.write_bytes((map_letter.FONTS / 'Almendra-Regular.ttf').read_bytes())
+    held = Image.open(map_review.font_sheet(labels, scan, tmp_path)).height
+    tried = Image.open(map_review.font_sheet(labels, scan, tmp_path, [str(outside), 'DarklandHand-Light.ttf'])).height
+    assert tried == held + 2 * (held // (len(map_review.TRIAL) + 1))
 
 
 def test_a_new_map_is_drafted_and_cleaned_before_it_is_lettered():

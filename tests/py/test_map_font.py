@@ -32,6 +32,23 @@ def test_builds_every_weight_covering_letters_digits_and_map_punctuation(tmp_pat
     assert weights == sorted(weights)  # Thin to Bold, each darker
 
 
+def test_uncial_is_one_case_but_for_a_capital_b(tmp_path):
+    # Books 24-29's maps letter in a single uncial case whatever the list's case, but print a capital B
+    t = TTFont(str(map_font.build('Regular', tmp_path / 'u.ttf', 'DarklandUncial')))
+    cmap, glyf = t.getBestCmap(), t['glyf']
+    same = lambda a, b: glyf[cmap[ord(a)]].coordinates == glyf[cmap[ord(b)]].coordinates
+    assert all(same(c, c.upper()) for c in string.ascii_lowercase if c != 'b')
+    assert not same('b', 'B')
+
+
+def test_uncial_letters_are_one_clean_outline_not_overlapping_nib_stamps(tmp_path):
+    # stamped segments left blades at every flat stroke end (owner: "like the ink brush was leaking")
+    t = TTFont(str(map_font.build('Regular', tmp_path / 'u.ttf', 'DarklandUncial')))
+    cmap, glyf = t.getBestCmap(), t['glyf']
+    assert glyf[cmap[ord('o')]].numberOfContours == 2  # the ring and its counter
+    assert glyf[cmap[ord('l')]].numberOfContours == 1  # stem, wedge and foot in one
+
+
 def test_a_stroke_is_drawn_clockwise_and_a_dot_has_area():
     poly = map_font.outlines([[(0, 0), (0, 700)]], 60, 20)[0]
     area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1])) / 2

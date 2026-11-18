@@ -6,14 +6,15 @@ Run (from the project root):
   uv run --project tools python tools/map_review.py prepare <book>
   uv run --project tools python tools/map_review.py clean <book>
   uv run --project tools python tools/map_review.py sheet <book> [--flagged]
-  uv run --project tools python tools/map_review.py fonts <book>
+  uv run --project tools python tools/map_review.py fonts <book> [--try <font> ...]
 
 prepare (the dashboard's "Prepare first pass"): everything before anyone reads the map. Upscale where
 there is no map-2k.png; draft and clean where there is no list (a list already there may hold the
 owner's corrections, so it is neither drafted nor cleaned again); measure, erase, letter, sheet, fonts.
 
 fonts: work/map-review-fonts.jpg, five of the map's level names as printed, then in each font held
-(TRIAL), for choosing the map's font.txt (ADR 0004).
+(TRIAL), for choosing the map's font.txt (ADR 0004). --try adds rows for candidate fonts not held
+(a path to the file, or a name in tools/fonts), so a font can be judged before it is added.
 
 clean (after the draft, before the list is read): reads no one could want as a name go (numbers away
 from the scale, a letter run together, symbols read as letters), a symbol read onto a name is stripped,
@@ -294,20 +295,24 @@ def font_samples(labels):
     return (mixed[:3] + caps[:2] + mixed[3:] + caps[2:])[:5]
 
 
-def font_sheet(labels, scan, out_dir):
-    """The sheet's rows: the scan's crop of each sample, then each font of TRIAL, named at the left."""
+def font_sheet(labels, scan, out_dir, extra=()):
+    """The sheet's rows: the scan's crop of each sample, then each font of TRIAL and of <extra>
+    (candidates not held: a path, or a name in tools/fonts), named at the left."""
     w, h = 240, 44
     samples = font_samples(labels)
-    im = Image.new('RGB', (70 + w * 5, h * (len(TRIAL) + 1)), 'white')
+    fonts = list(TRIAL) + list(extra)
+    im = Image.new('RGB', (70 + w * 5, h * (len(fonts) + 1)), 'white')
     d = ImageDraw.Draw(im)
-    for r, f in enumerate(TRIAL):
-        d.text((2, (r + 1) * h + 12), f.split('-')[0].split('.')[0] + ('\nBold' if 'Bold' in f else ''), fill=(90, 90, 90))
+    for r, f in enumerate(fonts):
+        family, _, weight = Path(f.partition('|')[0]).stem.partition('-')
+        weight = f.partition('|')[2] or weight
+        d.text((2, (r + 1) * h + 12), family + ('' if weight in ('', 'Regular') else '\n' + weight), fill=(90, 90, 90))
     for k, lab in enumerate(samples):
         x = 70 + k * w
         c = crop(scan, lab['box'])
         s = min(w / c.width, h / c.height)
         im.paste(c.resize((int(c.width * s), int(c.height * s))), (x, 0))
-        for r, f in enumerate(TRIAL):
+        for r, f in enumerate(fonts):
             mask = map_letter.render([lab['text']], str(map_letter.FONTS / f), 0, 0, 1, size=26)[0]
             mask = mask.crop(mask.getbbox())
             s = min((w - 8) / mask.width, 1)
@@ -377,8 +382,9 @@ def main():
         sys.exit(0 if prepare(book, has_scan, labels_file.is_file(), lambda s: run_step(book, s)) else 1)
     if step == 'fonts':
         w = ROOT / 'data' / 'projectaon' / book / 'work'
-        font_sheet(json.loads(labels_file.read_text(encoding='utf-8')), map_letter.read(w / 'map-2k.png'), w)
-        print(f'{len(TRIAL)} fonts on map-review-fonts.jpg')
+        extra = sys.argv[sys.argv.index('--try') + 1:] if '--try' in sys.argv else []
+        font_sheet(json.loads(labels_file.read_text(encoding='utf-8')), map_letter.read(w / 'map-2k.png'), w, extra)
+        print(f'{len(TRIAL) + len(extra)} fonts on map-review-fonts.jpg')
         return
     if step == 'clean':
         did = clean_file(labels_file, map_names.build_index(ROOT / 'data' / 'projectaon', labels_file))
