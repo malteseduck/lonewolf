@@ -96,9 +96,15 @@ class Target:
         return a + b
 
 
-def tallest(lines, font, thick, leading=1):
-    """The type size whose block, as render() draws it (its stroke too), is <thick> px tall."""
-    _, _, h, _ = map_letter.block(lines, font, 100, leading)
+def tallest(lines, font, thick, leading=1, letters=False):
+    """The type size whose block, as render() draws it (its stroke too), is <thick> px tall. <letters>
+    True: whose common letter is, the median of its letters' heights, to match letters_height(); the
+    whole block takes in the few that rise or drop, and a lower-case name with an h or a g came out
+    well short of its printed length (owner, 2026-11-17, Book 24 in Darkland Uncial)."""
+    f, _, h, _ = map_letter.block(lines, font, 100, leading)
+    if letters:
+        hs = [f.getbbox(ch)[3] - f.getbbox(ch)[1] for ch in ''.join(lines) if not ch.isspace()]
+        h = float(np.median(hs)) if hs else h
     return 100 * thick / (h + 2 * 100 * map_letter.BOLD)
 
 
@@ -189,10 +195,11 @@ def start(scan_ink, lab, hand, caps, most=False):
     st = (centre, ang, map_letter.fit_size(lines, font, length, thick, leading))
     if not most:
         return st
-    tall = thick
+    tall, common = thick, None
     if not lab.get('lines') and not map_letter.from_box(scan_ink, lab):
-        tall = min(thick, letters_height(scan_ink, lab, centre, ang) or thick)
-    return (*st, tallest(lines, font, tall, leading))
+        common = letters_height(scan_ink, lab, centre, ang)
+        tall = min(thick, common or thick)
+    return (*st, tallest(lines, font, tall, leading, letters=bool(common)))
 
 
 _placed = weakref.WeakKeyDictionary()  # LabelInk -> {label: placement}

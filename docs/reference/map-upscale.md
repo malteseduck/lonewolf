@@ -232,7 +232,9 @@ Commands run from the project root as
    other, capped at 3 strokes so a speck cannot drag it), each degree turned costing a little (`TURN`) and the size
    kept within 0.75-1.33 times the measure's (`GROW`: on part of a name's ink it shrank onto it) and never
    taller than the printed letters (`tallest` at `letters_height`: the ink cut in one slice a letter, the
-   median slice's height, so the few letters that rise or drop and a curved name's bow do not count; owner, 2026-11-13): where the font sets a
+   median slice's height, so the few letters that rise or drop and a curved name's bow do not count; owner, 2026-11-13;
+   matched against the type's median letter height, not its whole block, so a lower-case name with an h or g
+   is not held to its x-height: owner, 2026-11-17): where the font sets a
    name narrower than the hand printed it, the type comes out shorter than the ink rather than taller, and is
    centred along the printed name. A hand `angle`,
    or stacked `lines`, keep their angle; `nudge` moves the fitted type after; `height` and `spread` are not fitted.
