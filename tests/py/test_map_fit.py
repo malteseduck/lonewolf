@@ -70,6 +70,15 @@ def test_the_letters_height_is_the_common_letters_not_the_few_that_rise_or_drop(
     assert size * (h / 100 + 2 * map_letter.BOLD) <= (x_height + 2 * map_letter.BOLD * 22) * 1.15
 
 
+def test_a_lower_case_name_with_a_rising_letter_is_set_as_tall_as_printed():
+    # the cap compares common letter with common letter: against the whole block, the h's rise held
+    # the type to the x-height and the name came out short (owner, 2026-11-17, Book 24)
+    ink = printed('morhaven', (160, 110), 0, 22)
+    lab = {'text': 'morhaven', 'box': [60, 80, 260, 140], 'retype': True}
+    _, _, size = map_fit.placement(ink, lab, CABIN, CABIN)
+    assert size == pytest.approx(22, rel=0.05)
+
+
 def test_fit_leaves_the_start_where_there_is_no_ink():
     ink = printed('HOLMGARD', (160, 110), 0, 22)
     lab = {'text': 'HOLM', 'box': [5, 5, 40, 30], 'retype': True}
