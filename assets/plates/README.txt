@@ -1,7 +1,7 @@
 Fight plates for enemies the books do not picture. Listed in plates.json.
 Engravings from Wikimedia Commons, free to redistribute under the licence given. A picture the owner
-marks as made with an AI from a text prompt alone is ours and joins this list, in a book folder
-(01fftd/ ...) (ADR 0042).
+marks as made with an AI from a text prompt alone joins this list, in a book folder (01fftd/ ...),
+which git ignores: AI-made pictures are not committed, only the prompts they are made from (ADR 0042).
 
 grizzly-brehm.png
   "Grizzlydeer.png", from Alfred Brehm, Brehms Tierleben (1894). Public domain.
@@ -63,99 +63,99 @@ hounds-stag-wellcome.jpg
 
 27v/bhanarian-roughriders.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-10-31.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-10-31.
 
 21votm/city-guards.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-02.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-02.
 
 21votm/svolta.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-02.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-02.
 
 22tbos/citadel-gaolers.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 22tbos/looters.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 22tbos/6-wrok-s-henchmen.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 22tbos/wrok-s-gate-guard.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 18dotd/eldenoran-brigands.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 18dotd/castle-guardsmen-impostors.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 18dotd/eldenoran-ambushers.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 18dotd/eldenoran-assault-troops.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 18dotd/eldenoran-war-dogs-in-blood-frenzy.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 18dotd/eldenoran-thug-drunk.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 01fftd/winged-serpent.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 01fftd/doomwolf-1.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-03.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-03.
 
 01fftd/vordak.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 02fotw/priest.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 02fotw/halvorc.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 02fotw/viveka.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 05sots/yas.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 05sots/armoury-guard.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 05sots/vestibule-guard.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 05sots/darklord-haakon.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 05sots/drakkarim.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
-  no book picture was given to it, so it is ours to commit (ADR 0042). Moved here 2026-11-04.
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-04.
 
 05sots/vestibule-guard-2.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);

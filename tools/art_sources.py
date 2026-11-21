@@ -113,7 +113,7 @@ AI_NOTE = ('  Made with an AI image generator from a text prompt alone (the prop
 
 def make_ai(rel, today=None, replace=False):
     """A fight picture the owner made with an AI from a text prompt (ADR 0042): it leaves git-ignored
-    art/plates/ for the committed assets/plates/, its -2x copy with it, and every mention of its path
+    art/plates/ for the book's folder in assets/plates/ (git-ignored too), its -2x copy with it, and every mention of its path
     follows (plates.json, the approved pins, the upscaled lists, about/ill-about.json). Its link entry
     goes; assets/plates/README.txt says what it is. Returns the new path."""
     path = lambda r: os.path.join(ROOT, *r.split('/'))

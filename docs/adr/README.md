@@ -46,7 +46,7 @@ Changes list names what it took in.
 | # | Decision | Amended |
 |---|---|---|
 | [0001](0001-record-decisions-as-adrs.md) | Decisions: an ADR per topic, small ones as rulings, all updated in place, the index grouped | 2026-11-08 |
-| [0022](0022-unit-tests.md) | Tests guard the main functionality, written first, a couple of seconds a suite; `check_all.py` runs the real books; the engine is modular and tested before its rules change | 2026-10-17 |
+| [0022](0022-unit-tests.md) | Tests guard the main functionality, written first, seconds a suite run in parallel; `check_all.py` runs the real books; the engine is modular and tested before its rules change | 2026-11-13 |
 | [0036](0036-book-steps.md) | The book steps: their order (6 test play, 7-9 pictures), every step offered where it can work, a script for each that drafts leaning to flagging, an agent only refines; test play driven in Node; Send to Herdr beside Copy prompt | 2026-11-17 |
 | [0037](0037-tools-are-a-uv-project.md) | The Python tools are a uv project with a lock file; every run is `uv run --project tools` | |
 | [0044](0044-keeping-the-docs-true.md) | Keeping the docs true: AGENTS.md instructions only, folder rules beside their work, `docs_check.py` at every commit, the maintenance pass offered at release, the harness doc checked | 2026-10-27 |
@@ -77,7 +77,7 @@ Changes list names what it took in.
 | # | Decision | Amended |
 |---|---|---|
 | [0011](0011-carry-the-character-on.md) | Carrying the character: what carries (Backpack only into Grand Master), which earlier disciplines still count, flags assumed once | 2026-10-21 |
-| [0047](0047-new-order-readings.md) | The New Order: always a new Kai, 5 disciplines at first, Bow +5, Deliverance once a book, the Kai Weapon's bonus marked with a by-hand control, all but Meals carried on | |
+| [0047](0047-new-order-readings.md) | The New Order: always a new Kai, 5 disciplines at first, Bow +5, Deliverance once a book, the Kai Weapon's bonus marked with a by-hand control, all but Meals carried on; other coins share the Belt Pouch | 2026-11-03 |
 
 ### The dashboard
 

@@ -185,7 +185,7 @@ Each check answers one question with a script (spec principle 8; ADR 0022):
 | `tools/about_check.py` | Does any description repeat the book's wording? Has every enemy kind a valid scene? | Within `check_all.py`; after writing descriptions |
 | `tools/book_status.py done <book> <step>` | Is the step really done? (For steps read from files, it checks them and says NOT done, and why) | At the end of every book step |
 
-**Why it is shaped this way.** The suites take a couple of seconds each, so agents run them every
+**Why it is shaped this way.** The suites take seconds each, their files run in parallel, so agents run them every
 time rather than skip them. They use stand-in data written for them, never book text, so they run
 on a fresh public checkout with no books, no server and no network. Tests are written first: a new
 rule starts with the failing test that states it, a bug fix with the test that shows it. They guard

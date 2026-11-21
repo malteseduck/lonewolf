@@ -192,6 +192,8 @@ shown and the by-hand controls do it. Each object has one identity across all bo
   Items, gold, mastered weapons. As the books' rules say, the Backpack's contents and Meals do not
   carry over: the next book starts with an empty Backpack. Into a Grand Master book the Backpack
   Items do carry, Meals still not; and only the Special Items on that series' list (ADR 0011).
+  A New Order hero is always new to the series; from one New Order book to the next everything
+  carries but Meals (ADR 0047).
 - Starting a book that the saved character has not completed uses that character **by default**.
   Endurance is restored to maximum and the character chooses the discipline(s) it has earned.
 - The player can always choose to roll a new character for any book instead.

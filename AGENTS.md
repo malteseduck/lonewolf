@@ -60,7 +60,7 @@ npm test
 uv run --project tools python -m pytest
 ```
 
-- Run both before committing. Each takes a couple of seconds (ADR 0022).
+- Run both before committing. Each takes seconds (ADR 0022).
 - **Test first**: a new rule or behaviour starts with the failing test that states it, a bug fix with
   a test that shows the bug. New main functionality (an engine rule, an importer reading, a tool or
   dashboard job, an item-table field) gets tests in the same piece of work; say in the report which.

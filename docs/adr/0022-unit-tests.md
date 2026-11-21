@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-11
-- Amended: 2026-10-17
+- Amended: 2026-11-13
 
 ## Context
 
@@ -25,7 +25,7 @@ for it to work exactly as before: it is known to play well from playing it (2026
   the item tables, the fight-picture choice, the offline sync, the importer's parsing, the book
   status, backups and jobs, releases, and each main map step. Not every function, not drawing
   details, not prototype-only code. JavaScript with Vitest (jsdom where a DOM is needed), Python
-  with pytest. Each suite runs in a couple of seconds.
+  with pytest. Each suite runs in seconds, its files in parallel.
 - Unit tests start no server and spawn no process (the one exception: a test of a function whose
   job is to run a process). The server's functions are called directly, git is faked.
 - Each language checks its own files: a parse test in each suite replaces `syntax_check.py`.
@@ -71,3 +71,5 @@ for it to work exactly as before: it is known to play well from playing it (2026
   re-importing allowed within it.
 - 2026-10-12: tests are written first (TDD), at the owner's request.
 - 2026-10-17: merged in 0024 (the engine modular and tested before its rules change).
+- 2026-11-13: both suites run in parallel (Vitest worker threads, pytest-xdist on up to 6 workers),
+  each test isolated; seconds a suite rather than a couple (owner).

@@ -1,7 +1,7 @@
 # Plan
 
 Work not yet done that is not a book step. Rough; to be refined with the owner. Last updated
-2026-11-02. What the player does now is in `docs/reference/`, what it is meant to do in
+2026-11-21. What the player does now is in `docs/reference/`, what it is meant to do in
 `docs/spec.md`, and the owner's decisions in `docs/adr/`; finished work leaves this file for those.
 
 Where each book stands, step by step, is not kept here: the import dashboard
@@ -17,23 +17,24 @@ imported.
 ### Classify the AI fight pictures
 
 Every AI-made picture is in git-ignored `art/plates/` (ADR 0042). The owner goes through them on the
-Picture sources sheet and marks "Made with AI" each one made from the prompt alone, which commits it.
+Picture sources sheet and marks "Made with AI" each one made from the prompt alone, which moves it to
+its book's folder of `assets/plates/` (git-ignored too) and credits it there.
 
 ### The New Order series (Books 21 on)
 
 The series is in the engine, the importer and the page (ADR 0047; `docs/reference/rules-books.md`).
 Book 21 (`21votm`) goes through its steps as usual (`docs/book-checklist.md`). What is left:
 
-1. Books 22-29, the last on Project Aon, are downloaded and imported. Each adds its kit to `LW.KITS`
-   at its step 4, and until then a hero begins it without one. A later book that gates on a Kai
-   Weapon by name would need a Condition for it (Book 21 has none).
+1. Each of Books 22-29 adds its kit to `LW.KITS` at its step 4, and until then a hero begins it
+   without one. A later book that gates on a Kai Weapon by name would need a Condition for it (Book 21
+   has none).
 2. **Each of Books 22-29 to "human ready"** (ruling R32): every step an agent can do, done and
    marked, so that what is left is the owner's alone (step 7's proposals settled and marked; the
    map's Labels checked, Gemini rounds and Finish). A book is run when the owner asks, in book
    order, one at a time (the importer, `rules-books.md`, `LW.KITS` and `main.js` are shared, and
    each book's rules diff and carried items build on the one before). Each agent step goes to a
    fresh subagent on the main model with the dashboard's prompt for it (`tools/admin/prompts.js`):
-   1. Step 3, phrasings (Book 22's is done); `check_all.py` after any importer change.
+   1. Step 3, phrasings; `check_all.py` after any importer change.
    2. The reading copy made again (`reading_copy.py`, `item_sections.py`).
    3. Step 4, the rules addendum, and the book's kit in `LW.KITS`.
    4. Step 5, the item table from the script's draft: its todos read, icons fetched, checker clean,
@@ -47,8 +48,8 @@ Book 21 (`21votm`) goes through its steps as usual (`docs/book-checklist.md`). W
    8. `book_status.py show` confirms every mark; the book's line in those notes is brought up to date.
 
    Any engine change beyond the kit is asked of the owner first and the run stops there. The agent
-   never commits: the owner checks the book, then asks for its commit, one a book. Book 21 is
-   human ready (2026-11-02): step 7's proposals and the map's own steps wait for the owner.
+   never commits: the owner checks the book, then asks for its commit, one a book. Where each book
+   stands is in `docs/book-checklist.md`; the next is Book 26, from its step 6.
 
 ### Fight balance
 

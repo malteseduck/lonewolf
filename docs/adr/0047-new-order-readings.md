@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-31
+- Amended: 2026-11-03
 
 ## Context
 
@@ -44,4 +45,10 @@ currency, but none of its sections uses any coin but the Gold Crown.
 - ADR 0011's rules for carrying from an earlier series do not apply on entering the New Order, as
   nothing comes in; its Meals rule is followed within the series.
 - A New Order hero keeps his or her own adventure, as another Lone Wolf does now.
+
+## Changes
+
+- 2026-11-03: other coins share the Belt Pouch, each at its rate to the Crown, for Books 22 on and
+  the coins of earlier books (owner); replaces the reading of 2026-11-02 that took Book 22's Nobles
+  as Gold Crowns.
 

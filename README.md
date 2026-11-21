@@ -1,6 +1,6 @@
 # Lone Wolf player
 
-A personal-use player for the Lone Wolf gamebooks (Kai, Magnakai and Grand Master), styled after
+A personal-use player for the Lone Wolf gamebooks (Kai, Magnakai, Grand Master and New Order), styled after
 *Lone Wolf HD Remastered*: one open book that is the whole interface, the story on the left and the
 hero, inventory, map or fight on the right. Plain HTML, CSS and JavaScript, no build step. It is
 played mainly on an iPad, offline, and on the PC.

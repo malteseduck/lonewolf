@@ -154,8 +154,8 @@ def test_a_committed_ai_picture_never_overwrites_one_in_art(root):
     assert root.exists('assets/plates/10xx/orc.webp')
 
 
-def test_a_picture_made_with_ai_moves_to_the_committed_library_and_every_mention_follows(root):
-    # ADR 0042: made from a text prompt alone, it is ours, so it is committed rather than fetched again
+def test_a_picture_made_with_ai_moves_to_the_plate_library_and_every_mention_follows(root):
+    # ADR 0042: made from a text prompt alone, it moves to its book's folder of assets/plates/ (git-ignored)
     root.file('art/plates/10xx/orc.webp', b'pic')
     root.file('art/plates/10xx/orc-2x.webp', b'pic2')
     root.file('assets/plates/plates.json', b'{"plates": [{"match": "^orc$", "book": "10xx", "src": "art/plates/10xx/orc.webp"}]}')

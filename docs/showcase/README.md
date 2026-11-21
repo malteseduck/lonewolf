@@ -1,6 +1,6 @@
 # A Lone Wolf player: showcase
 
-A personal-use player for the Lone Wolf gamebooks (Kai, Magnakai and Grand Master), styled after
+A personal-use player for the Lone Wolf gamebooks (Kai, Magnakai, Grand Master and New Order), styled after
 *Lone Wolf HD Remastered*, with a harness that brings each book in and a pipeline that repaints its
 printed map. Plain HTML, CSS and JavaScript; no build step; plays offline on an iPad. Built as an
 example of spec-driven development: intent in a spec, every choice a recorded decision, scripts
@@ -23,7 +23,7 @@ behind him (ruling R26).
 
 ![The shelf](images/02-shelf.jpg)
 
-**One shelf for all three series.** Tabs for the Kai, the Magnakai and the Grand Master; every
+**One shelf for every series.** Tabs for the Kai, the Magnakai, the Grand Master and the New Order; every
 adventure is its own game with a Lone Wolf of its own and its own saves, and a hero carries on into the next book.
 
 ![Setting out](images/03-setting-out.jpg)
@@ -41,9 +41,11 @@ Number is drawn on a medallion; a death can be rewound.
 
 ![The inventory ledger](images/06-inventory.jpg)
 
-**The inventory is a ledger** like the hero's page: weapons either side of a wolf's-head crest, Special
-Items counted against the limit of twelve, an eight-tile Backpack and the gold. Adding an item by hand picks
-from every item the books know, earlier books' Special Items folded away by book; nothing is typed.
+**The inventory is a ledger** like the hero's page: the two weapons either side of a wolf's-head crest,
+Special Items counted against the limit of twelve, the Backpack as eight tiles in the HD game's ironwork
+(Meals among them) and the Belt Pouch, which counts any other coins at their rate in Gold Crowns. Touch an
+item for what it does, and drink, eat or drop it there. Adding an item by hand picks from every item the
+books know, earlier books' Special Items folded away by book; nothing is typed.
 
 ![A fight, as it begins](images/07-fight-start.jpg)
 
@@ -82,13 +84,15 @@ book stands, runs the script steps, and hands the steps that need judgement to C
 and the step's evidence and buttons; a sheet opens inside its step, and Full window gives it the whole
 screen. The grid shows every book against every step. Everything is read from the files on disk and the
 owner's hand marks, never from a checklist that might be out of date. A cog is a script, a hand is the owner,
-a quill is Claude Code. Gated buttons (download, import, re-import all) wait for the owner's go-ahead.
+a quill is Claude Code, whose prompt is copied or sent straight to a Claude Code tab in Herdr Desktop, followed
+in a panel on the dashboard. *All maps* shows every book's map with how far it has got. Gated buttons (download, import, re-import all) wait for the owner's go-ahead.
 
 ![The fight picture sheet](images/22-sheet-fights.jpg)
 
 **The fight picture sheet** shows every kind of enemy in a book with the picture the player would show,
 where it came from and what the enemy is. Pictures can be dropped, pasted or fetched by address (each asks
-for its source link, or is marked as made with AI from a text prompt, and then kept in the repository), cropped,
+for its source link, or is marked as made with AI; an AI picture is never committed, only the scene prompt it
+is made again from), cropped,
 flipped and levelled with the fight panel previewed, and approved with a date.
 A picture the owner supplies wins over every other source.
 
@@ -129,7 +133,7 @@ the iPad's size, into the two small files the player loads.
 
 Other tools on the dashboard: *Check everything* (re-imports every book against its last report, runs every
 item table's check, the approved fight pictures, the offline copy and a check that no description repeats a
-book's wording and a check that the docs agree, then both test suites, in about fifteen seconds), *Picture sources* (where each borrowed picture
+book's wording and a check that the docs agree, then both test suites), *Picture sources* (where each borrowed picture
 came from), *Scan phrasings*, *Diff rules*, *Walk the book* (a play-through in Node), *Draft and compare* an item
 table, *Release to the iPad* (the offline check first, then the release, then a push of `main` to GitHub) and *Setup* for a fresh checkout.
 
@@ -193,7 +197,7 @@ One page, the map editor, runs every step. Here it is inside the dashboard on th
   the Beast of Gévaudan print and others; see `assets/plates/README.txt`.
 - Icons: game-icons.net by Lorc, Delapouite and Skoll, CC BY 3.0 (`assets/icons/README.txt`). Fonts:
   Metamorphous, Charm and Almendra Display (`assets/fonts/`), and for the maps Cabin, IM Fell English,
-  Architects Daughter, Almendra and our own Darkland Hand and Darkland Serif (`tools/fonts/README.txt`),
+  Architects Daughter, Almendra and our own Darkland Hand, Darkland Serif and Darkland Uncial (`tools/fonts/README.txt`),
   SIL Open Font License.
 
 ## Try it: the demo book
