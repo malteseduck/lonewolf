@@ -75,6 +75,14 @@ started in the project folder. pythonw has no window; it logs to `release/server
 end `pythonw.exe` in Task Manager; to start it again, open the shortcut. The release server's own
 code is `tools/serve.py` from the working copy, read when it starts.
 
+A watchdog keeps it up: the scheduled task "Lone Wolf release watchdog" runs
+`tools/windows/release-watchdog.ps1` every 5 minutes and at sign-in. If `GET /api/backups` on 8765
+does not answer and nothing holds the port, it opens the shortcut; if the port is held but silent for
+3 checks (about 15 minutes), it ends what holds it and opens the shortcut. So a server stopped in Task
+Manager comes back within 5 minutes; to keep it down, disable the task first. Log:
+`%TEMP%\lone-wolf-release-watchdog.log`. `tools/windows/register-release-watchdog.ps1` registers
+the task (safe to re-run); `release-watchdog.ps1 -DryRun` says what it would do.
+
 ## How it works
 
 - `tools/serve.py` lists every file the player loads at `GET /api/offline`, with a hash of each.
