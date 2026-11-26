@@ -64,11 +64,11 @@ prototypes/                 historical, for reference only: not run, tested or c
   a-book/, b-map/, c-3d/    load ../../shared
 tools/
   serve.py                  the local server: static files, backups/ (api/backups), the offline list (api/offline),
-                            the map editor's steps (api/map, api/maplabels) and the dashboard's jobs (api/admin);
-                            the last two answer this PC only
+                            the map editor's steps (api/map, api/maplabels), the dashboard's jobs (api/admin)
+                            and the agent drawer (api/chat); the map's and the jobs' answer this PC only
   admin/                    the import dashboard, /tools/admin/ (docs/reference/dashboard.md): index.html,
-                            admin.js, admin.css, prompts.js (the agent steps' prompts), herdr.js (Send to
-                            Herdr's dialog and panel, also loaded by the map editor: ADR 0036), fights.html (one
+                            admin.js, admin.css, prompts.js (the agent steps' prompts), chat/ (the agent drawer's client,
+                            on every tool page and the map editor: ADR 0048) and vendor/ (marked, DOMPurify), fights.html (one
                             book's fight pictures on a sheet, where the owner drops, crops and removes
                             pictures), proposals.html (the agent's candidate fight pictures with the
                             book's text about each enemy and an image-generator prompt, where the owner picks or pastes an AI picture:
@@ -82,9 +82,9 @@ tools/
                             with AI: ADR 0038, 0042), iconpicker.js and icons.css (both sheets' icon picker), parchment.js (the tool pages' parchment and charred-rim filter, from
                             shared/ink.js; the map editor loads it too: ADR 0021)
   map-editor.html           the map steps' page (docs/reference/map-upscale.md), shown only inside the dashboard
-  herdr.py                  Send to Herdr (ADR 0036): a Claude Code tab in the book's Herdr Desktop space, the
-                            prompt sent once Claude is ready, its state and screen read (api/admin/herdr);
-                            the map's repaint as an agy tab (ADR 0004, api/map/<book>/agy/<n>)
+  chat/                     the agent drawer's server half (ADR 0048, api/chat): the route guard, the argv for
+                            claude and agy, the runs (cap, queue, stop, timeout, agy on Claude's usage limit),
+                            their events as server-sent events, pasted images; copied from SunDog's dashboard
   plates_file.py            reads and writes assets/plates/plates.json in its layout; the owner's pictures from the
                             picture sheet (api/admin/plate)
   art_sources.py            art/sources.json: each art/ picture's link (ADR 0038); what is here, what can be
@@ -265,6 +265,9 @@ refused with a toast.
 Before adventures, saves were `lw-save-<code>`, `lw-character` and `lw-book` (and `lw-save` for the
 demo chapter). On the first load without `lw-adventures`, `loadAdventures()` in `adventures.js` moves
 the first three into adventure 1. An old `lw-save` is left where it is, unused.
+
+The tool pages keep their own: the map editor's agy watch (`lw-agy-watch`, sessionStorage) and the agent drawer's
+`lw.chat.*` keys (the conversation, the run being read, the queue, the model; `tools/admin/chat/client.js`, ADR 0048).
 
 Every page is the same origin on localhost, so they share this storage. Each device and browser
 has its own: a game on the iPad is not the one on the PC.

@@ -27,7 +27,7 @@ step left.
   marks disagree; failed; not needed), who does it and its checklist number; its tooltip says what is
   left. A book opens at its next step.
 - **A step**: its evidence, where it came from (the files, or a hand mark), and its buttons: **Run**
-  for a script, **Copy prompt** and **Send to Herdr** (below) for an agent step, **Mark done** for a hand step, links to the test
+  for a script, **Copy prompt** and **Send to agent** (below) for an agent step, **Mark done** for a hand step, links to the test
   address and the step's sheet. The Map step lists the map's own steps under it, as the map editor's
   rail shows them, each with its Open. "All steps" shows every step of the book in one list.
 - **A sheet opens inside its step** (one at a time): the picture sheet in Fights, the item sheet in
@@ -72,7 +72,7 @@ step left.
   picture, and so does one by its address (dragged from another site, pasted, or By address...: the server fetches it);
   a new picture asks for its link, or No link (ADR 0038), and Link... gives one to a picture already in `art/`; Adjust crops any card's picture, flips it left to right and sets levels, with the fight panel previewed as it will look (and, for a picture shown from its 2x copy, Show original to compare);
   Remove takes the owner's entry away. A card's buttons are Adjust, Prompt and a Picture menu (Choose file...,
-  By address..., Stand-in..., Link..., Ask Claude Code..., Send to Herdr...); Prompt copies the enemy's image-generator prompt
+  By address..., Stand-in..., Link..., Ask Claude Code..., Send to agent...); Prompt copies the enemy's image-generator prompt
   (`plateprompt.js`: its proposal row's description, count and setting, else its kind's stored prompt in
   `about/foe-scene.json`, else its `foe-about.json` entry, in its
   `about/foe-scene.json` setting with its count; `docs/reference/items.md`, the owner, 2026-11-03). Ask Claude Code...
@@ -338,31 +338,32 @@ says the script's output is a head start, not the whole job: the agent judges it
 for what the script cannot know, and fixes what it finds in the importer or the table, never by
 widening the script for one book's case. Change a procedure, change its prompt.
 
-### Send to Herdr
+### The agent drawer
 
-Beside each agent prompt's copy button (the steps' and the map's rows here, the picture sheet's Ask Claude
-Code... and Prompt for N selected, the map editor's Copy request for Claude), **Send to Herdr** hands the same
-prompt to Claude Code in Herdr Desktop (ADR 0036). `tools/admin/herdr.js` asks where: a new tab named for the step
-in the book's space `LW <code>` (made if missing, in the background), or a Claude tab already there that is
-waiting (busy ones are shown, greyed). A new tab starts `claude` in the project; the server waits until Claude
-says it is ready (up to 60 s), then pastes the prompt and presses Enter. A panel in the corner then follows the
-tab in the job log's dark console, starting, working or done, with the end of its screen at the terminal's own
-line width (the font shrinks to fit). Hide hides it and the tab stays in Herdr; Close closes the tab in Herdr
-and ends its Claude (asked first while it works), and the book's space with its last tab (Herdr keeps a closed
-space under its recent spaces; it has no archive). A box under the screen sends the owner's own replies to the
-tab (Enter sends, Shift+Enter a new line): held while Claude works, typed through a dialog it shows (a number
-answers its choice); Stop presses Claude's stop key. When Claude
-has worked on the prompt and is waiting again, the dashboard says so and reloads its status, so a step the agent
-marked done shows done; the tab is followed until then even with the panel closed. The followed tab is kept in
-the browser's storage, so reloading the dashboard reopens the panel and goes on following it.
+Every dashboard page and the map editor carry an **Agent** button (Ctrl+K) that opens the agent drawer at the
+right edge (ADR 0048): a window for working with Claude Code, run by the server itself (`claude -p`, as whichever
+Windows user runs the server), copied from SunDog's dashboard. Its code: `tools/chat/` (the server half, served by
+`tools/serve.py` as `/api/chat/...`), `tools/admin/chat/` (the client, ES modules; `drawer.js` adds it to a page),
+`tools/admin/vendor/` (marked and DOMPurify). Its hard rules are in `tools/AGENTS.md`.
 
-`tools/herdr.py` makes every call to Herdr's two programs, `herdr-app.exe` (the window: `ls`, `do space.new`,
-`do tab.new`) and `herdr-core.exe` (the terminals: `get`, `send`, `read`), found under
-`%LOCALAPPDATA%\Programs` (or `HERDR_APP`, `HERDR_CORE`). A prompt over 20,000 characters is saved to a
-temporary file and Claude is asked to read it, as Windows caps a command line. The endpoints are
-`api/admin/herdr` (`tools/serve.py`'s docstring); `python tools/herdr.py status` lists the book spaces' Claude tabs.
+Beside each agent prompt's copy button (the steps' and the map's rows here, the picture sheet's Ask Claude Code...
+and Prompt for N selected, the map editor's Copy request for Claude), **Send to agent** puts the same prompt in the
+drawer's box, where it waits for Send. A reply streams in (text, each tool call on a line, the result); Stop ends
+it; a message sent while it works waits in a queue above the box. The conversation goes on until New: each message
+resumes it (only conversations this server started: `.chat-sessions.json`). A reply outlives the page: leaving
+or reloading the page and coming back picks it up where it was. When a run started from a step's Send to agent
+ends, the dashboard reloads its status, so a step the agent marked done shows done. Pasted images are saved in
+`.chat-images/` and named in the message by path. Selecting text on the page offers **Ask about this**. A table of
+options in a reply becomes buttons.
 
-The map editor's step 7 **Send to Herdr** is the one that is not Claude (ADR 0004): it opens an agy tab
-(`%LOCALAPPDATA%\agy\bin\agy.exe`, or `AGY`) with its request on agy's command line, and follows it in the same
-panel (`followHerdr`); the round's picture, not the tab's state, says it is done
-(`docs/reference/map-upscale.md`). Reply and Stop reach any tab in the book's space, agy's included.
+At most two runs go at once across the server (`LW_MAX_RUNS`), then up to eight wait; a run stops after 30 minutes.
+Claude runs in auto mode with no permission prompts: what its classifier blocks comes back as a refusal in the
+drawer. **When Claude refuses for its usage limit, the run goes on with agy** (Antigravity CLI), and later runs
+start on agy until the limit's reset time (`.chat-claude-limited.json`); never on any other failure. The routes
+answer this PC and the iPad over Tailscale (this machine's name or its `.ts.net` name, or `LW_EXTRA_HOSTS`), from
+the drawer's own pages only (the `X-LoneWolf-Chat` header). `LW_CLAUDE` and `LW_AGY` name the programs when they
+are not on the server's PATH; `LW_CHAT_MODEL` pins the model. The release server (8765) has no drawer.
+
+The map editor's step 7 **Send to agent** runs on agy rather than Claude (ADR 0004): `api/map/<book>/agy/<n>`
+gives its message (`serve.agy_text`) and the drawer runs it on agy; the round's picture, not the run, says it is
+done (`docs/reference/map-upscale.md`).

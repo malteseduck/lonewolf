@@ -30,3 +30,8 @@ data/demo/
 assets/plates/*/
 !assets/plates/approved/
 !assets/plates/upscaled/
+# the agent drawer (ADR 0048): the conversations this server started, pasted images, Claude's usage-limit pause
+.chat-sessions.json
+.chat-sessions.json.*.tmp
+.chat-images/
+.chat-claude-limited.json

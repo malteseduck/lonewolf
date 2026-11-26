@@ -14,12 +14,6 @@ every book can become a step or a check there.
 In order of importance. The owner picks what is done, and when. Books 1-29 are downloaded and
 imported.
 
-### A chat drawer in place of Send to Herdr
-
-The servers are moving to their own limited Windows user, where Herdr cannot open tabs, so every Send
-to Herdr button sends to a chat drawer copied from SunDog's dashboard instead, agy fallback kept. The
-plan, with the questions for the owner first: `docs/plans/chat-drawer.md`.
-
 ### Classify the AI fight pictures
 
 Every AI-made picture is in git-ignored `art/plates/` (ADR 0042). The owner goes through them on the

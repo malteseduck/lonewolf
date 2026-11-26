@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-13 (order); offered steps 2026-10-14; scripts first 2026-10-14
-- Amended: 2026-11-17
+- Amended: 2026-11-26
 
 ## Context
 
@@ -21,6 +21,9 @@ agent can refine when one is available (2026-10-14). Book 13's item table found 
 24 sections that needed an entry, four of them restorations it had seen and dropped. The owner: a few
 more todos are better than misses, since a draft whose silence cannot be trusted means re-checking
 everything; but a draft that flags every section is just as pointless (2026-10-17).
+
+The servers are moving to a limited Windows user that cannot reach Herdr Desktop, so Send to Herdr
+gave way to an agent drawer on the dashboard's own pages (owner, 2026-11-26; ADR 0048).
 
 ## Decision
 
@@ -50,10 +53,9 @@ everything; but a draft that flags every section is just as pointless (2026-10-1
   section or one book: a one-off miss is left to the agent's reading. This holds for every drafter,
   scanner and script of the book steps.
 - **Copy prompt** stays beside each script, as the refinement: the agent starts from the script's
-  draft; the owner pastes the prompt into a session of their choosing. Beside it, **Send to Herdr**
-  opens a Claude Code tab in the book's Herdr Desktop space (or picks an idle one there), sends the
-  prompt once Claude is ready, and shows its state and reply on the dashboard. The map's repaint
-  (step 7) sends to an agy tab instead (ADR 0004).
+  draft; the owner pastes the prompt into a session of their choosing. Beside it, **Send to agent**
+  puts the prompt in the dashboard's agent drawer, where it waits for Send (ADR 0048); when that run
+  ends, the page reloads the book's status. The map's repaint (step 7) runs on agy instead (ADR 0004).
 - A fresh checkout is set up from the dashboard: a Setup panel checks and installs each tool (uv,
   npm), and downloads the tools' own files (Real-ESRGAN, OCR models) behind a gated button.
 - The map's Gemini repaint is started by the owner, by hand or through agy (no paid API).
@@ -91,3 +93,4 @@ everything; but a draft that flags every section is just as pointless (2026-10-1
 - 2026-11-16: Send to Herdr added beside Copy prompt: Herdr Desktop's own commands open the tab and
   start Claude, so the session stays visible and reusable (owner).
 - 2026-11-17: the map editor's step 7 sends to agy rather than Claude Code (owner, ADR 0004).
+- 2026-11-26: Send to Herdr replaced by Send to agent, the dashboard's agent drawer (owner, ADR 0048).

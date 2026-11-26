@@ -301,11 +301,13 @@ Commands run from the project root as
    list, no `style.txt`, no description of the look (ADR 0004, 2026-11-07).
 6. **The owner runs it** in a new Gemini chat (Pro) with, in order, Book 1's `map-2k-lettered.jpg`,
    Book 1's round 8 (its lightened copy) and this map's `map-2k-lettered.jpg` attached (step 7's thumbnails 1 to 3)
-   (about 1180 px out, 1024 px since November) and saves `map-gemini-<n>.jpg`. Or step 7's **Send to Herdr**
-   (ADR 0004): `api/map/<book>/agy/<n>` opens an agy (Antigravity CLI) tab, `repaint-<n>`, in the book's Herdr
-   space, its one-line request (`serve.agy_text`) naming the three pictures by path in that order and
-   `prompt-<n>.txt` to pass to its image tool unchanged, the picture saved as `work/agy-<n>.png` (1200 × 896 in
-   the Book 28 trial). The editor follows the tab in the Herdr panel and polls the file; once two looks 4 s
+   (about 1180 px out, 1024 px since November) and saves `map-gemini-<n>.jpg`. Or step 7's **Send to agent**
+   (ADR 0004, ADR 0048): `api/map/<book>/agy/<n>` gives the one-line request (`serve.agy_text`) naming the three
+   pictures by path in that order and `prompt-<n>.txt` to pass to the image model unchanged, the picture saved as
+   `work/agy-<n>.png` (1200 × 896 in the Book 28 trial and the headless Book 29 test of 2026-11-26), and puts it in
+   the agent drawer as a run on agy (Antigravity CLI), waiting for Send. agy reaches the Gemini image model through
+   a subagent; it first saves the picture in its own folder under the user's profile, then copies it here. The
+   editor polls the file; once two looks 4 s
    apart agree on its size and time it is taken (`agy/<n>/take`, the type read from its bytes) as
    `map-gemini-<n>.<ext>`, step 8 opens and Check runs. The watch is kept over a reload of that tab only (session storage, so a second dashboard tab never checks the round twice) and gives up after 30
    minutes; Ctrl+V and the file picker stay.

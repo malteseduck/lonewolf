@@ -39,15 +39,26 @@ Static files as `python -m http.server` serves them, from the project root, plus
                                       ?undo=1 removes it. Drafting again removes it too
     POST /api/map/<book>/gemini/<n>   body: the round's image (png, jpeg or webp, up to 30 MB), saved
                                       as work/map-gemini-<n>.<ext>; 409 if there is one, unless ?force=1
-    POST /api/map/<book>/agy/<n>      step 7's Send to Herdr (ADR 0004): an agy tab in the book's Herdr space
-                                      repaints round n from the example pair, the lettered map and
-                                      prompt-<n>.txt, saving work/agy-<n>.png; {terminal, file}. 409 if
-                                      the round has its picture, 404 with no prompt, lettered map or agy
+    POST /api/map/<book>/agy/<n>      step 7's Send to agent (ADR 0004, ADR 0048): {text, file}, the message for an agy run
+                                      in the agent drawer that repaints round n from the example pair, the lettered
+                                      map and prompt-<n>.txt, saving work/agy-<n>.png (an earlier try's is removed).
+                                      409 if the round has its picture, 404 with no prompt or lettered map
     GET  /api/map/<book>/agy/<n>      that file's {size, mtime} ({size: 0} until it is there)
     POST /api/map/<book>/agy/<n>/take it becomes work/map-gemini-<n>.<ext>, the type read from its bytes
     POST /api/map/<book>/clear-rounds every Gemini round gone (work/map-gemini-*, map-check-*/, and the
                                       prompts, maps/<book>/rounds/prompt-*),
                                       so the next is round 1 again; map-4k.webp and its backups stay. 409 while a job runs
+
+    The agent drawer (ADR 0048, tools/chat/, tools/AGENTS.md's hard rules). Not local-only: this PC and the iPad
+    over Tailscale, each request checked by chat/guard.py (Host, Origin, Sec-Fetch-Site, X-LoneWolf-Chat: 1; 403):
+    POST /api/chat                    {message, agent?: claude|agy, sessionId?, model?, page?}: a run of claude -p (or
+                                      agy) in the project, as server-sent events: a `run` frame {id}, then each event
+                                      numbered. 403 for a conversation not started here, 409 while one is busy, 429
+                                      past the cap and the queue
+    POST /api/chat/attach             {id, from}: that run's events again from index `from`; 404 once forgotten
+    POST /api/chat/stop               {id}: {stopped}
+    POST /api/chat/image              a pasted image's bytes: saved in .chat-images/, {path, line}
+    GET  /api/chat/image?path=        one saved there, back (Host checked only: an <img> sends no custom header)
 
     The import dashboard, tools/admin/ (docs/reference/dashboard.md). Local requests only, like the map's:
     GET  /api/admin/status            every book's steps: tools/book_status.py's all_status(), and the job running
@@ -57,16 +68,6 @@ Static files as `python -m http.server` serves them, from the project root, plus
     GET  /api/admin/setup             what the tools need and have: tools/setup.py's status() (setup-<part> stages install)
     GET  /api/admin/jobs              the last ten jobs; GET /api/admin/jobs/<id>?from=n: its state and lines from n
     POST /api/admin/mark/<book>/<n>   book_status.py's done (or ?undo=1) for checklist step n
-    GET  /api/admin/herdr             Send to Herdr (tools/herdr.py, ADR 0036): {found, spaces: [{name, claudes}]}
-    POST /api/admin/herdr/send        {book, step, text, to: "new"|<terminal>}: a new Claude tab in the book's space
-                                      (the prompt follows once Claude is ready), or the prompt to an idle tab there.
-                                      {terminal, phase}. 502 with Herdr's error
-    GET  /api/admin/herdr/<terminal>  {phase: starting|sent|failed, error?, state, text: the end of its screen}
-    POST /api/admin/herdr/reply       {book, terminal, text}: the owner's own line from the panel, typed through a
-                                      dialog Claude shows; 409 while it works
-    POST /api/admin/herdr/stop        {book, terminal}: Claude's stop key
-    POST /api/admin/herdr/close      {book, terminal}: its tab closed, Claude ended; the space too with its last tab.
-                                      {closed: tab|space}; 404 for a terminal outside the book's space
     POST /api/admin/plate             the picture sheet: {book, enemy, image?: base64 WebP, link?, crop?, levels?, flip?, remove?};
                                       the owner's picture for one enemy, saved as art/plates/<book>/<slug>.webp and
                                       written into assets/plates/plates.json (tools/plates_file.py). Or src: a picture
@@ -740,20 +741,6 @@ _jobs, _jobs_lock, _job_seq = {}, threading.Lock(), [0]
 JOB_LINES = 20000
 
 
-_herdr_sends = {}  # Send to Herdr: terminal -> {phase: starting|sent|failed, error?}, until the server restarts
-
-
-def _herdr_deliver(t, text):
-    """A new Claude tab's prompt, sent once Claude says it is ready."""
-    import herdr
-    try:
-        herdr.wait_ready(t)
-        herdr.send(t, text)
-        _herdr_sends[t] = {'phase': 'sent'}
-    except herdr.HerdrError as e:
-        _herdr_sends[t] = {'phase': 'failed', 'error': str(e)}
-
-
 def _admin_job(job, cmds, timeout):
     """Run a job's commands one after another, keeping their output line by line. Holds _job_lock,
     which the caller took, so the map editor's steps wait for it and it for them."""
@@ -933,8 +920,7 @@ class Handler(SimpleHTTPRequestHandler):
         body = {}
         if method == 'POST':
             size = int(self.headers.get('Content-Length') or 0)
-            if size > (25 * 1024 * 1024 if parts in (['plate'], ['hero']) else 1024 * 1024 if parts in (['herdr', 'send'], ['herdr', 'reply'])
-                       else 64 * 1024):  # these carry a picture, or a prompt
+            if size > (25 * 1024 * 1024 if parts in (['plate'], ['hero']) else 64 * 1024):  # these carry a picture
                 self.close_connection = True
                 return self._json(413, {'error': 'too large'})
             try:
@@ -1020,66 +1006,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(200, {'type': art_sources.kind(data), 'data': base64.b64encode(data).decode('ascii')})
             except (ValueError, OSError) as e:
                 return self._json(400, {'error': str(e)})
-        if parts[:1] == ['herdr']:
-            return self._admin_herdr(method, parts, body)
         if method == 'POST' and len(parts) == 3 and parts[0] == 'mark' and parts[2].isdigit():
             ok, msg = book_status.mark(parts[1], int(parts[2]), undo=q.get('undo', [''])[0] == '1', run_checks=False)
             return self._json(200 if ok else 409, {'ok': ok, 'message': msg})
-        return self._json(404, {'error': 'nothing here'})
-
-    def _admin_herdr(self, method, parts, body):
-        """Send to Herdr (ADR 0036, tools/herdr.py): the book spaces' Claude tabs, a prompt sent to a new tab or an
-        idle one, and a tab's state and screen. The send answers at once; the wait for Claude goes on in a thread."""
-        import herdr
-        try:
-            if method == 'GET' and parts == ['herdr']:
-                return self._json(200, herdr.status())
-            if method == 'POST' and parts == ['herdr', 'send']:
-                book, step, text, to = (str(body.get(k) or '') for k in ('book', 'step', 'text', 'to'))
-                if not herdr.STEP.match(book) or not herdr.STEP.match(step) or not text.strip():
-                    return self._json(400, {'error': 'expected book, step and text'})
-                if not herdr.found():
-                    return self._json(404, {'error': f'Herdr Desktop not found ({herdr.APP})'})
-                if to and to != 'new':
-                    if to not in {c['terminal'] for c in herdr.claudes(book)}:
-                        return self._json(404, {'error': f'no Claude tab {to} in {herdr.space_name(book)}'})
-                    herdr.send(to, text)
-                    _herdr_sends[to] = {'phase': 'sent'}
-                    return self._json(200, {'terminal': to, 'phase': 'sent'})
-                t = herdr.open_tab(book, step)
-                _herdr_sends[t] = {'phase': 'starting'}
-                threading.Thread(target=_herdr_deliver, args=(t, text), daemon=True).start()
-                return self._json(200, {'terminal': t, 'phase': 'starting'})
-            if method == 'POST' and parts in (['herdr', 'reply'], ['herdr', 'stop']):
-                book, t, text = (str(body.get(k) or '') for k in ('book', 'terminal', 'text'))
-                if not herdr.STEP.match(book) or not herdr.TERMINAL.match(t) or (parts[1] == 'reply' and not text.strip()):
-                    return self._json(400, {'error': 'expected book, terminal' + (' and text' if parts[1] == 'reply' else '')})
-                if not herdr.in_space(book, t):
-                    return self._json(404, {'error': f'no tab {t} in {herdr.space_name(book)}'})
-                try:
-                    herdr.reply(t, text) if parts[1] == 'reply' else herdr.stop(t)
-                except herdr.Busy as e:
-                    return self._json(409, {'error': str(e)})
-                _herdr_sends[t] = {'phase': 'sent'}
-                return self._json(200, {'ok': True})
-            if method == 'POST' and parts == ['herdr', 'close']:
-                book, t = str(body.get('book') or ''), str(body.get('terminal') or '')
-                if not herdr.STEP.match(book) or not herdr.TERMINAL.match(t):
-                    return self._json(400, {'error': 'expected book and terminal'})
-                try:
-                    closed = herdr.close(book, t)
-                except LookupError as e:
-                    return self._json(404, {'error': str(e)})
-                _herdr_sends.pop(t, None)
-                return self._json(200, {'closed': closed})
-            if method == 'GET' and len(parts) == 2 and herdr.TERMINAL.match(parts[1]):
-                t = parts[1]
-                got = dict(_herdr_sends.get(t) or {'phase': 'sent'})
-                if got['phase'] != 'failed':
-                    got.update(state=herdr.state(t), text=herdr.read(t))
-                return self._json(200, got)
-        except herdr.HerdrError as e:
-            return self._json(502, {'error': str(e)})
         return self._json(404, {'error': 'nothing here'})
 
     def _admin_icons(self, method, parts, q, body):
@@ -1178,8 +1107,8 @@ class Handler(SimpleHTTPRequestHandler):
             _job_lock.release()
 
     def _map_agy(self, method, book, d, n, rest):
-        """Step 7 through agy (ADR 0004): the tab opened, its picture watched for, then taken as the round."""
-        import herdr
+        """Step 7 through agy (ADR 0004, ADR 0048): the message for the agent drawer's agy run, its picture watched
+        for, then taken as the round. The run is the drawer's: this only prepares it."""
         if method == 'GET' and not rest:
             f = os.path.join(_work(d), f'agy-{n}.png')
             return self._json(200, {'size': os.path.getsize(f), 'mtime': os.path.getmtime(f)} if os.path.isfile(f) else {'size': 0})
@@ -1193,19 +1122,10 @@ class Handler(SimpleHTTPRequestHandler):
                            (os.path.join(_work(d), 'map-2k-lettered.jpg'), 'no map-2k-lettered.jpg yet: step 6')):
             if not os.path.isfile(need):
                 return self._json(404, {'error': what})
-        if not herdr.agy_found():
-            return self._json(404, {'error': f'agy not found ({herdr.AGY})'})
-        if not herdr.found():
-            return self._json(404, {'error': f'Herdr Desktop not found ({herdr.APP})'})
         stale = os.path.join(_work(d), f'agy-{n}.png')  # an earlier try's picture is not this one
         if os.path.isfile(stale):
             os.remove(stale)
-        try:
-            t = herdr.open_tab(book, f'repaint-{n}', [herdr.AGY, '-i', agy_text(book, d, n), '--add-dir', os.path.join(ROOT, 'data', 'projectaon')])
-        except herdr.HerdrError as e:
-            return self._json(502, {'error': str(e)})
-        _herdr_sends[t] = {'phase': 'sent'}
-        return self._json(200, {'terminal': t, 'file': f'agy-{n}.png'})
+        return self._json(200, {'text': agy_text(book, d, n), 'file': f'agy-{n}.png'})
 
     def _map_upload(self, d, n, q):
         kind = IMG_TYPES.get((self.headers.get('Content-Type') or '').split(';')[0].strip().lower())
@@ -1237,6 +1157,106 @@ class Handler(SimpleHTTPRequestHandler):
         os.replace(tmp, os.path.join(w, name))
         self._json(200, {'saved': name, 'size': size})
 
+    def _plain(self, code, text):
+        data = text.encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'text/plain; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _chat_api(self, method):
+        """/api/chat/...: the agent drawer (ADR 0048, tools/chat/). Not LOCAL-only: the iPad over Tailscale may use it,
+        so every route runs the drawer's own header checks (rule 1) before it reads a byte of the body."""
+        from chat import guard, image, runner, sessions, stream
+        route, _, query = self.path.partition('?')
+        port = str((getattr(self, 'server', None) and self.server.server_address[1]) or 0)
+        wrong = guard.check_host(self.headers, port) if method == 'GET' else guard.check_headers(self.headers, port)
+        if wrong:  # error text to the page is fixed wording; this one names only what the browser sent (rule 6)
+            self._drain(1024 * 1024)
+            return self._plain(403, wrong)
+        if method == 'GET' and route == '/api/chat/image':  # an <img> cannot send the custom header: the host only
+            got = image.saved_image(parse_qs(query).get('path', [''])[0])
+            if not got:
+                return self._plain(404, 'No such image.')
+            with open(got[0], 'rb') as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header('Content-Type', got[1])
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'private, max-age=86400')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if method != 'POST':
+            return self._plain(404, 'Nothing here.')
+        try:
+            size = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            size = -1
+        if route == '/api/chat/image':
+            if not 0 < size <= image.IMAGE_LIMIT:
+                self.close_connection = True
+                return self._plain(413, 'That image is too large (10 MB at most).')
+            data = self.rfile.read(size)
+            ext = image.image_ext(self.headers.get('Content-Type'), data)
+            if not ext:
+                return self._plain(415, 'Only PNG, JPEG, GIF or WebP images can be pasted.')
+            try:
+                path = image.save_image(ext, data)
+            except OSError as e:
+                print(f'[lw-chat] image save failed: {e}', file=sys.stderr, flush=True)
+                return self._plain(500, 'The image could not be saved.')
+            return self._json(200, {'path': path, 'line': image.image_line(path)})
+        if not 0 <= size <= 1024 * 1024:
+            self.close_connection = True
+            return self._plain(413, 'That message is too large.')
+        if route == '/api/chat' and (self.headers.get('Content-Type') or '').split(';')[0].strip().lower() != 'application/json':
+            self._drain(size)
+            return self._plain(415, 'Send this as JSON, with the header Content-Type: application/json.')
+        try:
+            body = json.loads(self.rfile.read(size).decode('utf-8') or 'null')
+        except ValueError:
+            return self._plain(400, 'The request body is not JSON.')
+        if route == '/api/chat':
+            asked = guard.check_request(self.headers, body, port)
+            if not asked['ok']:
+                return self._plain(asked['status'], asked['reason'])
+            sid = asked.get('sessionId')
+            if sid and not sessions.owns_session(sid):  # rule 4: every conversation on the machine has such an id
+                return self._plain(403, 'That conversation was not started here.')
+            if sid and runner.running_for_session(sid):
+                return self._plain(409, 'A reply is still in progress for this conversation.')
+            o = {k: asked[k] for k in ('message', 'agent', 'sessionId', 'model', 'page') if k in asked}
+            if os.environ.get('LW_CHAT_MODEL'):  # the setting wins, so a machine can be pinned to one model
+                o['model'] = os.environ['LW_CHAT_MODEL']
+            try:
+                run = runner.start_run(o)
+            except runner.TooManyRuns:
+                return self._plain(429, 'Replies are already being written and more are waiting. Wait for one to finish, or stop one.')
+            except Exception as e:  # its words are for the log: they can name a path
+                print(f'[lw-chat] could not start a run: {e}', file=sys.stderr, flush=True)
+                return self._plain(500, 'The server could not start a run. The server log has the details.')
+            return stream.write_stream(self, run, 0)
+        rid = body.get('id') if isinstance(body, dict) else None
+        if route == '/api/chat/attach':
+            start = body.get('from') if isinstance(body, dict) else None
+            if not (isinstance(rid, str) and guard.SESSION_ID.fullmatch(rid)):
+                return self._plain(400, 'Name the run to read.')
+            if not (isinstance(start, int) and not isinstance(start, bool) and start >= 0):
+                return self._plain(400, 'Say which event to start from, as a whole number of zero or more.')
+            run = runner.get_run(rid)
+            if not run:
+                return self._plain(404, 'That reply is no longer available.')
+            return stream.write_stream(self, run, start)
+        if route == '/api/chat/stop':
+            if not isinstance(rid, str) or not rid:
+                return self._plain(400, 'Name the run to stop.')
+            return self._json(200, {'stopped': runner.stop_run(rid)})
+        return self._plain(404, 'Nothing here.')
+
     def do_GET(self):
         path = self.path.split('?', 1)[0]
         if RELEASE and not (path == '/api/offline' or path.startswith('/api/backups')):
@@ -1245,6 +1265,8 @@ class Handler(SimpleHTTPRequestHandler):
             if not self.directory:
                 return self._json(503, {'error': 'nothing released yet: run python tools/release.py'})
             return super().do_GET()
+        if path == '/api/chat' or path.startswith('/api/chat/'):
+            return self._chat_api('GET')
         if path.startswith('/api/map/'):
             return self._map_api('GET')
         if path.startswith('/api/admin/'):
@@ -1304,6 +1326,8 @@ class Handler(SimpleHTTPRequestHandler):
         if RELEASE and not self.path.startswith('/api/backups/'):
             self._drain()
             return self._json(404, {'error': 'not in a release'})
+        if self.path.split('?', 1)[0] == '/api/chat' or self.path.startswith('/api/chat/'):
+            return self._chat_api('POST')
         if self.path.startswith('/api/map/'):
             return self._map_api('POST')
         if self.path.startswith('/api/admin/'):
@@ -1388,6 +1412,9 @@ def main():
         except (OSError, SystemExit) as e:
             print(f'demo book not installed: {e}', flush=True)
         print(f'Serving {ROOT} on http://{a.bind}:{a.port}/ (backups in {BACKUPS})', flush=True)
+        from chat import runner  # the agent drawer's children end with this server (ADR 0048)
+        if not runner.bind_children_to_server() and os.name == 'nt':
+            print('[lw-chat] no job object: agent runs end with the server only on a clean exit', flush=True)
     server = ThreadingHTTPServer((a.bind, a.port), handler)
     try:
         server.serve_forever()

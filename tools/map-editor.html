@@ -121,6 +121,7 @@ h3 { margin: 0; padding: 8px 10px; font-size: 13px; border-bottom: 1px solid var
 kbd { background: rgba(255, 248, 226, .5); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
 </style>
 <script type="module" src="admin/parchment.js"></script>
+<script type="module" src="admin/chat/drawer.js"></script>
 </head>
 <body>
 <header id="rail"><div id="steps"></div><span id="job"></span></header>
@@ -1214,7 +1215,7 @@ const STEPS = [
   { n: 6, short: 'Erase + letter', name: 'Erase and letter', bg: () => ['map-2k-lettered.jpg', 'map-2k-erased.jpg', 'map-2k.png'],
     text: 'Erase takes the place names out of the scan; Letter sets them again in the map font (Cabin, or the one maps/<book>/font.txt names). The result, map-2k-lettered.jpg, is the picture Gemini gets. Look at it: a letter joined to a line can survive as a fragment (tick clip on that label, or keep to protect something).' },
   { n: 7, short: 'Gemini', name: 'Gemini', bg: () => ['map-2k-lettered.jpg', 'map-2k.png'],
-    text: 'Send to Herdr opens agy in this book\'s Herdr space with the three pictures and the prompt; its picture becomes this round and Check runs on it, followed in the Herdr panel. Or by hand: start a new Gemini chat (Pro), attach three pictures in this order: the example before (Book 1\'s lettered picture), the example after (its round 8), then this map\'s lettered picture; give it the prompt, then bring the result back here. Do not use edit prompts: each repaints the whole picture.' },
+    text: 'Send to agent puts the request in the agent drawer as a run on agy, with the three pictures and the prompt; press Send there. Its picture becomes this round and Check runs on it. Or by hand: start a new Gemini chat (Pro), attach three pictures in this order: the example before (Book 1\'s lettered picture), the example after (its round 8), then this map\'s lettered picture; give it the prompt, then bring the result back here. Do not use edit prompts: each repaints the whole picture.' },
   { n: 8, short: 'Check', name: 'Check', run: 'check', bg: () => [`map-check-${activeRound()}/aligned.png`, `map-gemini-${activeRound()}.jpg`, 'map-2k.png'],
     text: 'Lines Gemini\'s picture up with the scan and flags colour and shape changes, then reads its labels against the list. Open labels.png and compare every label by eye; the OCR diff, listed under the buttons, is only a hint (click a row to go to its label; its button ticks reset or fix). Tick reset on place names Gemini garbled, and fix on kept labels it garbled (title, captions, key), then Save.' },
   { n: 9, short: 'Finish', name: 'Finish', run: 'finish', bg: () => ['map-4k.webp', 'map-2k.png'],
@@ -1295,7 +1296,7 @@ ${runBtn('Untick captions', 'data-do="retype"' + noRun, 'Saves, then unticks ret
 ${runBtn('Check names', 'data-do="names"' + noRun, 'Saves, then checks every wording against the place names in the downloaded books\' text and the other checked maps: a ? marks one close to a known name (pick the suggestion in its form), a ✗ one with nothing close. A few seconds, no AI')}
 ${runBtn('Find missed labels', 'data-do="missed"' + noRun, 'Saves, then asks Claude Sonnet to look at the map for names outside the boxes (about 12k tokens of your plan, 20 s); they come in outlined in purple')}
 <button data-do="copyclaude"${tip('Copy request for Claude', 'Saves, then copies a request to untick retype on the title, banner and captions the script missed: paste it into Claude Code, then reload this page')}>Copy request for Claude</button>
-<button data-do="herdrclaude"${tip('Send to Herdr', 'Saves, then sends the same request to Claude Code in this book\'s Herdr space; reload this page when it is done')}>Send to Herdr</button>
+<button data-do="agentclaude"${tip('Send to agent', 'Saves, then puts the same request in the agent drawer, to send from there; this page reloads when the run ends')}>Send to agent</button>
 <span class="note">${labels.length} labels, ${places} place names${found ? `, ${found} found not checked yet` : ''}${S.files['map-names.json'] ? `, ${labels.filter(flagged).length} names to look at` : ''}</span></div>`; break; }
     case 4: {
       const l = lettered(), m = l.filter(x => x.ink).length, old = l.filter(x => x.ink && stale(x)).length;
@@ -1311,7 +1312,7 @@ ${runBtn('Find missed labels', 'data-do="missed"' + noRun, 'Saves, then asks Cla
       const have = !!files[`prompt-${rd}.txt`], rf = roundFile(rd);
       h += `<div class="row">${roundInput()}<span class="note">next free is ${nextFree()}${rf ? `; <span class="bad">map-gemini-${rd} exists</span>` : ''}</span>
 <button data-run data-do="copyprompt"${noRun}${tip('Copy prompt', 'Copies the Gemini prompt for this round (writing it first if needed), to paste into a new Gemini chat')}>Copy prompt${have ? '' : ' (writes it first)'}</button>
-<button data-run data-do="herdragy"${noRun || (rf ? ' disabled' : '')}${tip('Send to Herdr', 'Writes the prompt if needed, then opens agy in this book\'s Herdr space with the example pair, this map and the prompt; its picture becomes this round and Check runs on it. A panel follows the tab')}>Send to Herdr</button>
+<button data-run data-do="agentagy"${noRun || (rf ? ' disabled' : '')}${tip('Send to agent', 'Writes the prompt if needed, then puts the request in the agent drawer as a run on agy (the example pair, this map and the prompt), to send from there; its picture becomes this round and Check runs on it')}>Send to agent</button>
 ${agyWatch ? `<span class="note">waiting for agy's round ${agyWatch.rd}...</span>` : ''}
 <button data-do="clearrounds"${S.rounds.length || Object.keys(files).some(k => /^(prompt|map-check)-\d+/.test(k)) ? '' : ' disabled'}${tip('Clear rounds', 'Deletes every Gemini round (its picture, prompt and check) and unticks reset, so the next round is round 1 again; the finished map-4k.webp and the earlier finishes stay')}>Clear rounds</button></div>
 <div class="row">${book === EXAMPLE_BOOK ? '' : EXAMPLE.map(([label, f], i) => `<figure class="pic"><img class="thumb" data-drag="${f}" src="/data/projectaon/${EXAMPLE_BOOK}/${f}" draggable="true"${tip(label, 'Drag this JPEG into the Gemini chat, or right-click and copy it')}><figcaption>${i + 1}. ${label}</figcaption></figure>`).join('')}
@@ -1373,12 +1374,12 @@ $('panel').onclick = async e => {
   if (what === 'clearreset') { clearReset(); renderPanel(); return; }
   if (what === 'fitall') return fitAll();
   if (what === 'copyclaude') return copyClaude();
-  if (what === 'herdrclaude') return copyClaude(true);
+  if (what === 'agentclaude') return copyClaude(true);
   if (what === 'gotocheck') return openStep(8);
   if (what === 'checked' || what === 'unchecked') return markChecked(what === 'checked');
   if (busy) return;
   if (what === 'copyprompt') return copyPrompt(b);
-  if (what === 'herdragy') return sendAgy(b);
+  if (what === 'agentagy') return sendAgy(b);
   if (what === 'clearrounds') return clearRounds();
   await doStep(what, b);
 };
@@ -1473,13 +1474,12 @@ async function copyText(t) {
   }
 }
 // what Untick captions cannot be sure of is a judgement, so it goes to Claude Code by hand
-async function copyClaude(herdr = false) {
+async function copyClaude(agent = false) {
   if (snap() !== savedJson && !(await save())) return;  // Claude edits the saved file
   const t = `Map editor, step 3, book ${book}: in maps/${book}/labels.json, untick "retype" on every label that is not a place name (the title, banner, panel captions, key and scale wording, which Gemini copies as drawn), and check that the labels already unticked are not place names. Start from the script: uv run --project tools python tools/map_labels.py retype maps/${book}/labels.json (the editor's Untick captions) unticks what is surely not a place name and lists it by index; judge what it missed. Judge from the wording and the boxes only: do not open the map image. If a label could be either, leave it as it is and ask me. Change only the retype ticks: no wording, boxes or other fields. Write the file back in its current format, then list what you changed by index.`;
-  if (herdr) {  // Send to Herdr (ADR 0036): the dashboard's module, loaded when first used
-    const { sendToHerdr } = await import('./admin/herdr.js');
-    const said = await sendToHerdr({ book, step: 'map', text: t });
-    if (said) msg(said, 5000);
+  if (agent) {  // the agent drawer (ADR 0048): the request waits in its box for Send; its labels read again after
+    if (!window.lwAgent) { msg('The agent drawer did not load: reload the page', 5000); return; }
+    window.lwAgent.put(t, { onEnd: () => location.reload() });
     return;
   }
   try { await copyText(t); msg('Request copied: paste it into Claude Code, then reload this page', 5000); }
@@ -1564,8 +1564,8 @@ async function copyPrompt(btn) {
   } catch (e) { msg('Copy failed: ' + e.message, 6000); }
   finally { setBusy(false, btn); renderPanel(); }
 }
-// Send to Herdr (ADR 0004): agy repaints the round in a Herdr tab, followed in the Herdr panel; its picture,
-// once it has stopped growing, is taken as the round and Check runs on it. The watch survives a reload of
+// Send to agent (ADR 0004, ADR 0048): the request goes in the agent drawer as a run on agy, waiting for Send; its
+// picture, once it has stopped growing, is taken as the round and Check runs on it. The watch survives a reload of
 // this tab only (sessionStorage): another dashboard tab must not take the picture and check it twice
 const AGY_KEY = 'lw-agy-watch';
 let agyWatch = null;  // {book, rd, size, mtime, until}
@@ -1578,11 +1578,14 @@ async function sendAgy(btn) {
     if (!(await ensurePrompt(rd))) return;
     r = await api(`agy/${rd}`, { method: 'POST' });
   } finally { setBusy(false, btn); }
-  if (r.status !== 200) { msg('Send to Herdr: ' + (r.j.error || r.status), 7000); renderPanel(); return; }
-  const { followHerdr } = await import('./admin/herdr.js');
-  followHerdr({ book, terminal: r.j.terminal, label: `LW ${book} · repaint ${rd}` });
-  watchAgy({ book, rd, until: Date.now() + 30 * 60 * 1000 });
-  msg(`agy is painting round ${rd} in Herdr; Check runs when its picture arrives`, 6000);
+  if (r.status !== 200) { msg('Send to agent: ' + (r.j.error || r.status), 7000); renderPanel(); return; }
+  if (!window.lwAgent) { msg('The agent drawer did not load: reload the page', 5000); return; }
+  // a run that fails leaves no picture; one that ends well is followed until its picture is taken
+  window.lwAgent.put(r.j.text, { agent: 'agy', onEnd: ({ ok }) => {
+    if (!ok && agyWatch?.rd === rd && !roundFile(rd)) stopAgy(`agy stopped without a picture for round ${rd}`);
+  } });
+  watchAgy({ book, rd, until: Date.now() + 40 * 60 * 1000 });
+  msg(`Round ${rd}'s request is in the agent drawer, on agy: press Send there. Check runs when its picture arrives`, 7000);
 }
 function watchAgy(w) {
   agyWatch = w;
@@ -1619,7 +1622,7 @@ async function tickAgy() {
 function resumeAgy() {
   let w = null;
   try { w = JSON.parse(sessionStorage.getItem(AGY_KEY)); } catch (e) { /* none */ }
-  if (w && w.book === book && Number.isInteger(w.rd)) { watchAgy(w); import('./admin/herdr.js').then(m => m.resumeHerdr()); }
+  if (w && w.book === book && Number.isInteger(w.rd)) watchAgy(w);
 }
 
 const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };

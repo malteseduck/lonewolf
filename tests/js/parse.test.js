@@ -24,7 +24,8 @@ describe('every script parses', () => {
     if (HISTORICAL.has(rel)) continue;
     it(rel, () => {
       const src = fs.readFileSync(file, 'utf8');
-      if (file.endsWith('.mjs') || MODULE.test(src)) new vm.SourceTextModule(src, { identifier: rel });
+      // tools/admin/vendor/ holds minified ES modules (marked, DOMPurify, ADR 0048) with no line-start import/export
+      if (file.endsWith('.mjs') || rel.startsWith('tools/admin/vendor/') || MODULE.test(src)) new vm.SourceTextModule(src, { identifier: rel });
       else new vm.Script(src, { filename: rel });
     });
   }
