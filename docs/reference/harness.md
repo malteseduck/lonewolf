@@ -51,9 +51,10 @@ record a new decision goes in.
 
 ### The root `AGENTS.md`
 
-`CLAUDE.md` at the root is one line, `@AGENTS.md`, which Claude Code expands into every session.
-The instructions live in `AGENTS.md` rather than `CLAUDE.md` because other agent tools read that
-name too (an `opencode.json` at the root configures one with local models). Its sections:
+Claude Code (v2.1.277 and later) reads `AGENTS.md` natively, so there is no `CLAUDE.md` anywhere:
+one at the root would switch that off for the whole session, and one in a folder stops that
+folder's `AGENTS.md` from loading. The name also serves other agent tools (an `opencode.json` at
+the root configures one with local models). Its sections:
 
 - **What is live**: the player is the root page and its modules; `prototypes/` and the `shared/`
   files only they use are historical (ADR 0002) and never touched, so an agent does not waste a
@@ -76,8 +77,8 @@ name too (an `opencode.json` at the root configures one with local models). Its 
 ### Folder `AGENTS.md` files
 
 `tools/`, `items/`, `maps/` and `assets/plates/` each have an `AGENTS.md` with the rules for work
-inside that folder only, and a `CLAUDE.md` that imports it (ADR 0044). Claude Code loads a
-folder's `CLAUDE.md` only once it reads a file there, so a rule lives in a folder file only if it
+inside that folder only (ADR 0044). Claude Code loads a folder's `AGENTS.md` only once it reads
+a file there, so a rule lives in a folder file only if it
 is not needed before then; anything needed earlier (the browser, the hard rules) stays at the root.
 This keeps the root file short, which matters because every session pays to read it. The folder
 files carry, for example: re-import after an importer change (tools), start an item table from the
@@ -140,8 +141,8 @@ below) only when it is worth it.
 - paths: every file named in `AGENTS.md` (each folder's too), the spec, the ADRs' decisions and the
   READMEs exists (git-ignored folders excepted);
 - credits: every file in an asset folder is credited in its `README.txt`;
-- `AGENTS.md`'s shape: its required sections present, no dates in it (ADR 0044), each folder's
-  `AGENTS.md` imported by its `CLAUDE.md`;
+- `AGENTS.md`'s shape: its required sections present, no dates in it (ADR 0044), no `CLAUDE.md`
+  beside the root or a folder's `AGENTS.md`;
 - this page (ADR 0044): it exists, the paths it names exist, and it names in backticks every part
   read from the tree: each hook's script, each server in `.claude/launch.json`, each skill in
   `.claude/skills/` and each folder with its own `AGENTS.md`. A new part fails the commit until it is
@@ -286,8 +287,8 @@ by hand from the other's half-done edits; sessions also committed of their own a
 | Reference | `docs/reference/` | How the code is now, so agents need not rediscover it |
 | Plan | `docs/plan.md` | What is left outside the book steps |
 | Checklist and status | `docs/book-checklist.md`, `docs/book-status.json`, `tools/book_status.py` | Where each book stands, worked out from files, never kept by hand |
-| Root instructions | `AGENTS.md`, `CLAUDE.md` | What every agent needs to work safely, loaded into every session |
-| Folder instructions | `tools/`, `items/`, `maps/`, `assets/plates/` `AGENTS.md` + `CLAUDE.md` | Rules for one folder's work, loaded only when that work starts |
+| Root instructions | `AGENTS.md` | What every agent needs to work safely, loaded into every session |
+| Folder instructions | `tools/`, `items/`, `maps/`, `assets/plates/` `AGENTS.md` | Rules for one folder's work, loaded only when that work starts |
 | Commit hook | `.claude/settings.json` | Blocks a commit whose docs disagree |
 | Docs checker | `tools/docs_check.py`, `tests/py/test_docs_check.py` | The certain part of drift, checked by script |
 | Maintenance skill | `.claude/skills/repo-maintenance/` | The judged part of drift, at release time |

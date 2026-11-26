@@ -148,9 +148,9 @@ sides, both suites run again).
 - **This file holds instructions only**, never state (what is imported, timings, dates) and never
   intent or decisions: those go in the files below (ADR 0044). Add a line here only if every agent
   needs it to work safely.
-- **A folder's own `AGENTS.md`** (`tools/`, `items/`, `maps/`, `assets/plates/`, each with a
-  `CLAUDE.md` importing it) holds the rules for work inside that folder only, under the same rule
-  (ADR 0044). A rule needed before any file there is read, such as one for the browser, stays here.
+- **A folder's own `AGENTS.md`** (`tools/`, `items/`, `maps/`, `assets/plates/`) holds the rules
+  for work inside that folder only, under the same rule (ADR 0044). Never add a `CLAUDE.md`
+  anywhere: it stops Claude Code from reading `AGENTS.md`. A rule needed before any file there is read, such as one for the browser, stays here.
 - **Drift**: the `repo-maintenance` skill (`.claude/skills/repo-maintenance/`) checks these docs
   against each other and the code, fixes what is plainly stale, and lists what needs the owner.
 

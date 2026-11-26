@@ -119,16 +119,18 @@ def test_agents_md_needs_its_sections_and_holds_no_dates(tree, capsys):
     assert 'AGENTS.md: holds a date (2026-10-10); state belongs in the docs it points to' in out
 
 
-def test_a_folders_agents_md_is_imported_names_real_paths_and_holds_no_dates(tree, capsys):
+def test_a_folders_agents_md_has_no_claude_md_names_real_paths_and_holds_no_dates(tree, capsys):
     tree.write('items/AGENTS.md', 'Run `tools/serve.py`, then `check.mjs` and `tools/gone.py`.\n')
     tree.write('items/check.mjs', '')
     tree.write('maps/AGENTS.md', 'Labels fixed on 2026-10-07.\n')
     tree.write('maps/CLAUDE.md', '@AGENTS.md\n')
+    tree.write('CLAUDE.md', '@AGENTS.md\n')
     code, out = problems(capsys, tree)
     assert sorted(out) == [
+        'CLAUDE.md: remove it; it stops AGENTS.md from loading',
         'items/AGENTS.md: names `tools/gone.py`, which does not exist',
-        'items/AGENTS.md: no CLAUDE.md beside it importing it (@AGENTS.md)',
-        'maps/AGENTS.md: holds a date (2026-10-07); state belongs in the docs it points to']
+        'maps/AGENTS.md: holds a date (2026-10-07); state belongs in the docs it points to',
+        'maps/CLAUDE.md: remove it; it stops AGENTS.md from loading']
 
 
 def test_every_asset_is_credited_in_its_folders_readme(tree, capsys):
@@ -139,7 +141,6 @@ def test_every_asset_is_credited_in_its_folders_readme(tree, capsys):
     for f in ('wolf.jpg', 'wolf-2x.webp', '01xx/toad.webp', 'plates.json', 'approved/01xx.json', 'bear.png'):
         tree.write(f'assets/plates/{f}', '')
     tree.write('assets/plates/AGENTS.md', 'Rules.\n')
-    tree.write('assets/plates/CLAUDE.md', '@AGENTS.md\n')
     code, out = problems(capsys, tree)
     assert sorted(out) == ['assets/plates/README.txt: does not credit bear.png',
                            'tools/fonts/README.txt: does not credit Cabin.ttf']
@@ -153,9 +154,7 @@ def test_the_harness_doc_names_every_part_and_only_real_paths(tree, capsys):
     tree.write('.claude/skills/upkeep/SKILL.md', '')
     tree.write('.claude/skills/tidy/SKILL.md', '')
     tree.write('items/AGENTS.md', 'Rules.\n')
-    tree.write('items/CLAUDE.md', '@AGENTS.md\n')
     tree.write('maps/AGENTS.md', 'Rules.\n')
-    tree.write('maps/CLAUDE.md', '@AGENTS.md\n')
     code, out = problems(capsys, tree)
     assert out == ['docs/reference/harness.md: missing; it describes the harness (ADR 0044)']
     tree.write('docs/reference/harness.md', 'The hook runs `tools/docs_check.py`; `lone-wolf` serves; the '

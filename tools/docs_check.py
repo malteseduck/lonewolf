@@ -176,7 +176,7 @@ def check_credits(problems):
             dirs[:] = [d for d in dirs if d not in skip]
             for n in names:
                 rel = os.path.relpath(os.path.join(dirpath, n), os.path.join(ROOT, folder)).replace(os.sep, '/')
-                if n in skip or n in ('README.txt', 'AGENTS.md', 'CLAUDE.md') or n.startswith('OFL-'):
+                if n in skip or n in ('README.txt', 'AGENTS.md') or n.startswith('OFL-'):
                     continue
                 if not credited(rel, text):
                     problems.append(f'{readme}: does not credit {rel}')
@@ -192,11 +192,14 @@ def check_agents(problems):
     for rel in ['AGENTS.md'] + folder_agents():
         for d in sorted(set(DATE.findall(read(rel)))):
             problems.append(f'{rel}: holds a date ({d}); state belongs in the docs it points to')
-    # Claude Code reads CLAUDE.md only, and below the root only when a file in that folder is read
-    for rel in folder_agents():
-        claude = os.path.join(ROOT, os.path.dirname(rel), 'CLAUDE.md')
-        if not (os.path.exists(claude) and '@AGENTS.md' in read(os.path.relpath(claude, ROOT))):
-            problems.append(f'{rel}: no CLAUDE.md beside it importing it (@AGENTS.md)')
+    # Claude Code reads AGENTS.md natively; a CLAUDE.md at the root switches that off for the whole
+    # session, and one in a folder stops that folder's AGENTS.md from loading
+    for rel in ['AGENTS.md'] + folder_agents():
+        folder = os.path.dirname(rel)
+        for name in ('CLAUDE.md', 'CLAUDE.local.md', '.claude/CLAUDE.md'):
+            bad = f'{folder}/{name}' if folder else name
+            if os.path.exists(os.path.join(ROOT, bad)):
+                problems.append(f'{bad}: remove it; it stops AGENTS.md from loading')
 
 
 def harness_parts():

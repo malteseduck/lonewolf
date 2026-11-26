@@ -49,7 +49,7 @@ Changes list names what it took in.
 | [0022](0022-unit-tests.md) | Tests guard the main functionality, written first, seconds a suite run in parallel; `check_all.py` runs the real books; the engine is modular and tested before its rules change | 2026-11-13 |
 | [0036](0036-book-steps.md) | The book steps: their order (6 test play, 7-9 pictures), every step offered where it can work, a script for each that drafts leaning to flagging, an agent only refines; test play driven in Node; Send to Herdr beside Copy prompt | 2026-11-17 |
 | [0037](0037-tools-are-a-uv-project.md) | The Python tools are a uv project with a lock file; every run is `uv run --project tools` | |
-| [0044](0044-keeping-the-docs-true.md) | Keeping the docs true: AGENTS.md instructions only, folder rules beside their work, `docs_check.py` at every commit, the maintenance pass offered at release, the harness doc checked | 2026-10-27 |
+| [0044](0044-keeping-the-docs-true.md) | Keeping the docs true: AGENTS.md instructions only, folder rules beside their work, `docs_check.py` at every commit, the maintenance pass offered at release, the harness doc checked | 2026-11-26 |
 | [0045](0045-releases.md) | The iPad is served the last release, the owner's call; Release runs the offline check, then releases, then pushes `main` | 2026-10-27 |
 | [0041](0041-sessions-in-worktrees-merged-to-main.md) | Sonnet subagents for mechanical work where that saves tokens; a new session for a new topic; it works in its own worktree, commits only when asked, then merges into `main` | 2026-10-18 |
 

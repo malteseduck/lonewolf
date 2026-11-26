@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-24
-- Amended: 2026-10-27
+- Amended: 2026-11-26
 
 ## Context
 
@@ -25,8 +25,8 @@ topic.
   `docs/plan.md`, `docs/reference/`); intent in the spec; decisions in the records. `AGENTS.md` may
   point to them. A line is added only if every agent needs it to work safely.
 - **A folder may have its own `AGENTS.md`, for work inside it only**: `tools/`, `items/`, `maps/`
-  and `assets/plates/`, each with a `CLAUDE.md` that imports it (Claude Code reads a folder's file
-  only once a file there is read). The rule above holds for them too. A rule needed before any file
+  and `assets/plates/` (Claude Code reads a folder's file only once a file there is read). No
+  `CLAUDE.md` anywhere: Claude Code reads `AGENTS.md` natively, and a `CLAUDE.md` switches that off. The rule above holds for them too. A rule needed before any file
   in the folder is read stays in the root file. A folder's rules once kept in an agent's private
   memory live here instead, so every agent and checkout has them.
 - **The docs are kept in line at commit.** Before committing, the agent searches the spec for the
@@ -35,7 +35,7 @@ topic.
   `tools/docs_check.py` on every `git commit` and blocks it on a problem.
 - **What a script can check, it checks** (spec principle 8): ruling ids, the ADR index's dates,
   citations, the paths the agents' docs and READMEs name, asset credits, `AGENTS.md`'s sections and
-  dates, each folder's `AGENTS.md` imported, and the harness doc (below). A drift found by reading
+  dates, no `CLAUDE.md` beside any `AGENTS.md`, and the harness doc (below). A drift found by reading
   that a script could have caught becomes a check, with a test.
 - **The `repo-maintenance` pass** (`.claude/skills/repo-maintenance/`) does the reading: it fixes
   what is plainly stale and lists for the owner anything that would change a record. It is offered
@@ -61,3 +61,6 @@ topic.
 
 - 2026-10-27: rulings R21 (AGENTS.md holds no state), R28 (folder AGENTS.md files), R29 (the commit
   hook and the pass at release) and R30 (the harness doc) merged into this record (owner).
+- 2026-11-26: the `CLAUDE.md` files that imported each `AGENTS.md` removed, and the check reversed
+  to forbid them, since Claude Code now reads `AGENTS.md` natively and a `CLAUDE.md` turns that
+  off (owner).

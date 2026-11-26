@@ -5,7 +5,7 @@
 Each argument is author/name, as in https://github.com/game-icons/icons. The black square behind
 the glyph and its white fill are removed, as for the rest of the set. Licence CC BY 3.0: add each
 new name under its author in assets/icons/README.txt. Downloading icons for a new purpose needs
-the owner's go-ahead (CLAUDE.md). To find a name, search https://game-icons.net, or try likely
+the owner's go-ahead (AGENTS.md). To find a name, search https://game-icons.net, or try likely
 names with this tool: a missing one prints "not found".
 """
 import os, sys, urllib.error, urllib.request
