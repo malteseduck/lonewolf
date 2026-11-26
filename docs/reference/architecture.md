@@ -121,8 +121,6 @@ tools/
                             (docs/reference/offline.md)
   release.py                copies a commit's files (and the git-ignored books and art) into release/, which
                             serve.py --release serves to the iPad (docs/reference/offline.md, Releasing)
-  windows/                  release-watchdog.ps1 restarts the release server on 8765 when it stops answering;
-                            register-release-watchdog.ps1 makes its scheduled task (offline.md, Releasing)
   quickstart.py             a fresh checkout to playable books in one command: the packages, then each book's
                             fetch and import (docs/reference/importer.md)
   fetch_projectaon.py       downloads one book into data/projectaon/<code>/
