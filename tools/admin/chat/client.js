@@ -349,6 +349,7 @@ export function startClient() {
         if (choices.length) rows.push({ n: (cells[0].textContent ?? '').trim(), choices, cell: cells[2], multi });
       }
       if (!rows.length) continue;
+      table.classList.add('chat-qtable');
       // One question that takes one pick sends on the tap; anything else waits for Send answers.
       const single = rows.length === 1 && !rows[0].multi;
       // Each row's picks, kept in the order of its options.

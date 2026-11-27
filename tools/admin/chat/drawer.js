@@ -17,6 +17,7 @@
 
    The look uses the dashboard's custom properties with fallbacks, because the map editor does not load admin.css. */
 import { startClient } from './client.js';
+import { startUsage } from './usage.js';
 
 const MARKUP = `
 <aside id="chat-drawer" class="chat-drawer" hidden aria-label="Agent">
@@ -28,6 +29,7 @@ const MARKUP = `
         <span id="chat-status-text">Ready</span>
       </span>
     </div>
+    <div class="chat-usage" aria-label="Claude plan usage"></div>
     <div class="chat-head-buttons">
       <button type="button" id="chat-new" title="Start a new conversation">New</button>
       <button type="button" id="chat-hide" aria-label="Hide the agent; the conversation is kept" title="Hide the agent. The conversation is kept; bring it back with the Agent tab or Ctrl+K.">Hide &rsaquo;</button>
@@ -62,17 +64,19 @@ const MARKUP = `
   </div>
 </aside>
 
+<div class="chat-side">
 <button type="button" id="chat-open" class="chat-tab" aria-controls="chat-drawer" aria-expanded="false" title="Open the agent (Ctrl+K)">
   <span>Agent</span>
   <span id="chat-tab-dot" class="chat-dot chat-dot-ready"></span>
 </button>
+</div>
 
 <button type="button" id="chat-ask" class="chat-ask" hidden title="Put the selected text in the agent's box, then type your question">Ask about this</button>
 `;
 
 const STYLE = `
 /* the agent drawer (tools/admin/chat/drawer.js): a loose parchment sheet at the right edge, above the page's charred rim */
-.chat-drawer, .chat-tab, .chat-ask { --c-ink: var(--ink, #33231a); --c-dim: var(--ink-dim, #6b553c); --c-faint: var(--ink-faint, #94805f); --c-line: var(--line, rgba(51, 35, 26, .42)); --c-blood: var(--blood, #7d1d14); --c-btn: var(--btn, rgba(255, 248, 226, .38)); --c-btn-line: var(--btn-line, rgba(51, 35, 26, .45)); --c-btn-hi: var(--btn-hi, #7d1d14); --c-bronze: var(--bronze, #6a4a1e); --c-bronze-hi: var(--bronze-hi, #4a2c14); --c-page: var(--page, #dccb9f);
+.chat-drawer, .chat-side, .chat-ask { --c-ink: var(--ink, #33231a); --c-dim: var(--ink-dim, #6b553c); --c-faint: var(--ink-faint, #94805f); --c-line: var(--line, rgba(51, 35, 26, .42)); --c-blood: var(--blood, #7d1d14); --c-btn: var(--btn, rgba(255, 248, 226, .38)); --c-btn-line: var(--btn-line, rgba(51, 35, 26, .45)); --c-btn-hi: var(--btn-hi, #7d1d14); --c-bronze: var(--bronze, #6a4a1e); --c-bronze-hi: var(--bronze-hi, #4a2c14); --c-page: var(--page, #dccb9f);
   /* the dashboard's loose sheet (admin.css .sheet, dialog): its own parchment, its edges scorched */
   --burn: 70px; --c-scorch: inset 0 0 0 1px rgba(40, 24, 10, .6), inset 0 0 calc(var(--burn) / 7) rgba(36, 20, 8, .6), inset 0 0 var(--burn) rgba(84, 52, 20, .62), 0 6px 22px rgba(0, 0, 0, .55);
   /* a panel inked on the page (admin.css .proto) */
@@ -80,7 +84,7 @@ const STYLE = `
 .chat-drawer { position: fixed; top: 10px; right: 10px; bottom: 10px; width: min(460px, calc(100vw - 20px)); display: flex; flex-direction: column; z-index: 50;
   background: var(--c-page) var(--parch, none) center / cover; color: var(--c-ink); font: 14px/1.45 var(--body, 'Segoe UI', system-ui, sans-serif);
   border: 0; border-radius: 3px; box-shadow: var(--c-scorch); box-sizing: border-box; padding: 10px 12px; }
-@media (orientation: landscape) { .chat-drawer { width: calc(33vw - 10px); } }
+@media (orientation: landscape) { .chat-drawer { width: calc(50vw - 10px); } }
 .chat-drawer *, .chat-drawer *::before, .chat-drawer *::after { box-sizing: border-box; }
 .chat-drawer[hidden], .chat-drawer [hidden], .chat-tab[hidden], .chat-ask[hidden] { display: none !important; }
 
@@ -93,7 +97,10 @@ const STYLE = `
 .chat-drawer .chat-send { padding: 4px 20px; color: var(--c-bronze-hi); border-color: var(--c-bronze); }
 
 /* the edge tab, there while the drawer is hidden: a small loose sheet; clear of the map editor's own tray at mid height */
-.chat-tab { position: fixed; right: 0; top: 24%; z-index: 49; display: inline-flex; align-items: center; gap: 8px; padding: 14px 8px 14px 9px; writing-mode: vertical-rl; cursor: pointer;
+/* the Agent tab at the right edge */
+.chat-side { position: fixed; right: 0; top: 24%; z-index: 49; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.chat-side:has(.chat-tab[hidden]) { display: none; }
+.chat-tab { display: inline-flex; align-items: center; gap: 8px; padding: 14px 8px 14px 9px; writing-mode: vertical-rl; cursor: pointer;
   font: 15px/1 var(--title, Georgia, serif); letter-spacing: .08em; color: var(--c-bronze-hi); border: 0; border-radius: 3px 0 0 3px;
   --burn: 16px; background: var(--c-page) var(--parch, none) center / cover; box-shadow: var(--c-scorch); }
 .chat-tab:hover { color: var(--c-btn-hi); }
@@ -107,7 +114,24 @@ const STYLE = `
 .chat-head-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .chat-head-name strong { font: 400 22px/1 var(--title, Georgia, serif); letter-spacing: .02em; color: var(--c-bronze-hi); }
 .chat-status { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--c-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chat-head-buttons { margin-left: auto; display: flex; gap: 6px; }
+.chat-head-buttons { display: flex; gap: 6px; }
+.chat-head .chat-usage { margin-left: auto; }
+.chat-head .chat-usage:empty + .chat-head-buttons { margin-left: auto; }
+
+/* plan usage (usage.js): a chip a window, inked on parchment; green, ochre and blood as the dashboard's own marks */
+.chat-usage { display: flex; gap: 5px; align-items: center; }
+.chat-usage:empty { display: none; }
+.usage-agent { font-size: 11px; letter-spacing: .08em; color: var(--c-dim); }
+.chat-drawer .usage-chip { position: relative; font: 12px/1.3 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; padding: 2px 7px; border-radius: 2px;
+  background: var(--c-page) var(--parch, none) center / cover; border: 1px solid; cursor: default; -webkit-touch-callout: none; user-select: none; }
+/* scoped as .chat-drawer button is, or that rule's ink and border win; a wash of the light over the parchment */
+.chat-drawer .usage-green { color: var(--better, #3f5a2a); border-color: var(--better, #3f5a2a); background: linear-gradient(rgba(63, 90, 42, .2), rgba(63, 90, 42, .2)), var(--c-page) var(--parch, none) center / cover; }
+.chat-drawer .usage-yellow { color: var(--warn, #94560f); border-color: var(--warn, #94560f); background: linear-gradient(rgba(148, 86, 15, .22), rgba(148, 86, 15, .22)), var(--c-page) var(--parch, none) center / cover; }
+.chat-drawer .usage-red { color: var(--c-page); background: var(--c-blood); border-color: var(--c-blood); }
+.usage-tip { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 70; white-space: nowrap; font: 12px/1.3 var(--body, 'Segoe UI', sans-serif); color: var(--c-ink);
+  background: var(--c-page) var(--parch, none) center / cover; box-shadow: var(--c-scorch); --burn: 12px; padding: 5px 9px; border-radius: 2px; }
+.usage-chip:hover .usage-tip, .usage-chip.open .usage-tip { display: block; }
+@media (pointer: coarse) { .chat-drawer .usage-chip { padding: 4px 9px; } }
 
 /* the dot carries the colour, the word carries the meaning, so the status never rests on colour alone */
 .chat-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--c-faint); border: 1px solid rgba(51, 35, 26, .5); }
@@ -134,6 +158,7 @@ const STYLE = `
 .chat-md li { margin: 3px 0; }
 .chat-md ul, .chat-md ol { padding-left: 22px; }
 .chat-md a { color: var(--bronze-hi, #4a2c14); }
+.chat-md img { display: block; max-width: 100%; height: auto; margin: 6px 0; border: 1px solid var(--c-line); cursor: zoom-in; }
 .chat-md blockquote { border-left: 2px solid var(--c-line); margin: 8px 0; padding: 2px 12px; color: var(--c-dim); }
 .chat-md table { display: block; max-width: 100%; overflow-x: auto; margin: 10px 0; font-size: 13px; border-collapse: collapse; }
 .chat-md th, .chat-md td { border: 1px solid var(--c-line); padding: 3px 8px; text-align: left; vertical-align: top; }
@@ -141,7 +166,9 @@ const STYLE = `
 .chat-md code { font: 12.5px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .chat-md :not(pre) > code { background: rgba(255, 248, 226, .45); padding: 1px 5px; }
 .chat-picks { display: flex; flex-wrap: wrap; gap: 6px; }
-.chat-drawer .chat-pick { text-align: left; font-size: 13px; padding: 5px 10px; }
+/* a questions table fills the drawer and its buttons wrap, so a long option is read whole, never cut off */
+.chat-md table.chat-qtable { display: table; width: 100%; }
+.chat-drawer .chat-pick { text-align: left; font-size: 13px; padding: 5px 10px; white-space: normal; overflow-wrap: anywhere; }
 .chat-drawer .chat-pick[aria-pressed="true"] { color: var(--c-btn-hi); border-color: var(--c-bronze); background: var(--picked, rgba(125, 29, 20, .1)); }
 .chat-drawer .chat-pick-send { margin-top: 4px; }
 
@@ -235,6 +262,7 @@ export function mount(win = window) {
   holder.innerHTML = MARKUP;
   doc.body.append(...holder.children);
   api = startClient();
+  startUsage(doc);
   win.lwAgent = api;
   return api;
 }

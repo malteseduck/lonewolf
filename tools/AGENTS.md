@@ -42,6 +42,7 @@ hold. The numbers are SunDog's, whose drawer this is copied from; a copied file'
     through `LW_CLAUDE` and `LW_AGY`. A real run spends the owner's quota.
 12. **A reply outlives the page**: a numbered event log per run, read again through `/api/chat/attach`.
 
-Everything a run writes stays in the repository: the sessions file, `.chat-images/`, and Claude's usage-limit
-pause (`.chat-claude-limited.json`), never the user's profile. When Claude refuses for its usage limit the run
+Everything a run writes stays in the repository: the sessions file, `.chat-images/`, Claude's usage-limit
+pause (`.chat-claude-limited.json`) and the usage chips' snapshots (`.chat-usage.json`, `.chat-agy-usage.json`),
+never the user's profile. When Claude refuses for its usage limit the run
 goes on with agy, never on any other failure (`chat/fallback.py`).

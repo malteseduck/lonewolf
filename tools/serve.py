@@ -59,6 +59,7 @@ Static files as `python -m http.server` serves them, from the project root, plus
     POST /api/chat/stop               {id}: {stopped}
     POST /api/chat/image              a pasted image's bytes: saved in .chat-images/, {path, line}
     GET  /api/chat/image?path=        one saved there, back (Host checked only: an <img> sends no custom header)
+    GET  /api/chat/usage[?fresh=1]    plan usage for the chips {agent, saved_at, windows}; fresh probes a stale one (Host only)
 
     The import dashboard, tools/admin/ (docs/reference/dashboard.md). Local requests only, like the map's:
     GET  /api/admin/status            every book's steps: tools/book_status.py's all_status(), and the job running
@@ -1169,7 +1170,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _chat_api(self, method):
         """/api/chat/...: the agent drawer (ADR 0048, tools/chat/). Not LOCAL-only: the iPad over Tailscale may use it,
         so every route runs the drawer's own header checks (rule 1) before it reads a byte of the body."""
-        from chat import guard, image, runner, sessions, stream
+        from chat import guard, image, runner, sessions, stream, usage
         route, _, query = self.path.partition('?')
         port = str((getattr(self, 'server', None) and self.server.server_address[1]) or 0)
         wrong = guard.check_host(self.headers, port) if method == 'GET' else guard.check_headers(self.headers, port)
@@ -1190,6 +1191,14 @@ class Handler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
+        if method == 'GET' and route == '/api/chat/usage':  # the chips beside the Agent button: read only, so the host only
+            if parse_qs(query).get('fresh') == ['1']:
+                usage.refresh_usage()
+            try:
+                return self._json(200, usage.get_usage())
+            except Exception as e:  # a failure answers no windows, so no chips show
+                runner.log_detail('usage', f'usage could not be read: {e}')
+                return self._json(200, {'saved_at': None, 'windows': []})
         if method != 'POST':
             return self._plain(404, 'Nothing here.')
         try:
@@ -1384,7 +1393,22 @@ class Handler(SimpleHTTPRequestHandler):
         self._json(200, {'saved': len(data)})
 
 
+def hide_child_consoles(popen=subprocess.Popen):
+    """Start every child without a console window. Under pythonw the server has no console, so each
+    git, uv or node it starts (and theirs) would open one; a hidden one is inherited by their children."""
+    if os.name != 'nt' or getattr(popen.__init__, '_lw_hidden', False):
+        return
+    orig = popen.__init__
+
+    def init(self, *args, **kw):
+        kw['creationflags'] = kw.get('creationflags', 0) | subprocess.CREATE_NO_WINDOW
+        orig(self, *args, **kw)
+    init._lw_hidden = True
+    popen.__init__ = init
+
+
 def main():
+    hide_child_consoles()
     p = argparse.ArgumentParser(description='Serve the Lone Wolf player and keep its backups.')
     p.add_argument('port', nargs='?', type=int, help='default 8766, or 8765 with --release')
     p.add_argument('--bind', default='127.0.0.1')

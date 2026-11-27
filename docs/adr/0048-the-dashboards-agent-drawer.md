@@ -37,6 +37,12 @@ a fallback to agy when Claude hits its usage limit. The owner chose to copy it (
 - One live run per conversation, two across the server (`LW_MAX_RUNS`), then a queue. Only sessions
   this server started may be resumed (git-ignored `.chat-sessions.json`). A run outlives the page.
   Everything a run writes stays inside the repository.
+- **Plan usage shows in the drawer's header only** (not by the Agent tab), as SunDog's chips: Claude's 5-hour and 7-day windows
+  (green to 50%, yellow to 90%, red above, the reset time on hover or tap), agy's while Claude is
+  paused for its limit, from `GET /api/chat/usage`. The numbers are saved in the repository
+  (git-ignored `.chat-usage.json`, `.chat-agy-usage.json`), not in the user's profile, so PFC does
+  not share them. A run's rate-limit lines keep them current; when they are over 10 minutes old, one
+  Haiku reply with no tools (or `agy -p /usage`) refreshes them, one at a time (owner, 2026-11-26).
 
 ## Consequences
 

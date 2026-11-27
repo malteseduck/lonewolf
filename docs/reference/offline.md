@@ -71,7 +71,8 @@ work server), nothing else: no map or admin API, no docs or tools. Backups from 
 
 The release server starts with Windows from a shortcut in the Startup folder (Win+R,
 `shell:startup`), "Lone Wolf release server": `C:\Python314\pythonw.exe tools\serve.py --release`,
-started in the project folder. pythonw has no window; it logs to `release/server.log`. To stop it,
+started in the project folder. pythonw has no window; it logs to `release/server.log`. Either server starts its children (git, uv,
+node, and theirs) without a console window, so a job such as Release opens none. To stop it,
 end `pythonw.exe` in Task Manager; to start it again, open the shortcut. The release server's own
 code is `tools/serve.py` from the working copy, read when it starts.
 

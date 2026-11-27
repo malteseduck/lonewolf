@@ -7,6 +7,8 @@ SunDog's test/fixtures/fake_claude.mjs). FAKE_MODE picks what it does; FAKE_ARGS
   limit     init, then a failed result saying the usage limit was hit, reset at FAKE_RESET (epoch seconds)
   bigline   init, a line over the runner's limit, then as ok
   flood     init, FAKE_COUNT text deltas, then a success result
+FAKE_USAGE (a fraction used, e.g. 0.42), when set: Claude prints a rate-limit line with that for both windows before
+anything else, and agy asked for `-p /usage` prints its usage report with it and nothing else.
 """
 import json
 import os
@@ -61,6 +63,17 @@ mode = os.environ.get('FAKE_MODE', 'ok')
 if os.environ.get('FAKE_ARGS_FILE'):
     with open(os.environ['FAKE_ARGS_FILE'] + ('.agy' if AGY else ''), 'w', encoding='utf-8') as f:
         json.dump({'argv': sys.argv[1:], 'cwd': os.getcwd(), 'web_chat': os.environ.get('LW_WEB_CHAT')}, f)
+if os.environ.get('FAKE_USAGE'):
+    used = float(os.environ['FAKE_USAGE'])
+    reset = int(time.time()) + 3600
+    if AGY and '/usage' in sys.argv:
+        out({'command': {'name': 'usage', 'data': {'groups': [{'name': 'Gemini Models', 'buckets': [
+            {'window': '5h', 'remaining_fraction': 1 - used, 'reset_time': reset},
+            {'window': 'weekly', 'remaining_fraction': 1 - used, 'reset_time': reset}]}]}}})
+        sys.exit(0)
+    if not AGY:
+        out({'type': 'rate_limit_event', 'rate_limit_info': {'unifiedWindows': {
+            'five_hour': {'utilization': used, 'resetsAt': reset}, 'seven_day': {'utilization': used, 'resetsAt': reset}}}})
 if AGY and mode == 'limit':  # the fallback's agy answers normally
     mode = 'ok'
 init()

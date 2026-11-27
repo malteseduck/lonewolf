@@ -22,7 +22,7 @@ import threading
 import time
 import uuid
 
-from chat import ROOT, fallback, sessions
+from chat import ROOT, fallback, sessions, usage
 from chat.args import build_agy_args, build_args
 from chat.events import parse_line
 
@@ -209,6 +209,8 @@ class _Job:
         def on_line(line):
             if st['switching']:
                 return
+            if agent == 'claude':
+                usage.save_usage_line(line)  # keeps the usage chips current at no extra cost
             for ev in parse_line(line):
                 if ev['kind'] == 'session' and ev['id']:
                     self.session = ev['id']

@@ -28,6 +28,20 @@ describe('renderMarkdown', () => {
     expect(html).not.toContain('onerror');
     expect(html).toContain('[a chart]');
   });
+  it("shows a picture from this server's data/ folder, by path or same-origin address, linked to itself", () => {
+    for (const md of ['![map](C:\\Projects\\lone-wolf\\data\\projectaon\\01fftd\\work\\a.png)',
+      '![map](/data/projectaon/01fftd/work/a.png)', `![map](${location.origin}/data/projectaon/01fftd/work/a.png)`]) {
+      const html = renderMarkdown(md);
+      expect(html).toContain('<img src="/data/projectaon/01fftd/work/a.png" alt="map">');
+      expect(html).toContain('href="/data/projectaon/01fftd/work/a.png"');
+    }
+  });
+  it('keeps out a data/ picture on another server, up a folder, or not a picture', () => {
+    for (const md of ['![x](https://evil.example/data/a.png)', '![x](/data/../serve.py.png)', '![x](/data/a.svg)',
+      '<img src="https://evil.example/data/a.png">']) {
+      expect(renderMarkdown(md)).not.toContain('<img');
+    }
+  });
   it('keeps the words of a javascript or data link and drops the link', () => {
     for (const href of ['javascript:alert(1)', '  javascript:alert(1)', 'jav&#09;ascript:alert(1)', 'data:text/html;base64,PHNjcmlwdD4=']) {
       const html = renderMarkdown(`<a href="${href}" target="x" rel="opener">words</a>`);

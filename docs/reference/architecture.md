@@ -67,8 +67,8 @@ tools/
                             the map editor's steps (api/map, api/maplabels), the dashboard's jobs (api/admin)
                             and the agent drawer (api/chat); the map's and the jobs' answer this PC only
   admin/                    the import dashboard, /tools/admin/ (docs/reference/dashboard.md): index.html,
-                            admin.js, admin.css, prompts.js (the agent steps' prompts), chat/ (the agent drawer's client,
-                            on every tool page and the map editor: ADR 0048) and vendor/ (marked, DOMPurify), fights.html (one
+                            admin.js, admin.css, prompts.js (the agent steps' prompts), chat/ (the agent drawer's client and its usage
+                            chips, usage.js, on every tool page and the map editor: ADR 0048) and vendor/ (marked, DOMPurify), fights.html (one
                             book's fight pictures on a sheet, where the owner drops, crops and removes
                             pictures), proposals.html (the agent's candidate fight pictures with the
                             book's text about each enemy and an image-generator prompt, where the owner picks or pastes an AI picture:
@@ -82,9 +82,11 @@ tools/
                             with AI: ADR 0038, 0042), iconpicker.js and icons.css (both sheets' icon picker), parchment.js (the tool pages' parchment and charred-rim filter, from
                             shared/ink.js; the map editor loads it too: ADR 0021)
   map-editor.html           the map steps' page (docs/reference/map-upscale.md), shown only inside the dashboard
+  map-touch.js              the map editor's touch screen: one finger as the mouse, two to pinch and pan; + / − zoom
   chat/                     the agent drawer's server half (ADR 0048, api/chat): the route guard, the argv for
                             claude and agy, the runs (cap, queue, stop, timeout, agy on Claude's usage limit),
-                            their events as server-sent events, pasted images; copied from SunDog's dashboard
+                            their events as server-sent events, pasted images, plan usage for the chips
+                            (usage.py: .chat-usage.json, .chat-agy-usage.json); copied from SunDog's dashboard
   plates_file.py            reads and writes assets/plates/plates.json in its layout; the owner's pictures from the
                             picture sheet (api/admin/plate)
   art_sources.py            art/sources.json: each art/ picture's link (ADR 0038); what is here, what can be

@@ -93,7 +93,7 @@ describe('the drawer on a page', () => {
     $('b').click();
     expect($('chat-agent-chip').hidden).toBe(false);
     expect($('chat-text').value).toBe('paint step 7');
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/chat')).toEqual([]);  // the usage chips' GET aside
     $('chat-agent-off').click();
     expect($('chat-agent-chip').hidden).toBe(true);
   });
@@ -105,7 +105,7 @@ describe('the drawer on a page', () => {
     expect($('chat-text').value).toBe('first');
     lw.put('second');
     expect($('chat-text').value).toBe('first\n\nsecond');
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/chat')).toEqual([]);  // the usage chips' GET aside
   });
 
   it('calls onEnd once with {ok} when the run of the next Send ends, and onRunEnd for every run', async () => {

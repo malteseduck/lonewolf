@@ -743,3 +743,20 @@ def test_proposals_route_records_a_decision_and_finishes_the_round(root, monkeyp
     assert st == 200 and got['rows'] == 1 and (d / 'plate-proposals.done.json').exists()
     assert jsend('POST', '/api/admin/proposals/finish', {'book': '05xx'})[0] == 400
     assert jsend('POST', '/api/admin/proposals', {'book': '../x', 'enemy': 'Mire Toad', 'how': 'kept'})[0] == 400
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows consoles only')
+def test_children_start_without_a_console_window():
+    """Under pythonw each git or uv the server starts would open its own window (the Release job did)."""
+    import subprocess
+    seen = []
+
+    class FakePopen:
+        def __init__(self, *args, **kw):
+            seen.append(kw.get('creationflags', 0))
+
+    serve.hide_child_consoles(FakePopen)
+    serve.hide_child_consoles(FakePopen)  # twice is the same as once
+    FakePopen(['git', 'status'])
+    FakePopen(['x'], creationflags=0x200)
+    assert seen == [subprocess.CREATE_NO_WINDOW, 0x200 | subprocess.CREATE_NO_WINDOW]

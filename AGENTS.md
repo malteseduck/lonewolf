@@ -23,6 +23,9 @@ reverse or work around one without the owner's say-so in chat. Cite them as "ADR
   diff changed after approval is shown again.
 - **Ask with the question tool.** Any other question the owner must answer before work goes on (a
   choice, a go-ahead, a warning) is asked with `AskUserQuestion`, so it stands out, not left in prose.
+  In the dashboard's agent drawer that tool is off: the reply ends instead with a Markdown table
+  `# | Question | Options`, each option short and written `A) words · B) words` (`(pick any)` in the
+  question for several picks), which the drawer turns into buttons (`tools/admin/chat/options.js`).
 - This holds for every agent and every pass, the `repo-maintenance` skill and subagents included: a
   fix it finds in these files is proposed as a diff, never applied unasked.
 

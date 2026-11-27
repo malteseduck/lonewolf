@@ -30,8 +30,11 @@ data/demo/
 assets/plates/*/
 !assets/plates/approved/
 !assets/plates/upscaled/
-# the agent drawer (ADR 0048): the conversations this server started, pasted images, Claude's usage-limit pause
+# the agent drawer (ADR 0048): the conversations this server started, pasted images, Claude's usage-limit pause,
+# the plan-usage snapshots
 .chat-sessions.json
 .chat-sessions.json.*.tmp
 .chat-images/
 .chat-claude-limited.json
+.chat-usage.json
+.chat-agy-usage.json

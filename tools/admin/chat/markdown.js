@@ -1,6 +1,6 @@
 /* Copied from SunDog `dash/src/lib/chat/markdown.ts` (ADR 0048). Types stripped. Swaps: `marked` and DOMPurify come
    from tools/admin/vendor/ (copied there with their licences); SunDog's `reference/` pictures through
-   /api/ref-image are left out, so every image goes (its alt text is shown in brackets).
+   /api/ref-image become this server's own `data/` pictures, served as they are (localPicture).
 
    A reply turned into HTML the drawer can show (rule 8).
 
@@ -12,8 +12,8 @@
 
    - `script`, `iframe`, `object`, `embed`, `form`, `input`, `style`, and every event handler attribute: a reply may
      not run code or ask this person to type into it.
-   - every image: a model supplied image URL is a request to somebody else's server that says when this page was
-     open, so the alt text is shown in brackets instead.
+   - every image but a picture under this server's own `data/`: a model supplied image URL is a request to
+     somebody else's server that says when this page was open, so the alt text is shown in brackets instead.
    - a link that is not http or https: the href goes and the words stay, so `javascript:` and `data:` cannot be
      clicked.
    - `class`, `id`, `name`, `style`, `src` (but on nothing a reply can use), `srcset`, `background`, `formaction`,
@@ -30,13 +30,43 @@ function escape(text) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// A picture under the repo's data/: a Windows or repo path, or this server's address. Nothing up a folder.
+const LOCAL = /^(?:[a-zA-Z]:[\\/](?:.*?[\\/])?|\/|\.\/)?(data[\\/].+\.(?:png|jpe?g|webp|gif))$/i;
+
+/** The same-origin src for a reply's picture, or null when it may not be shown. */
+export function localPicture(href) {
+  let h = (href || '').trim();
+  try {
+    const u = new URL(h, document.baseURI);
+    if (/^https?:$/.test(u.protocol) && /^https?:/i.test(h)) {
+      if (u.origin !== new URL(document.baseURI).origin) return null;
+      h = decodeURIComponent(u.pathname);
+    }
+  } catch { /* a Windows path is no URL */ }
+  const m = LOCAL.exec(h);
+  if (!m || m[1].split(/[\\/]/).includes('..')) return null;
+  return '/' + m[1].replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/');
+}
+
+/** An <img> src the sanitizer keeps: a data/ picture as above, or one pasted into the drawer. */
+function keptSrc(src) {
+  try {
+    const u = new URL(src, document.baseURI);
+    return u.origin === new URL(document.baseURI).origin && (u.pathname.startsWith('/data/') || u.pathname === '/api/chat/image');
+  } catch {
+    return false;
+  }
+}
+
 const marked = new Marked({
   gfm: true,
   // A reply is written the way a person types, so one newline is one line break.
   breaks: true,
   renderer: {
-    image({ text }) {
-      return escape(`[${text || 'image'}]`);
+    image({ href, text }) {
+      const src = localPicture(href);
+      return src ? `<a href="${escape(src)}"><img src="${escape(src)}" alt="${escape(text || 'image')}"></a>`
+        : escape(`[${text || 'image'}]`);
     },
   },
 });
@@ -66,12 +96,12 @@ function addLinkHook() {
   if (hooked) return;
   hooked = true;
   DOMPurify.addHook('uponSanitizeElement', (node, data) => {
-    // No image stays: the markdown renderer already turned its own into text, so any left is raw html.
-    if (data.tagName === 'img' && node instanceof Element) node.remove();
+    // Only a local picture stays (the renderer's own); raw html's others go.
+    if (data.tagName === 'img' && node instanceof Element && !keptSrc(node.getAttribute('src') ?? '')) node.remove();
   });
   DOMPurify.addHook('afterSanitizeAttributes', (node) => {
     if (!(node instanceof Element)) return;
-    node.removeAttribute('src');
+    if (node.tagName !== 'IMG') node.removeAttribute('src');
     if (node.tagName !== 'A') return;
     const href = node.getAttribute('href');
     if (href === null) {

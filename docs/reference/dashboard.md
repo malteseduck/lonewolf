@@ -353,7 +353,10 @@ it; a message sent while it works waits in a queue above the box. The conversati
 resumes it (only conversations this server started: `.chat-sessions.json`). A reply outlives the page: leaving
 or reloading the page and coming back picks it up where it was. When a run started from a step's Send to agent
 ends, the dashboard reloads its status, so a step the agent marked done shows done. Pasted images are saved in
-`.chat-images/` and named in the message by path. Selecting text on the page offers **Ask about this**. A table of
+`.chat-images/` and named in the message by path. A reply's Markdown image shows in the drawer, linked to itself,
+only when it is a picture (PNG, JPEG, WebP, GIF) under the repository's `data/`, named by path or by this server's
+address (`localPicture` in `tools/admin/chat/markdown.js`, after SunDog's `reference/` pictures); any other image
+stays its alt text in brackets, so a reply fetches nothing from elsewhere. Selecting text on the page offers **Ask about this**. A table of
 options in a reply becomes buttons.
 
 At most two runs go at once across the server (`LW_MAX_RUNS`), then up to eight wait; a run stops after 30 minutes.
@@ -363,6 +366,15 @@ start on agy until the limit's reset time (`.chat-claude-limited.json`); never o
 answer this PC and the iPad over Tailscale (this machine's name or its `.ts.net` name, or `LW_EXTRA_HOSTS`), from
 the drawer's own pages only (the `X-LoneWolf-Chat` header). `LW_CLAUDE` and `LW_AGY` name the programs when they
 are not on the server's PATH; `LW_CHAT_MODEL` pins the model. The release server (8765) has no drawer.
+
+**Plan usage** shows as chips in the drawer's header (`tools/admin/chat/usage.js`, from
+`GET /api/chat/usage`): Claude's 5-hour and 7-day windows, green to 50%, ochre to 90%, blood-red above; hover or
+tap one for its reset time. While Claude is paused for its limit they show agy's, marked "agy". The numbers come
+from the rate-limit lines of the drawer's own Claude runs, saved in `.chat-usage.json` (agy's in
+`.chat-agy-usage.json`), never in the user's profile, so PFC does not share them. When they are over 10 minutes old
+the page asks with `?fresh=1` and the server runs one Haiku reply with no tools (`agy -p /usage` while Claude is
+paused), one at a time, and not again for 10 minutes if it saves nothing (`tools/chat/usage.py`). No numbers, no
+chips.
 
 The map editor's step 7 **Send to agent** runs on agy rather than Claude (ADR 0004): `api/map/<book>/agy/<n>`
 gives its message (`serve.agy_text`) and the drawer runs it on agy; the round's picture, not the run, says it is
