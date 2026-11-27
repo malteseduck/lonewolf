@@ -348,6 +348,9 @@ Commands run from the project root as
 
 - `tools/map-editor.html` with `tools/serve.py`: the page that runs all of the above, opened from the dashboard only (endpoints in
   serve.py's docstring: `/api/map/<book>/state`, `run/<step>`, `gemini/<n>`, `agy/<n>`, `clear-rounds`, `restore-4k`; local requests only).
+  The map zooms with the wheel, a pinch, the + and − buttons beside Fit, or the + and - keys. On a touch screen
+  (`tools/map-touch.js`) one finger is the mouse's left button: a tap selects, and a drag moves what it lands on
+  or pans the empty map. A second finger cancels that drag and pinches.
   Step 7 shows the pictures for Gemini as numbered thumbnails (the example before and after, then
   the map), each dragged in or right-click copied as its JPEG: a copy button put a re-encoded PNG of
   several MB on the clipboard, too big to paste (owner, 2026-11-07). A click on a thumbnail, and

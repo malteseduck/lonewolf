@@ -298,7 +298,8 @@
     334,
     13
    ]
-  ]
+  ],
+  "reset": true
  },
  {
   "text": "HELGOR",
@@ -1908,8 +1909,7 @@
     244,
     18
    ]
-  ],
-  "reset": true
+  ]
  },
  {
   "text": "DOOM FALLS",
