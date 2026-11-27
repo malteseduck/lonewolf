@@ -43,7 +43,7 @@ function boot({ list, bodies = {}, caches = fakeCaches(), fetchImpl } = {}) {
     fetched.push(String(url));
     const p = new URL(url).pathname.slice(1);
     if (p === 'api/offline') {
-      if (!server.list) throw new TypeError('offline');
+      if (!server.list || server.listFails-- > 0) throw new TypeError('offline');
       return new Response(JSON.stringify(server.list), { status: 200 });
     }
     if (p in server.bodies) return new Response(server.bodies[p], { status: 200 });
@@ -51,7 +51,8 @@ function boot({ list, bodies = {}, caches = fakeCaches(), fetchImpl } = {}) {
   });
   const ctx = vm.createContext({
     self, caches, fetch: doFetch, Response, Headers, URL, AbortController, JSON, Object, Array, Set, Promise, Error, String, Math,
-    setTimeout: (...a) => globalThis.setTimeout(...a), clearTimeout: (...a) => globalThis.clearTimeout(...a),
+    // its waits run a thousand times faster, so the list's retries take milliseconds
+    setTimeout: (fn, ms) => globalThis.setTimeout(fn, (ms || 0) / 1000), clearTimeout: (...a) => globalThis.clearTimeout(...a),
     decodeURIComponent, console,
   });
   vm.runInContext(SRC, ctx, { filename: 'sw.js' });
@@ -139,6 +140,17 @@ describe('when things go wrong', () => {
     w.server.list = null;
     await w.send('sync');
     expect(w.last()).toEqual({ lw: 'offline', state: 'ready', total: 3, reach: false });
+  });
+
+  it('tries the list again before calling the PC out of reach (the iPad’s VPN wakes slowly)', async () => {
+    const w = boot({ list: list1(), bodies: files });
+    await w.send('sync');
+    w.server.list = { version: 'v2', files: hashes({ 'main.js': 'm-2' }) };
+    w.server.bodies = { ...files, 'main.js': 'm2' };
+    w.server.listFails = 2;
+    await w.send('sync');
+    expect(w.posted.some((m) => m.reach === false)).toBe(false);
+    expect(w.last()).toEqual({ lw: 'offline', state: 'update-ready', reach: true });
   });
 
 

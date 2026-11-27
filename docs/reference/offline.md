@@ -105,7 +105,8 @@ keep it down, disable the task first. Log: `%TEMP%\pfc-server-watchdog.log`.
 - `sw.js` (the service worker) keeps the files in a Cache named `lw-files-<version>` and answers
   every request for them from it; `api/` and `sw.js` itself always go to the network. Its state
   (`active`, `staged`) is kept in the `lw-offline-state` cache.
-- A sync fetches the list (8 s timeout). If the version is new it fills a new cache: a file whose
+- A sync fetches the list (8 s timeout), trying again after 1, 2 and 4 s before it counts the PC out
+  of reach (the iPad's Tailscale takes a few seconds to wake when the app comes to the front). If the version is new it fills a new cache: a file whose
   hash is unchanged is copied from the active cache, the rest downloaded (6 at a time, each tried 4
   times). An interrupted sync leaves its partial cache, and the next one carries on from it. When
   complete, the new cache is `staged`; the next page load (a navigation) makes it `active` and

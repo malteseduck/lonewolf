@@ -51,17 +51,26 @@ async function fetchTrying(url, p) {
 
 let syncing = null;
 const sync = () => syncing || (syncing = doSync().finally(() => { syncing = null; }));
+async function fetchList() {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(scoped('api/offline'), { cache: 'no-store', signal: ctl.signal });
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+// the iPad's VPN (Tailscale) takes a few seconds to wake when the app comes to the front, so a
+// failed list is tried again before the PC counts as out of reach
+const LIST_WAITS = [1000, 2000, 4000];
 async function doSync() {
   await loadState();
   let list;
-  try {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
-    const r = await fetch(scoped('api/offline'), { cache: 'no-store', signal: ctl.signal });
-    clearTimeout(t);
-    if (!r.ok) throw new Error(r.status);
-    list = await r.json();
-  } catch (e) {
-    return tell({ ...settled(), reach: false }); // the PC is out of reach: keep what is here
+  for (let i = 0; !list; i++) {
+    try { list = await fetchList(); } catch (e) {
+      if (i >= LIST_WAITS.length) return tell({ ...settled(), reach: false }); // keep what is here
+      await new Promise((r) => setTimeout(r, LIST_WAITS[i]));
+    }
   }
   if (state.active && state.active.version === list.version) { // back to what is in use (a staged one went stale)
     if (state.staged) { await caches.delete(state.staged.cache); delete state.staged; await saveState(); }
