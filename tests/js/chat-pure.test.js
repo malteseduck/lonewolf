@@ -3,12 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import { parseFrames } from '../../tools/admin/chat/frames.js';
 import { QUEUE_CAP, enqueue, putBack, removeQueued, restoreQueue, saveQueue, takeNext } from '../../tools/admin/chat/queue.js';
-import { MESSAGE_LIMIT, PAGE_LIMIT, pageLine } from '../../tools/admin/chat/limits.js';
+import { MESSAGE_LIMIT, PAGE_LIMIT, VIEW_LIMIT, pageLine } from '../../tools/admin/chat/limits.js';
+import { viewLine } from '../../tools/admin/chat/where.js';
 import { readLiveRun, writeLiveRun } from '../../tools/admin/chat/resume.js';
 import { answerText, draftText, isMultiPick, isOther, isQuestionTable, parseOptions } from '../../tools/admin/chat/options.js';
 import { ASK_LIMIT, askText, cleanSelection, worthAsking } from '../../tools/admin/chat/ask.js';
 import { chatPrompt } from '../../tools/admin/chat/prompts.js';
-import { promptAction, shouldSend } from '../../tools/admin/chat/input.js';
+import { isTapAway, promptAction, shouldSend } from '../../tools/admin/chat/input.js';
 import { imageLine, splitImages } from '../../tools/admin/chat/image-line.js';
 
 describe('parseFrames', () => {
@@ -135,6 +136,22 @@ describe('input', () => {
   });
 });
 
+describe('a tap away from the open drawer', () => {
+  const down = { pointerType: 'touch', x: 100, y: 100, t: 0 };
+  const up = (more = {}) => ({ x: 102, y: 101, t: 200, away: true, ...more });
+  it('closes it for a short touch outside the drawer', () => {
+    expect(isTapAway(down, up())).toBe(true);
+    expect(isTapAway({ ...down, pointerType: 'pen' }, up())).toBe(true);
+  });
+  it('leaves it for the mouse, a swipe, a long press (selecting text) or a touch on the drawer or its buttons', () => {
+    expect(isTapAway({ ...down, pointerType: 'mouse' }, up())).toBe(false);
+    expect(isTapAway(down, up({ y: 140 }))).toBe(false);
+    expect(isTapAway(down, up({ t: 900 }))).toBe(false);
+    expect(isTapAway(down, up({ away: false }))).toBe(false);
+    expect(isTapAway(null, up())).toBe(false);
+  });
+});
+
 describe('the page line and the image line', () => {
   it('is the title and the path, at most the limit, with no control characters', () => {
     expect(pageLine('Import dashboard', '/tools/admin/')).toBe('Import dashboard (/tools/admin/)');
@@ -142,6 +159,34 @@ describe('the page line and the image line', () => {
     expect(long.length).toBeLessThanOrEqual(PAGE_LIMIT);
     expect(long.endsWith('(/tools/admin/)')).toBe(true);
     expect(/[\u0000-\u001f]/.test(long)).toBe(false);
+  });
+  it('is what each page and its open sheets say is in view, outer first, hidden frames left out', () => {
+    // stand-in windows: a page with a visible sheet (which has its own frame) and a hidden one
+    const frame = (win, hidden = false) => ({ closest: () => (hidden ? {} : null), contentWindow: win });
+    const page = (where, frames = [], dialogs = []) => ({
+      lwWhere: where,
+      document: { querySelectorAll: (sel) => (sel === 'iframe' ? frames : sel === 'dialog[open]' ? dialogs : []) },
+    });
+    const inner = page(() => 'step 5 · label 3');
+    const sheet = page(() => 'Map editor', [frame(inner)]);
+    const top = page(() => 'Book 01xx\n step maps', [frame(sheet), frame(page(() => 'old sheet'), true)]);
+    expect(viewLine(top)).toBe('Book 01xx step maps › Map editor › step 5 · label 3');
+  });
+  it('names an open dialog by its heading, on a page that sets no line of its own', () => {
+    const heading = (text) => ({ querySelector: () => ({ textContent: text }) });
+    const sheet = {
+      document: { querySelectorAll: (sel) => (sel === 'dialog[open]' ? [heading('Foe A: adjust'), heading('')] : []) },
+    };
+    const top = { lwWhere: () => 'Book 01xx', document: { querySelectorAll: (sel) => (sel === 'iframe' ? [{ closest: () => null, contentWindow: sheet }] : []) } };
+    expect(viewLine(top)).toBe('Book 01xx › dialog open: Foe A: adjust');
+  });
+  it('skips a page that says nothing or throws, and keeps to the limit', () => {
+    const broken = { lwWhere: () => { throw new Error('x'); }, get document() { throw new Error('cross-origin'); } };
+    const top = { lwWhere: () => '', document: { querySelectorAll: () => [{ closest: () => null, contentWindow: broken }] } };
+    expect(viewLine(top)).toBe('');
+    const long = viewLine({ lwWhere: () => 'w'.repeat(1000), document: { querySelectorAll: () => [] } });
+    expect(long.length).toBeLessThanOrEqual(VIEW_LIMIT);
+    expect(viewLine(null)).toBe('');
   });
   it('reads a pasted image back out of a message', () => {
     expect(splitImages(`hello\n${imageLine('C:/x/a.png')}`)).toEqual({ text: 'hello', paths: ['C:/x/a.png'] });

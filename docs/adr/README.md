@@ -11,8 +11,8 @@ tool's output, and the rulings (`rulings.md`) in the area you touch.
   chat. If a task seems to need it, stop, say which record it goes against, and ask.
 - **Nothing here or in `docs/spec.md` changes without the owner's yes to the exact diff**, shown in
   chat with the answers listed under it as text, the reply ending there (the question tool's box
-  would hide the diff). Agreement in passing is not approval; a diff changed after approval is asked
-  again.
+  would hide the diff; in the agent drawer, the closing questions table, shown as buttons under it).
+  Agreement in passing is not approval; a diff changed after approval is asked again.
 - **When the owner decides something, record it in the same piece of work**, as an approved diff. Change `docs/spec.md`
   too only when the intent itself changes, but always search it for the decision's subject and bring
   any sentence it contradicts into line. The spec keeps to intent; how a thing looks or is laid out
@@ -45,7 +45,7 @@ Changes list names what it took in.
 
 | # | Decision | Amended |
 |---|---|---|
-| [0001](0001-record-decisions-as-adrs.md) | Decisions: an ADR per topic, small ones as rulings, all updated in place, the index grouped | 2026-11-08 |
+| [0001](0001-record-decisions-as-adrs.md) | Decisions: an ADR per topic, small ones as rulings, all updated in place, the index grouped | 2026-11-30 |
 | [0022](0022-unit-tests.md) | Tests guard the main functionality, written first, seconds a suite run in parallel; `check_all.py` runs the real books; the engine is modular and tested before its rules change | 2026-11-13 |
 | [0036](0036-book-steps.md) | The book steps: their order (6 test play, 7-9 pictures), every step offered where it can work, a script for each that drafts leaning to flagging, an agent only refines; test play driven in Node; Send to agent beside Copy prompt | 2026-11-26 |
 | [0037](0037-tools-are-a-uv-project.md) | The Python tools are a uv project with a lock file; every run is `uv run --project tools` | |
@@ -83,8 +83,8 @@ Changes list names what it took in.
 
 | # | Decision | Amended |
 |---|---|---|
-| [0021](0021-dashboard-pages.md) | The dashboard is the map's burnt parchment; a rail of books, a book's steps as tabs, each sheet inside its step; the item and icon sheets pick icons; the fight list tries rules without touching the engine; the map list opens each book's map editor | 2026-11-08 |
-| [0048](0048-the-dashboards-agent-drawer.md) | An agent drawer on every dashboard page, copied from SunDog's, in place of Herdr: Python in `serve.py`, this machine and the iPad, agy on Claude's usage limit and for step 7, plan-usage chips in the drawer's header | |
+| [0021](0021-dashboard-pages.md) | The dashboard is the map's burnt parchment; a rail of books, a book's steps as tabs, each sheet a module mounted inside its step, no frames; the item and icon sheets pick icons; the fight list tries rules without touching the engine; the map list opens each book's map editor | 2026-11-30 |
+| [0048](0048-the-dashboards-agent-drawer.md) | An agent drawer on every dashboard page, copied from SunDog's, in place of Herdr: Python in `serve.py`, this machine and the iPad, agy on Claude's usage limit and for step 7, plan-usage chips in the drawer's header, what is in view sent with each message | 2026-11-30 |
 
 ### Rulings
 

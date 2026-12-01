@@ -325,6 +325,8 @@ async function main() {
 // ---------- giving a card a picture: drop, paste or choose ----------
 const cardOf = (el) => el?.closest?.('.card');
 $('#cards').addEventListener('pointerover', (e) => { const c = cardOf(e.target); if (c) setActive(c); });
+// what is in view, for the agent drawer (chat/where.js); an open dialog adds its own heading
+window.lwWhere = () => `fight pictures, book ${code}${onlyWaiting ? ', only those waiting' : ''}${active != null && foes[active] ? `, pointing at ${foes[active].name}` : ''}`;
 function setActive(c) { document.querySelectorAll('.card.active').forEach((x) => x !== c && x.classList.remove('active')); c.classList.add('active'); active = +c.dataset.i; }
 $('#cards').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-do]'), c = cardOf(e.target);

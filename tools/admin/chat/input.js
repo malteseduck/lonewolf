@@ -48,3 +48,44 @@ export function promptAction(prompt, options = {}) {
   const text = prompt.trim();
   return { text, send: options.send === '1' && BARE_COMMAND.test(text), agent: options.agent === 'agy' ? 'agy' : 'claude' };
 }
+
+/** How far a finger may drift, in px, and how long it may stay down, in ms, and still be a tap. */
+const TAP_DRIFT = 10;
+const TAP_HOLD = 500;
+
+/**
+ * Whether a touch ends as a tap away from the open drawer, which closes it. Touch and pen only: on the PC the page
+ * beside the drawer is worked on with the drawer open. A swipe is scrolling and a long press is selecting text for
+ * "Ask about this", so neither closes it. `down` is { pointerType, x, y, t } or null; `up` is { x, y, t, away },
+ * `away` saying the touch landed outside the drawer and its own buttons.
+ */
+export function isTapAway(down, up) {
+  if (!down || (down.pointerType !== 'touch' && down.pointerType !== 'pen')) return false;
+  if (!up.away) return false;
+  if (Math.hypot(up.x - down.x, up.y - down.y) > TAP_DRIFT) return false;
+  return up.t - down.t < TAP_HOLD;
+}
+
+/** The drawer's own controls outside it: the edge tab, "Ask about this" and a page's prompt buttons all open it. */
+const OWN_CONTROLS = '#chat-drawer, #chat-open, #chat-ask, [data-chat-prompt]';
+
+/**
+ * Close the drawer on a tap away from it in `doc`: the page's own, or a page in an iframe of it (a sheet not yet
+ * mounted in the page, ADR 0021), whose touches never reach the page above. The tap still does what it was for on the page.
+ */
+export function watchTapsAway(doc, { isOpen, close }) {
+  let down = null;
+  doc.addEventListener('pointerdown', (event) => {
+    // A second finger makes it a pinch, never a tap.
+    down = event.isPrimary && isOpen() ? { pointerType: event.pointerType, x: event.clientX, y: event.clientY, t: event.timeStamp } : null;
+  }, { capture: true, passive: true });
+  doc.addEventListener('pointercancel', () => { down = null; }, { capture: true, passive: true });
+  doc.addEventListener('pointerup', (event) => {
+    if (!event.isPrimary) return;
+    const target = event.target;
+    const away = !(target && typeof target.closest === 'function' && target.closest(OWN_CONTROLS));
+    const tap = isTapAway(down, { x: event.clientX, y: event.clientY, t: event.timeStamp, away });
+    down = null;
+    if (tap && isOpen()) close();
+  }, { capture: true, passive: true });
+}

@@ -68,7 +68,7 @@ tools/
                             and the agent drawer (api/chat); the map's and the jobs' answer this PC only
   admin/                    the import dashboard, /tools/admin/ (docs/reference/dashboard.md): index.html,
                             admin.js, admin.css, prompts.js (the agent steps' prompts), chat/ (the agent drawer's client and its usage
-                            chips, usage.js, on every tool page and the map editor: ADR 0048) and vendor/ (marked, DOMPurify), fights.html (one
+                            chips, usage.js, on every tool page: ADR 0048) and vendor/ (marked, DOMPurify), fights.html (one
                             book's fight pictures on a sheet, where the owner drops, crops and removes
                             pictures), proposals.html (the agent's candidate fight pictures with the
                             book's text about each enemy and an image-generator prompt, where the owner picks or pastes an AI picture:
@@ -80,8 +80,9 @@ tools/
                             the owner changes: ADR 0021), icons.html (the player's other icons, for
                             every book), sources.html (every picture in art/: its link, none, or made
                             with AI: ADR 0038, 0042), iconpicker.js and icons.css (both sheets' icon picker), parchment.js (the tool pages' parchment and charred-rim filter, from
-                            shared/ink.js; the map editor loads it too: ADR 0021)
-  map-editor.html           the map steps' page (docs/reference/map-upscale.md), shown only inside the dashboard
+                            shared/ink.js: ADR 0021), sheets/ (the sheets mounted into the dashboard's page, each in
+                            a shadow root, ADR 0021: map-editor.js and map-editor.css, the map steps' editor,
+                            docs/reference/map-upscale.md; mount.js, whose keys they are)
   map-touch.js              the map editor's touch screen: one finger as the mouse, two to pinch and pan; + / − zoom
   chat/                     the agent drawer's server half (ADR 0048, api/chat): the route guard, the argv for
                             claude and agy, the runs (cap, queue, stop, timeout, agy on Claude's usage limit),

@@ -18,6 +18,7 @@ import socket
 SESSION_ID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')  # fullmatch only
 MESSAGE_LIMIT = 20_000
 PAGE_LIMIT = 200
+VIEW_LIMIT = 300  # what the page says is in view (lwWhere), ids and short names
 MODELS = ('fable', 'opus', 'sonnet', 'haiku')
 AGENTS = ('claude', 'agy')  # a run's agent: fixed, never free text (ADR 0048)
 INVISIBLE = re.compile('[​‌‍﻿]')
@@ -81,7 +82,7 @@ def _refuse(status, reason):
 
 
 def check_request(headers, body, port):
-    """{ok: True, message, agent, sessionId?, model?, page?} or {ok: False, status: 400|403, reason}. Where it came
+    """{ok: True, message, agent, sessionId?, model?, page?, view?} or {ok: False, status: 400|403, reason}. Where it came
     from is settled before a field of the body is read."""
     wrong = check_headers(headers, port)
     if wrong:
@@ -109,4 +110,7 @@ def check_request(headers, body, port):
         out['model'] = model
     if isinstance(page, str) and page.strip() and len(page) <= PAGE_LIMIT and not CONTROL.search(page):
         out['page'] = page.strip()
+    view = body.get('view')
+    if isinstance(view, str) and view.strip() and len(view) <= VIEW_LIMIT and not CONTROL.search(view):
+        out['view'] = view.strip()
     return out

@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-10
-- Amended: 2026-11-08
+- Amended: 2026-11-30
 
 ## Context
 
@@ -33,7 +33,9 @@ no superseded records, since decisions are updated in place.
 - An accepted ADR or ruling, or the spec, changes only when the owner approves the exact diff, shown
   in chat with the answers listed under it as text, for the owner to reply with one; casual agreement
   is not approval. The question tool is not used for a diff: its box appears before the reply's text,
-  hiding the diff. An agent warns first, with the question tool, when a request goes against a
+  hiding the diff. In the dashboard's agent drawer the answers are the reply's closing questions
+  table, which the drawer shows as buttons under the diff; a tap on one is the owner's reply.
+  An agent warns first, with the question tool, when a request goes against a
   record. Agents read the spec
   and the index
   before changing behaviour (AGENTS.md says so), and the rulings in the area they touch.
@@ -58,3 +60,5 @@ no superseded records, since decisions are updated in place.
   chat first (owner).
 - 2026-11-08: a diff is approved by the owner's reply to answers listed under it, not the question
   tool, whose box hid the diff three times (owner).
+- 2026-11-30: in the agent drawer a diff's answers are the closing questions table, shown as
+  buttons under the diff (owner).

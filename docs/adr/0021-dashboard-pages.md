@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-11
-- Amended: 2026-11-08
+- Amended: 2026-11-30
 
 ## Context
 
@@ -19,6 +19,8 @@ icons (disciplines, tabs, fight medallions and the like) to be reviewed and chan
 they span the books, so they are not a book step. The owner asked for a list of every fight with a trial
 fight (2026-11-01), to weigh changes to the fight rules without changing the engine first.
 The owner asked for a list of every book's map, opening each in the map editor (2026-11-08).
+Each sheet was its own page, shown in a frame in the dashboard; the owner asked for the frames to go
+and the sheets to be part of the dashboard's page, to keep it tidier (2026-11-30).
 
 ## Decision
 
@@ -30,10 +32,11 @@ The owner asked for a list of every book's map, opening each in the map editor (
   draws the picture on, so the owner sees a picture as it will look in play. The job log stays a dark
   console. The map editor's bars and side panels are parchment too, without the charred rim; its
   canvas and bright label colours stay as they were, so the labels read over any map.
-- **Sheets open inside the dashboard.** The picture sheet, the proposal sheet (ADR 0008), the
-  illustration sheet, the item sheet and the map editor open only inside the dashboard, on plain parchment (the charred rim is the
-  dashboard's). At their own addresses they show only a line pointing to the dashboard; there are no
-  links to open them on their own, and agents do not open them there.
+- **Sheets are part of the dashboard.** Every sheet (the picture, proposal (ADR 0008), illustration,
+  item and icon sheets, the map editor, the fight list, the map list, picture sources, Lone Wolf's
+  pictures) is a module the dashboard mounts into its own page, on plain parchment (the charred rim
+  is the dashboard's), never a page of its own in a frame. A sheet has no address of its own beyond
+  the dashboard's `#/...`, and agents open it only through the dashboard.
 - **The dashboard's layout.** The window holds a bar, a rail of books and the work area, and only the
   panes inside scroll. The bar has the whole-project tools as buttons (Check everything, All fights, Player icons,
   All maps, Picture sources, Lone Wolf, Setup as a popover, Release). The rail lists the downloaded books under
@@ -87,6 +90,10 @@ The owner asked for a list of every book's map, opening each in the map editor (
 - The picker is one module (`iconpicker.js`, `icons.css`) for both sheets.
 - Icons fetched and then left unused stay in `assets/icons/` until removed by hand. An engine item's
   icon changes in every book at once; the sheet says so before saving.
+- Each sheet mounts into a shadow root in the work area, so its styles and ids stay apart from the
+  dashboard's and the other sheets' without renaming them; it calls the dashboard directly (no
+  `postMessage`), and says when it has unsaved changes and what is in view (ADR 0048). One sheet is
+  mounted at a time; closing it unmounts it.
 
 ## Changes
 
@@ -103,3 +110,5 @@ The owner asked for a list of every book's map, opening each in the map editor (
 - 2026-11-01: the fight list added; the owner asked for a list of every fight, with a trial fight to see the
   effect of changing the rules.
 - 2026-11-08: the map list added; the owner asked to see every book's map in one place.
+- 2026-11-30: the sheets are modules mounted in the dashboard's page instead of pages in a frame; the
+  owner asked for the frames to go. The map editor first, then the rest.

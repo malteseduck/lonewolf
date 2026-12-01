@@ -113,6 +113,12 @@ def test_a_model_or_page_not_allowed_is_dropped_not_refused():
         assert 'page' not in ok({'message': 'hi', 'page': bad})
 
 
+def test_what_is_in_view_is_kept_like_the_page_and_dropped_when_not_allowed():
+    assert ok({'message': 'hi', 'view': ' Book 01xx, step maps '})['view'] == 'Book 01xx, step maps'
+    for bad in ('x' * (guard.VIEW_LIMIT + 1), 'a\nb', 5, '  '):
+        assert 'view' not in ok({'message': 'hi', 'view': bad})
+
+
 def test_the_agent_is_claude_or_agy_from_the_fixed_list_and_nothing_else():
     assert ok({'message': 'hi'})['agent'] == 'claude'
     assert ok({'message': 'hi', 'agent': 'agy'})['agent'] == 'agy'
@@ -138,6 +144,15 @@ def test_the_page_goes_in_the_system_prompt_before_the_separator():
     assert 'Lone Wolf dashboard page "Map editor"' in a[i + 1] and i < a.index('--')
     assert a[-1] == '/skill go'
     assert '--append-system-prompt' not in args.build_args({'message': 'hi'})
+
+
+def test_what_is_in_view_goes_in_the_system_prompt_with_the_page():
+    a = args.build_args({'message': 'hi', 'page': 'Book import', 'view': 'Book 01xx, step maps'})
+    line = a[a.index('--append-system-prompt') + 1]
+    assert 'page "Book import"' in line and 'Book 01xx, step maps' in line
+    assert a[-1] == 'hi' and 'Book 01xx' not in ' '.join(a[a.index('--'):])
+    g = args.build_agy_args({'message': 'hi', 'page': 'Map editor', 'view': 'step 7'})
+    assert g[-1].startswith('-p=[') and 'step 7' in g[-1].split(']')[0]
 
 
 def test_agy_argv_one_prompt_element_and_the_books_folder_added(monkeypatch):

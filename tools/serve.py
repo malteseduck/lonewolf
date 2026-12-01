@@ -13,7 +13,7 @@ Static files as `python -m http.server` serves them, from the project root, plus
                                  owner's work, not the book's; the scan and the pictures made from
                                  it stay in data/projectaon/<book>/, the steps' files in its work/)
     POST /api/maplabels/<book>   write it (a JSON list of {text, box, ...}); the old file is copied
-                                 to labels.json.bak first (git-ignored). For tools/map-editor.html
+                                 to labels.json.bak first (git-ignored). For the map editor (admin/sheets/)
 
     The map editor's steps (docs/reference/map-upscale.md). Refused with 403 unless the request comes
     from this machine (127.0.0.1 or ::1), because they run scripts, even if the server is bound to
@@ -51,7 +51,7 @@ Static files as `python -m http.server` serves them, from the project root, plus
 
     The agent drawer (ADR 0048, tools/chat/, tools/AGENTS.md's hard rules). Not local-only: this PC and the iPad
     over Tailscale, each request checked by chat/guard.py (Host, Origin, Sec-Fetch-Site, X-LoneWolf-Chat: 1; 403):
-    POST /api/chat                    {message, agent?: claude|agy, sessionId?, model?, page?}: a run of claude -p (or
+    POST /api/chat                    {message, agent?, sessionId?, model?, page?, view?}: a run of claude -p (or
                                       agy) in the project, as server-sent events: a `run` frame {id}, then each event
                                       numbered. 403 for a conversation not started here, 409 while one is busy, 429
                                       past the cap and the queue

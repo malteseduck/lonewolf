@@ -14,6 +14,65 @@ every book can become a step or a check there.
 In order of importance. The owner picks what is done, and when. Books 1-29 are downloaded and
 imported.
 
+### The other sheets into the dashboard's page
+
+ADR 0021 (2026-11-30): every sheet is a module mounted in a shadow root in the dashboard's page, not
+a page in a frame. The map editor is done (`tools/admin/sheets/map-editor.js`, the pattern to copy).
+One sheet per piece of work, smallest first, each checked in the browser before the next. Tick an
+item here when its page is gone.
+
+- [ ] **Map list** (`maps.html`, ~90 lines). A card opens a book's map editor: its
+  `postMessage({mapIndex: 'open'})` becomes an `opts.openMap(code)` call.
+- [ ] **Lone Wolf's pictures** (`hero.html`, ~90 lines). Imports `plates.js` and `shared/ink.js`.
+- [ ] **Picture sources** (`sources.html`, ~100 lines).
+- [ ] **Illustration sheet** (`ills.html`, ~140 lines). Has a keydown handler: gate it with `keys.owns(e)`.
+- [ ] **Item sheet** (`items.html`, ~160 lines). Shares `iconpicker.js`, `itemsheet.js` and
+  `icons.css` with the icon sheet: load `icons.css` into its shadow root, and check the picker's
+  dialog opens inside the root. Its `postMessage({itemSheet: 'changed'})` becomes `opts.changed()`.
+- [ ] **Icon sheet** (`icons.html`, ~170 lines). As the item sheet; it spans the books (no book given).
+- [ ] **Proposal sheet** (`proposals.html`, ~430 lines). Paste handlers: gate them with `keys.owns(e)`.
+  Imports `platepick.js`, `plates.js`, `plateprompt.js`.
+- [ ] **Fight list** (`fightlist.html`, ~520 lines). Keydown handler; `localStorage` (fine as is);
+  `fightlab.js` (has its own tests: they must still pass).
+- [ ] **Picture sheet** (`fights.html`, ~700 lines). Keydown and paste handlers; the `#ed` picture
+  dialog `leaveMap()` looks for in the frame becomes part of its `dirty()`; its
+  `postMessage({fightSheet: 'changed'})` becomes `opts.changed()`.
+- [ ] **Then the frame goes**: `#mapframe` in `index.html` and its CSS, the frame branch in
+  `showSheet()`, `dropSheet()`, `leaveMap()` and the `message` listener in `admin.js`; the drawer
+  stops looking into frames (`chat/where.js`, `chat/input.js`, `chat/drawer.js` and their tests);
+  `dashboard.md` loses the `?embed=1` wording.
+
+**How to move one sheet** (as was done for the map editor):
+
+1. Read the page whole. List every use of `document`, `window`, `location`, `parent`,
+   `postMessage`, `?embed`, `@font-face`, relative URLs, timers, and key or paste handlers.
+2. Write `tools/admin/sheets/<name>.css`: the page's `<style>`, with `:root` and `html, body` as
+   `:host`, `body.x` as `:host(.x)`. A shared stylesheet (`admin.css`, `icons.css`) is loaded into
+   the shadow root with a `<link>`; `@font-face` does not work there, so a font is added to the document
+   with `FontFace`.
+3. Write `tools/admin/sheets/<name>.js` exporting `mount(host, opts)`, which returns
+   `{ dirty(), where(), owns(e), unmount() }`. Inside: the page's markup into a shadow root, then its
+   script, with these changes:
+   - `document.getElementById` and `querySelector` → the root's; `document.activeElement` → `root.activeElement`;
+   - `location.search` → `opts` (`book`, `step`); `location.reload()` → read the data again;
+   - `postMessage` to the parent → `opts.changed()` (or another call the dashboard passes in);
+   - every `window` or `document` listener added with an `AbortController` signal, which `unmount()` aborts;
+     key and paste handlers return early unless `keys.owns(e)` (`keyScope` in `sheets/mount.js`);
+   - `e.target` in a window-level listener → `e.composedPath()[0]` (the window sees the host);
+   - relative URLs made absolute; timers cleared in `unmount()`;
+   - `window.lwWhere` → the returned `where()`; the not-embedded guard deleted.
+4. In `admin.js`: add the page to `MODULES` and, for a step's sheet, to `SHEET_STEP` (without
+   `.html`); its open function passes `<name>?book=<code>` with no `&embed=1`.
+5. Fix the docs naming the page first (`docs/reference/dashboard.md`, `architecture.md`, the area's
+   reference doc, any folder `AGENTS.md`): the commit hook's `docs_check.py` also blocks every shell
+   command while a doc names a file that is gone. Then delete the page.
+6. Tests: in `tests/js/admin.test.js`, a stand-in `mount` (jsdom has no canvas or layout) checking
+   the dashboard mounts it, Close unmounts it, and unsaved work asks first; plus a test of the
+   sheet's own main path where it has one. Both suites, then `docs_check.py`.
+7. In the browser: open the sheet from the dashboard, use its main controls, its keys (after a click
+   on it, and the dashboard's after a click on the rail), Close, and look at the console. On the
+   iPad, a tap and the drawer closing on a tap off it.
+
 ### Classify the AI fight pictures
 
 Every AI-made picture is in git-ignored `art/plates/` (ADR 0042). The owner goes through them on the

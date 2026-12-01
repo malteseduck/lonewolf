@@ -24,9 +24,10 @@
 import { askText, worthAsking } from './ask.js';
 import { imageUrl, splitImages } from './image-line.js';
 import { parseFrames } from './frames.js';
-import { promptAction, promptSource, shouldSend } from './input.js';
+import { promptAction, promptSource, shouldSend, watchTapsAway } from './input.js';
 import { MODELS, pageLine } from './limits.js';
 import { renderMarkdown } from './markdown.js';
+import { viewLine } from './where.js';
 import { answerText, draftText, isMultiPick, isQuestionTable, parseOptions } from './options.js';
 import { QUEUE_CAP, enqueue, putBack, removeQueued, restoreQueue, saveQueue, takeNext } from './queue.js';
 import { readLiveRun, writeLiveRun } from './resume.js';
@@ -615,15 +616,19 @@ export function startClient() {
     if (focus) box.focus();
   }
 
-  /** Hide, never end: the conversation and a running reply carry on. */
-  function close() {
+  /** Hide, never end: the conversation and a running reply carry on. A tap away leaves focus where it lands. */
+  function close(refocus = true) {
     drawer.hidden = true;
     put('local', KEY_OPEN, '0');
     openButton?.setAttribute('aria-expanded', 'false');
     syncTab();
+    if (!refocus) return;
     const back = opener && opener.isConnected ? opener : openButton;
     back?.focus();
   }
+
+  // On the iPad a tap anywhere off the drawer closes it (input.js `isTapAway`).
+  watchTapsAway(document, { isOpen, close: () => close(false) });
 
   function toggle(from) {
     if (isOpen()) close();
@@ -815,6 +820,7 @@ export function startClient() {
     // An agy conversation cannot be resumed, and a run asked for on agy starts its own: only Claude gets the id.
     const sent = opts.agent === 'claude' ? sessionId() : null;
     const model = chosenModel();
+    const view = viewLine(window);
     aborter = new AbortController();
     let response;
     try {
@@ -826,6 +832,8 @@ export function startClient() {
           message,
           agent: opts.agent,
           page: pageLine(document.title, location.pathname),
+          // and what is in view on it: the book, step, sheet and selection the pages report (where.js)
+          ...(view ? { view } : {}),
           ...(sent ? { sessionId: sent } : {}),
           ...(model ? { model } : {}),
         }),
@@ -1527,6 +1535,12 @@ export function startClient() {
     /** Open the drawer. */
     open() {
       open(null, true);
+    },
+    /** Whether the drawer is open. */
+    isOpen,
+    /** Close it, as a tap away does: focus stays where it is. */
+    close() {
+      if (isOpen()) close(false);
     },
     /**
      * Place `text` in the box, set the agent, focus the box. Never sends (rule 7). An empty box takes the text; one

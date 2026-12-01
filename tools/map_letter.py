@@ -23,7 +23,7 @@ Before lettering, Gemini's own ink is erased from "fix" boxes, any ghost letters
 and anything in a --mark box (a stray colon); its sparkle watermark, bottom right, always.
 --only n,n,... limits the erasing and lettering to those labels (Book 1, round 8: Gemini copied
 the clean type of most names right, so only the ones it garbled are set again). Without --only,
-on a repaint, labels marked "reset" (ticked in tools/map-editor.html after the round's check)
+on a repaint, labels marked "reset" (ticked in the dashboard's map editor after the round's check)
 and "fix" are the ones done, if any label is marked "reset". With none marked "reset", only the
 "fix" labels are done, so Gemini's names stand; --all sets every "retype" label again as well
 (ADR 0004). With nothing to letter, it still warps, erases --mark and the sparkle, and saves.

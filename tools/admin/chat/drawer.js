@@ -7,17 +7,21 @@
    Every dashboard page and the map editor load this with one line (`<script type="module" src=".../drawer.js">`).
    It adds its elements once, starts the client (client.js) and hangs the page API on `window.lwAgent`:
      lwAgent.open()                          open the drawer
+     lwAgent.close(), lwAgent.isOpen()       close it (as a tap away from it does on a touch screen), ask
      lwAgent.put(text, { agent, onEnd })     place text in the box (never sends, rule 7), pick the agent ('claude' or
                                              'agy'), call onEnd({ ok }) once when the run of the next Send ends
      lwAgent.onRunEnd(fn)                    fn({ ok }) at the end of every run on this page
+   A page (or a sheet in a frame) may also set `window.lwWhere = () => 'text'` to say what is in view; it goes with
+   each message (where.js).
 
-   A page inside an iframe of a page that already has the drawer (the dashboard shows the map editor and the
-   sheets that way) adds nothing: it reuses its parent's `lwAgent`, so there is one drawer, one conversation and
+   A page inside an iframe of a page that already has the drawer (the dashboard shows the
+   sheets not yet mounted in it that way, ADR 0021) adds nothing: it reuses its parent's `lwAgent`, so there is one drawer, one conversation and
    one Ctrl+K. A page opened on its own gets its own.
 
    The look uses the dashboard's custom properties with fallbacks, because the map editor does not load admin.css. */
 import { startClient } from './client.js';
 import { startUsage } from './usage.js';
+import { watchTapsAway } from './input.js';
 
 const MARKUP = `
 <aside id="chat-drawer" class="chat-drawer" hidden aria-label="Agent">
@@ -249,6 +253,8 @@ export function mount(win = window) {
   const inherited = inheritedAgent(win);
   if (inherited) {
     win.lwAgent = inherited;
+    // This page's touches never reach the page above, so a tap here closes the drawer from here.
+    if (typeof inherited.close === 'function') watchTapsAway(win.document, { isOpen: () => inherited.isOpen(), close: () => inherited.close() });
     return inherited;
   }
   if (api) return api;

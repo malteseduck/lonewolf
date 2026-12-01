@@ -207,7 +207,7 @@ describe('actions', () => {
     const step = $('#detail .step[data-stage="ills"]');
     [...step.querySelectorAll('button')].find((b) => b.textContent === 'Open illustration sheet').click();
     expect($('#mapwrap').hidden).toBe(false);
-    expect($('#mapframe').dataset.src).toBe('/tools/admin/ills.html?book=01book1&embed=1');
+    expect($('#mapframe').getAttribute('src')).toBe('/tools/admin/ills.html?book=01book1&embed=1');
     expect($('#map-title').textContent).toBe('Illustrations: 1. Stand-in 1');
   });
 
@@ -215,7 +215,7 @@ describe('actions', () => {
     await setup(book(1));
     const button = () => [...$('#detail .step[data-stage="items"]').querySelectorAll('button')].find((b) => b.textContent === 'Open item sheet');
     button().click();
-    expect($('#mapframe').dataset.src).toBe('/tools/admin/items.html?book=01book1&embed=1');
+    expect($('#mapframe').getAttribute('src')).toBe('/tools/admin/items.html?book=01book1&embed=1');
     expect($('#map-title').textContent).toBe('Items: 1. Stand-in 1');
     await setup(book(2, { items: { exists: false, todos: 0, registered: false, check: null } }));
     expect(button()).toBeUndefined();
@@ -225,7 +225,7 @@ describe('actions', () => {
     await setup(book(1));
     $('[data-open="icons"]').click();
     expect($('#mapwrap').hidden).toBe(false);
-    expect($('#mapframe').dataset.src).toBe('/tools/admin/icons.html?embed=1');
+    expect($('#mapframe').getAttribute('src')).toBe('/tools/admin/icons.html?embed=1');
     expect($('#map-title').textContent).toBe('Player icons');
   });
 
@@ -317,6 +317,18 @@ describe('the whole-project buttons', () => {
 
 
 describe('finding your way: the book list, the steps as tabs, a sheet in its step', () => {
+  // the map editor itself needs a canvas jsdom has not: a stand-in records how the dashboard mounts it
+  const editor = { mount: null, handle: null, dirty: false, owns: false };
+  beforeEach(() => {
+    Object.assign(editor, { handle: null, dirty: false, owns: false });
+    editor.mount = vi.fn(async (host) => {
+      host.attachShadow({ mode: 'open' }).innerHTML = '<canvas id="cv"></canvas>';
+      editor.handle = { dirty: () => editor.dirty, owns: () => editor.owns, where: () => 'map editor, book 02book2', unmount: vi.fn() };
+      return editor.handle;
+    });
+    vi.doMock('../../tools/admin/sheets/map-editor.js', () => ({ mount: editor.mount }));
+  });
+  afterEach(() => vi.doUnmock('../../tools/admin/sheets/map-editor.js'));
   const state = () => [200, { files: {}, rounds: [] }];
   const books = () => [
     book(1),
@@ -365,7 +377,7 @@ describe('finding your way: the book list, the steps as tabs, a sheet in its ste
     expect($('#mapwrap').classList.contains('off')).toBe(false);
     $('#strip .tab[data-step="fetch"]').click();
     expect($('#mapwrap').classList.contains('off')).toBe(true);
-    expect($('#mapframe').dataset.src).toBe('/tools/admin/ills.html?book=01book1&embed=1');
+    expect($('#mapframe').getAttribute('src')).toBe('/tools/admin/ills.html?book=01book1&embed=1');
     $('#back-sheet').click();
     expect(shown()).toEqual(['ills']);
     expect($('#mapwrap').classList.contains('off')).toBe(false);
@@ -379,8 +391,56 @@ describe('finding your way: the book list, the steps as tabs, a sheet in its ste
     expect($('#work').dataset.view).toBe('steps');
     expect(shown()).toEqual(['map']);
     btn('Open map editor').click();
-    expect($('#mapframe').dataset.src).toBe('/tools/map-editor.html?book=02book2&embed=1');
+    await until(() => expect(editor.mount).toHaveBeenCalledTimes(1));
+    expect(editor.mount.mock.calls[0][1]).toMatchObject({ book: '02book2' });
     expect($('#work').classList.contains('with-sheet')).toBe(true);
+  });
+
+  // ADR 0021: the map editor is part of the dashboard's page, mounted in a shadow root, not a page in a frame
+  it('mounts the map editor in the page, not in a frame, and Close unmounts it', async () => {
+    await go();
+    $('#rail-list .bk[data-code="02book2"]').click();
+    $('#strip .tab[data-step="map"]').click();
+    btn('Open map editor').click();
+    await until(() => expect(editor.handle).not.toBeNull());
+    const host = $('#mapwrap .sheethost');
+    expect(host.shadowRoot.querySelector('#cv')).not.toBeNull();
+    expect($('#mapframe').hidden).toBe(true);
+    expect($('#mapframe').getAttribute('src')).toBeNull();
+    $('#map-close').click();
+    expect(editor.handle.unmount).toHaveBeenCalled();
+    expect($('#mapwrap .sheethost')).toBeNull();
+    expect($('#mapwrap').hidden).toBe(true);
+  });
+
+  it('asks before closing the map editor with unsaved labels', async () => {
+    await go();
+    $('#rail-list .bk[data-code="02book2"]').click();
+    $('#strip .tab[data-step="map"]').click();
+    btn('Open map editor').click();
+    await until(() => expect(editor.handle).not.toBeNull());
+    editor.dirty = true;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    $('#map-close').click();
+    expect(confirm).toHaveBeenCalled();
+    expect($('#mapwrap .sheethost')).not.toBeNull();
+    expect(editor.handle.unmount).not.toHaveBeenCalled();
+  });
+
+  it('leaves the keys to the map editor once it holds them, and adds its line to what is in view', async () => {
+    await go();
+    $('#rail-list .bk[data-code="02book2"]').click();
+    $('#strip .tab[data-step="map"]').click();
+    btn('Open map editor').click();
+    await until(() => expect(editor.handle).not.toBeNull());
+    $('#mapwrap .sheethost').getClientRects = () => [{}];
+    expect(window.lwWhere()).toContain('map editor, book 02book2');
+    editor.owns = true;
+    key('ArrowUp');
+    expect($('#bookhead h2').textContent).toBe('2. Stand-in 2');
+    editor.owns = false;
+    key('ArrowUp');
+    expect($('#bookhead h2').textContent).toBe('1. Stand-in 1');
   });
 
   it('gives a whole-project tool the work area, and Close goes back to the book', async () => {

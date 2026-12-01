@@ -41,11 +41,16 @@ step left.
 - **All books** (O): the grid, every book a row and every step a column with its seal, the books not
   downloaded folded below. A cell opens that book at that step.
 - **Keys** (outside a sheet): ↑ ↓ a book, ← → a step, 1-9 and 0 a step by its place, N the next
-  step, A all steps, O the grid, F a sheet full window, Esc out of full window, the grid or a tool.
-- **The map editor** (the Map step's "Open map editor", or any map step's Open):
-  `tools/map-editor.html?book=<code>&embed=1`, which tells the dashboard when its files change, so the
-  seals follow. It opens only here (ADR 0021): at its own address it shows only a line pointing to the
-  dashboard.
+  step, A all steps, O the grid, F a sheet full window, Esc out of full window, the grid or a tool. A
+  mounted sheet's keys are its own once it was pressed on or holds the focus, and the dashboard's again
+  after a press outside it (`keyScope` in `tools/admin/sheets/mount.js`), as a frame's were.
+- **The map editor** (the Map step's "Open map editor", or any map step's Open): a module,
+  `tools/admin/sheets/map-editor.js` (its look in `map-editor.css` beside it), that the dashboard mounts
+  into a shadow root of its own in the step, not a page in a frame (ADR 0021). It is given the book and
+  step and tells the dashboard when the book's files change, so the seals follow; the dashboard asks it
+  for unsaved changes before closing it and for its line of what is in view. It has no address of its
+  own. The other sheets are still pages in the frame (`?book=<code>&embed=1`) until they are moved the
+  same way (`docs/plan.md`).
 - **The proposal sheet** ("Open proposals (n)" at step 7, shown while the book has a
   `plate-proposals.json`; ADR 0008): `tools/admin/proposals.html?book=<code>&embed=1`, inside the step like
   the picture sheet and only there. The agent's candidates for the enemies it changed, chose or could not settle
@@ -345,6 +350,19 @@ right edge (ADR 0048): a window for working with Claude Code, run by the server 
 Windows user runs the server), copied from SunDog's dashboard. Its code: `tools/chat/` (the server half, served by
 `tools/serve.py` as `/api/chat/...`), `tools/admin/chat/` (the client, ES modules; `drawer.js` adds it to a page),
 `tools/admin/vendor/` (marked and DOMPurify). Its hard rules are in `tools/AGENTS.md`.
+
+Escape, Ctrl+K or its Hide button close it; on a touch screen so does a **tap anywhere off it**, in the page or in
+the map editor, mounted in the page, or a sheet framed in it (`watchTapsAway` in `tools/admin/chat/input.js`). The tap still does what it
+was for. A swipe, a pinch, a long press (selecting text for "Ask about this"), the mouse, and the Agent tab, "Ask
+about this" and a prompt button do not close it. Closing only hides it: a reply being written carries on.
+
+Each message goes with the page's title and path and a line of **what is in view** (`tools/admin/chat/where.js`),
+both in the system prompt: the drawer asks the page's `window.lwWhere()` (the dashboard's adds the mounted map
+editor's line), then each visible iframe's, outer first,
+and adds the heading of any open dialog, at most 300 characters. The dashboard says the book and step (or the
+grid, or a tool), the sheet open and a job's log; the map editor its step, round and selected label and whether
+there are unsaved changes; the fight-picture and proposal sheets the enemy pointed at. Ids and short names only,
+never the book's text. A page with nothing to add sets no `lwWhere`.
 
 Beside each agent prompt's copy button (the steps' and the map's rows here, the picture sheet's Ask Claude Code...
 and Prompt for N selected, the map editor's Copy request for Claude), **Send to agent** puts the same prompt in the

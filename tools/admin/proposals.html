@@ -346,6 +346,8 @@ $('#foes').addEventListener('pointerover', (e) => {
   document.querySelectorAll('.foe.active').forEach((x) => x.classList.remove('active'));
   r.classList.add('active'); active = +r.dataset.f;
 });
+// what is in view, for the agent drawer (chat/where.js)
+window.lwWhere = () => `picture proposals, book ${code}${active != null && data.enemies[active] ? `, pointing at ${data.enemies[active].name}` : ''}`;
 document.addEventListener('paste', (e) => {
   const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/'));
   if (!f) return;

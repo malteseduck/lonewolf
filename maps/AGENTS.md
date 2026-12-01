@@ -7,7 +7,7 @@ Rules for work on a book's map, `<code>/` here. The root `AGENTS.md` applies as 
   `labels-checked.txt`, and `rounds/prompt-<n>.txt` (a round's prompt: once its picture is in, never
   rewrite it). The scan, its upscales and every working picture stay in `data/projectaon/`.
 - **The agent gives the labels a first pass, on a budget; the owner finishes them** in
-  `tools/map-editor.html` and presses Labels checked (ADR 0004). A map at a time, in a fresh
+  the dashboard's map editor (`tools/admin/sheets/map-editor.js`) and presses Labels checked (ADR 0004). A map at a time, in a fresh
   conversation of its own, on the main model:
   1. `map_review.py prepare <book>` (the dashboard's "Prepare first pass", whose prompt starts the rest).
   2. Read `map-review-fonts.jpg` and write `font.txt` for the hand nearest the printed one, with its

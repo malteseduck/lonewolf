@@ -321,7 +321,7 @@ def _pump():
 
 
 def start_run(o):
-    """o: {message, agent: claude|agy, sessionId?, model?, page?}. Raises TooManyRuns when the queue is full."""
+    """o: {message, agent: claude|agy, sessionId?, model?, page?, view?}. Raises TooManyRuns when the queue is full."""
     job = _Job(o)
     with _lock:
         now = len(_live) < max_runs()

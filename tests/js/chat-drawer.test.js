@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The agent drawer on a page (tools/admin/chat/drawer.js + client.js, ADR 0048): the agent choice per message, the
 // page API on window.lwAgent, an agy conversation never resumed, and a page in an iframe adding no drawer of its
-// own. fetch is stubbed: no request leaves the test, no agent runs.
+// own, and a tap away closing it. fetch is stubbed: no request leaves the test, no agent runs.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const RUN = '11111111-1111-4111-8111-111111111111';
@@ -174,6 +174,41 @@ describe('the drawer on a page', () => {
     expect(child.document.getElementById('chat-drawer')).toBeNull();
     expect(child.document.getElementById('chat-style')).toBeNull();
     expect(child.document.body.children).toHaveLength(0);
+  });
+
+  it('closes on a tap away from it on a touch screen, in the page or in a page framed in it', async () => {
+    const lw = await boot([]);
+    /** A touch (or a mouse press) that lifts after `ms` at most `drift` px from where it went down. */
+    const press = (target, { pointerType = 'touch', drift = 0, ms = 0 } = {}) => {
+      const at = (type, x, t) => {
+        const event = new Event(type, { bubbles: true });
+        Object.assign(event, { pointerType, isPrimary: true, clientX: x, clientY: 10 });
+        Object.defineProperty(event, 'timeStamp', { value: t });
+        target.dispatchEvent(event);
+      };
+      at('pointerdown', 10, 1000);
+      at('pointerup', 10 + drift, 1000 + ms);
+    };
+    const page = document.querySelector('p');
+    lw.open();
+    press($('chat-text'));
+    press(page, { pointerType: 'mouse' });
+    press(page, { drift: 40 });
+    press(page, { ms: 900 });
+    expect(lw.isOpen()).toBe(true);
+    press(page, { ms: 120 });
+    expect(lw.isOpen()).toBe(false);
+
+    const { mount } = await import('../../tools/admin/chat/drawer.js');
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    const child = frame.contentWindow;
+    child.parent.lwAgent = lw;
+    mount(child);
+    child.document.body.innerHTML = '<p>map</p>';
+    lw.open();
+    press(child.document.querySelector('p'));
+    expect(lw.isOpen()).toBe(false);
   });
 
   it('mounts its own drawer on a page opened on its own', async () => {

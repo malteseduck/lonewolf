@@ -25,7 +25,10 @@ const STAGES = [
 const SERIES = { kai: 'Kai', magnakai: 'Magnakai', 'grand master': 'Grand Master', 'new order': 'New Order' };
 const WHO = { agent: 'Claude Code: copy the prompt', owner: 'yours', script: 'a script' };
 // the step each sheet belongs to; a page not here spans the books, and takes the work area alone
-const SHEET_STEP = { 'fights.html': 'pictures', 'proposals.html': 'pictures', 'items.html': 'items', 'ills.html': 'ills', 'map-editor.html': 'map' };
+const SHEET_STEP = { 'fights.html': 'pictures', 'proposals.html': 'pictures', 'items.html': 'items', 'ills.html': 'ills', 'map-editor': 'map' };
+// the sheets that are modules mounted into this page (ADR 0021); the others are still pages in the frame
+const MODULES = { 'map-editor': () => import('./sheets/map-editor.js') };
+let mounted = null;  // the module sheet open: {host, handle: {dirty(), where(), owns(e), unmount()}}
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -312,12 +315,25 @@ $('#detail').addEventListener('click', async (e) => {
 /* Which pane shows. Steps: the picked step; under it its sheet, when that is open for this book (the
    step shrinks to a bar over it). A tool: its sheet alone. The grid: every book. A sheet open
    elsewhere is kept, and the book's head offers the way back to it. */
+const pageOf = (src) => src.split('?')[0].split('/').pop();
 function sheet() {
-  const fr = $('#mapframe'), src = fr.dataset.src || '';
-  if ($('#mapwrap').hidden || !src) return null;
-  const page = src.split('?')[0].split('/').pop();
-  return { page, step: SHEET_STEP[page] || null, book: fr.dataset.book || '', title: $('#map-title').textContent };
+  const wrap = $('#mapwrap'), src = wrap.dataset.src || '';
+  if (wrap.hidden || !src) return null;
+  const page = pageOf(src);
+  return { page, step: SHEET_STEP[page] || null, book: wrap.dataset.book || '', title: $('#map-title').textContent };
 }
+/* What is in view, for the agent drawer (chat/where.js): the book and step, or the grid or a tool, the sheet open
+   (a mounted sheet's own line with it) and a job's log. A sheet in the frame adds its own line after this one. */
+window.lwWhere = () => {
+  const sh = sheet(), b = book(ui.code), st = STAGES.find((x) => x.id === ui.step);
+  const parts = [ui.view === 'overview' ? 'the grid of every book'
+    : ui.view === 'tool' ? 'a tool for every book'
+      : b ? `Book ${b.n} (${b.code}), ${ui.all ? 'every step' : st ? `step ${st.step} ${st.label} (${st.id})` : 'no step'}` : 'no book picked'];
+  if (sh) parts.push(`sheet open: ${sh.title}`);
+  if (sh && mounted?.handle && mounted.host.getClientRects().length) { try { parts.push(mounted.handle.where()); } catch { /* the sheet's own mistake */ } }
+  if (!$('#log').hidden) parts.push(`job log open: ${$('#log-title').textContent} ${$('#log-state').textContent}`);
+  return parts.join('; ');
+};
 function layout() {
   const sh = sheet(), w = $('#work'), d = $('#detail');
   if (ui.view === 'tool' && (!sh || sh.step)) ui.view = 'steps';
@@ -396,27 +412,47 @@ $('[data-open="sources"]').onclick = () => openInline({ code: '' }, '/tools/admi
 $('[data-open="hero"]').onclick = () => openInline({ code: '' }, '/tools/admin/hero.html?embed=1', "Lone Wolf's pictures");
 function openMap(b, step) {
   if (!b?.folder) return toast('Download the book first', 3000);
-  openInline(b, `/tools/map-editor.html?book=${encodeURIComponent(b.code)}&embed=1${step ? '&step=' + step : ''}`, `Map editor: ${b.n}. ${b.title}`);
+  openInline(b, `map-editor?book=${encodeURIComponent(b.code)}${step ? '&step=' + step : ''}`, `Map editor: ${b.n}. ${b.title}`);
 }
 function openInline(b, src, title) {
-  const wrap = $('#mapwrap'), frame = $('#mapframe');
-  if (!wrap.hidden && frame.dataset.src !== src && !leaveMap()) return;
+  const wrap = $('#mapwrap');
+  if (!wrap.hidden && wrap.dataset.src !== src && !leaveMap()) return;
   $('#map-title').textContent = title;
-  if (frame.dataset.src !== src) { frame.src = src; frame.dataset.src = src; frame.dataset.book = b.code; }
+  if (wrap.dataset.src !== src) { dropSheet(); wrap.dataset.src = src; wrap.dataset.book = b.code; showSheet(src); }
   wrap.hidden = false;
-  const step = SHEET_STEP[src.split('?')[0].split('/').pop()];
+  const step = SHEET_STEP[pageOf(src)];
   if (step) { ui.code = b.code; ui.step = step; ui.all = false; ui.view = 'steps'; } else ui.view = 'tool';
   render();
 }
-function leaveMap() {  // the editor's unsaved labels, or a picture being adjusted, would go with the frame
+// a module sheet is mounted in a host of its own beside the frame, which stays empty; a page goes in the frame
+function showSheet(src) {
+  const load = MODULES[pageOf(src)], frame = $('#mapframe');
+  frame.hidden = !!load;
+  if (!load) { frame.src = src; return; }
+  const host = document.createElement('div'), q = new URLSearchParams(src.split('?')[1] || '');
+  host.className = 'sheethost';
+  $('#mapwrap').append(host);
+  const me = mounted = { host, handle: null };
+  load().then((m) => m.mount(host, { book: q.get('book') || '', step: q.get('step') || '', changed: reloadSoon }))
+    .then((h) => { if (mounted === me) me.handle = h; else h.unmount(); })
+    .catch((e) => toast(`The sheet did not load: ${e.message}`, 6000));
+}
+function dropSheet() {
+  const frame = $('#mapframe');
+  if (frame.getAttribute('src') && frame.getAttribute('src') !== 'about:blank') frame.src = 'about:blank';
+  if (mounted) { mounted.handle?.unmount(); mounted.host.remove(); mounted = null; }
+}
+function leaveMap() {  // the editor's unsaved labels, or a picture being adjusted, would go with the sheet
   let dirty = false;
-  try { const w = $('#mapframe').contentWindow; dirty = w.mapEditorDirty?.() || w.document.querySelector('#ed')?.open; } catch { /* not loaded */ }
+  if (mounted) dirty = !!mounted.handle?.dirty();
+  else try { dirty = $('#mapframe').contentWindow.document.querySelector('#ed')?.open; } catch { /* not loaded */ }
   return !dirty || window.confirm('The sheet open has unsaved changes. Close it and lose them?');
 }
 $('#map-close').onclick = () => {
   if (!leaveMap()) return;
-  $('#mapwrap').hidden = true;
-  const frame = $('#mapframe'); frame.src = 'about:blank'; frame.dataset.src = ''; frame.dataset.book = '';
+  const wrap = $('#mapwrap');
+  wrap.hidden = true;
+  dropSheet(); wrap.dataset.src = ''; wrap.dataset.book = '';
   ui.max = false;
   if (ui.view === 'tool') ui.view = 'steps';
   layout();
@@ -425,10 +461,10 @@ $('#map-close').onclick = () => {
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin) return;
   if (e.data?.mapIndex === 'open') return openMap(book(e.data.book));  // a card of All maps: that book's editor
-  if (e.data?.mapEditor === 'state' || e.data?.fightSheet === 'changed' || e.data?.itemSheet === 'changed') reloadSoon();
+  if (e.data?.fightSheet === 'changed' || e.data?.itemSheet === 'changed') reloadSoon();
 });
 window.addEventListener('beforeunload', (e) => {
-  try { if ($('#mapframe').contentWindow.mapEditorDirty?.()) { e.preventDefault(); e.returnValue = ''; } } catch { /* none */ }
+  if (mounted?.handle?.dirty()) { e.preventDefault(); e.returnValue = ''; }
 });
 
 // ---------- the bar, the rail's buttons, the keys ----------
@@ -453,6 +489,7 @@ $('#log-min').onclick = () => {
   const o = $('#log-out'); o.scrollTop = o.scrollHeight;
 };
 window.addEventListener('keydown', (e) => {
+  if (mounted?.handle?.owns(e)) return;  // the sheet's keys, once it was clicked (sheets/mount.js)
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, dialog, [contenteditable]') || $('#confirm').open) return;
   const k = e.key, list = books.filter((b) => b.folder || ui.later), i = list.findIndex((b) => b.code === ui.code);
   const ids = STAGES.map((s) => s.id), j = ids.indexOf(ui.step);

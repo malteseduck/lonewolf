@@ -37,7 +37,8 @@ hold. The numbers are SunDog's, whose drawer this is copied from; a copied file'
 7. **A prompt from a button is placed in the box and waits for Send** (`data-chat-prompt`, `lwAgent.put`).
 8. **Reply text is sanitized** (DOMPurify, in the client's markdown module) before it enters the page.
 9. (SunDog's response-header rule: the dashboard sends no policy of its own.)
-10. **The page goes in the system prompt** (`--append-system-prompt`), never inside the message.
+10. **The page goes in the system prompt** (`--append-system-prompt`), never inside the message, and so does
+    what is in view (`window.lwWhere`, `admin/chat/where.js`): ids and short names, never the book's text.
 11. **Tests never start the real `claude` or `agy`**: `tests/py/fixtures/fake_claude.py` and `fake_agy.py`
     through `LW_CLAUDE` and `LW_AGY`. A real run spends the owner's quota.
 12. **A reply outlives the page**: a numbered event log per run, read again through `/api/chat/attach`.

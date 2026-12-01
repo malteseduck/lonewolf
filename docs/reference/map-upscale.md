@@ -346,7 +346,7 @@ Commands run from the project root as
 
 ## Tools
 
-- `tools/map-editor.html` with `tools/serve.py`: the page that runs all of the above, opened from the dashboard only (endpoints in
+- `tools/admin/sheets/map-editor.js` (and `map-editor.css`) with `tools/serve.py`: the editor that runs all of the above, mounted in the dashboard's Map step (ADR 0021; endpoints in
   serve.py's docstring: `/api/map/<book>/state`, `run/<step>`, `gemini/<n>`, `agy/<n>`, `clear-rounds`, `restore-4k`; local requests only).
   The map zooms with the wheel, a pinch, the + and − buttons beside Fit, or the + and - keys. On a touch screen
   (`tools/map-touch.js`) one finger is the mouse's left button: a tap selects, and a drag moves what it lands on

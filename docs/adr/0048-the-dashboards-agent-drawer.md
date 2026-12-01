@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-26
+- Amended: 2026-11-30
 
 ## Context
 
@@ -10,6 +11,8 @@ The two servers (8765 release, 8766 working copy) are moving to their own limite
 opens tabs in Herdr Desktop, in the owner's own signed-in desktop, which a background user cannot
 reach. SunDog's dashboard already runs an agent drawer as its own limited user (`svc-sundog`), with
 a fallback to agy when Claude hits its usage limit. The owner chose to copy it (2026-11-26).
+The drawer sent only the page's title and path, so the agent could not tell which book, step, sheet
+or label the owner meant by "this" (2026-11-30).
 
 ## Decision
 
@@ -24,8 +27,7 @@ a fallback to agy when Claude hits its usage limit. The owner chose to copy it (
   `/api/chat/...`: one server, one scheduled job. The client is plain ES modules under
   `tools/admin/chat/`, with no build step; `marked` and `DOMPurify` are copied into
   `tools/admin/vendor/` with their licences.
-- **On every dashboard page** (`tools/admin/`) and the map editor (`tools/map-editor.html`), never
-  on the player.
+- **On the dashboard** (`tools/admin/`), its sheets included, never on the player.
 - **This machine and the iPad over Tailscale** may use it: its routes take SunDog's checks (the host
   one of this machine's names or `LW_EXTRA_HOSTS` on the server's port, the origin the same,
   `Sec-Fetch-Site` same-origin, the `X-LoneWolf-Chat: 1` header), not the `LOCAL` test of the other
@@ -34,6 +36,10 @@ a fallback to agy when Claude hits its usage limit. The owner chose to copy it (
   free text. Claude always runs `--permission-mode auto --permission-prompts none`; argv only, the
   message last after `--`. **When Claude refuses for its usage limit, the run continues on agy**;
   never on any other failure.
+- **Each message says where the owner is looking**: beside the page's title and path, a line of
+  what is in view, which the dashboard and the sheet mounted in it report (the book and step, the sheet
+  or dialog open, the step, round and label in the map editor, the enemy pointed at), in ids and
+  short names, never the book's text, in the system prompt like the page (owner, 2026-11-30).
 - One live run per conversation, two across the server (`LW_MAX_RUNS`), then a queue. Only sessions
   this server started may be resumed (git-ignored `.chat-sessions.json`). A run outlives the page.
   Everything a run writes stays inside the repository.
@@ -51,3 +57,10 @@ a fallback to agy when Claude hits its usage limit. The owner chose to copy it (
   run ends; Take it stays.
 - Tests never start the real `claude` or `agy`: fakes stand in (`LW_CLAUDE`, `LW_AGY`).
 - `docs/reference/dashboard.md` describes the drawer; `docs/reference/map-upscale.md` its step 7 run.
+
+## Changes
+
+- 2026-11-30: each message carries what is in view (`window.lwWhere`, `tools/admin/chat/where.js`)
+  beside the page line (owner).
+- 2026-11-30: the sheets are part of the dashboard's page, not framed pages (ADR 0021), so the
+  drawer no longer looks into frames.

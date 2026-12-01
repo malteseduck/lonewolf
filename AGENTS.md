@@ -17,7 +17,9 @@ reverse or work around one without the owner's say-so in chat. Cite them as "ADR
 - **Show the diff, then wait.** Before writing to `docs/spec.md` or anything in `docs/adr/` (the
   index included), show the owner the exact diff in chat as a ```` ```diff ```` block (the question
   tool shows no colour), with the answers listed under it as text (for example: **Yes, write it** /
-  **Change it**), and end the reply there; wait for an explicit yes to that diff. Do not use the
+  **Change it**), and end the reply there; wait for an explicit yes to that diff. In the agent
+  drawer the answers are the closing `# | Question | Options` table (below), so they show as buttons
+  under the diff, for example `A) Yes, write it · B) Change it`. Do not use the
   question tool for it: its box appears before the reply's text and hides the diff.
   Talk about the idea, agreement in passing, or "sounds good" to something else is not approval. A
   diff changed after approval is shown again.
