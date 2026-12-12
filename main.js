@@ -35,6 +35,7 @@ import * as ITEMS_22 from './items/items-22tbos.js';
 import * as ITEMS_23 from './items/items-23mh.js';
 import * as ITEMS_24 from './items/items-24rw.js';
 import * as ITEMS_25 from './items/items-25totw.js';
+import * as ITEMS_26 from './items/items-26tfobm.js';
 import * as ITEMS_27 from './items/items-27v.js';
 
 const LW = window.LW;
@@ -60,6 +61,7 @@ const ITEM_TABLES = {
   '23mh': ITEMS_23,
   '24rw': ITEMS_24,
   '25totw': ITEMS_25,
+  '26tfobm': ITEMS_26,
   '27v': ITEMS_27,
 };
 /* The made-up demo book (ADR 0046) is on the PC alone: its table loads only where its book.js does, and

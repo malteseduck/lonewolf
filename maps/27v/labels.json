@@ -21,7 +21,8 @@
   ],
   "slant": 0,
   "conf": 0.94,
-  "retype": false
+  "retype": false,
+  "fix": true
  },
  {
   "text": "& the Chai Borderlands",
@@ -425,7 +426,8 @@
     884,
     690
    ]
-  }
+  },
+  "reset": true
  },
  {
   "text": "Yua Tzhan",
@@ -591,7 +593,8 @@
     956,
     862
    ]
-  }
+  },
+  "reset": true
  },
  {
   "text": "Chai",
@@ -700,7 +703,8 @@
     1790,
     966
    ]
-  }
+  },
+  "reset": true
  },
  {
   "text": "Zuda",
@@ -835,7 +839,8 @@
     1765,
     1076
    ]
-  }
+  },
+  "reset": true
  },
  {
   "text": "Pensei",
@@ -916,7 +921,8 @@
     974,
     1186
    ]
-  }
+  },
+  "reset": true
  },
  {
   "text": "Voxai Swamp",
@@ -1080,7 +1086,8 @@
     1273
    ]
   },
-  "joined": true
+  "joined": true,
+  "reset": true
  },
  {
   "text": "R. Huzang",
@@ -1161,7 +1168,8 @@
     1920,
     1308
    ]
-  }
+  },
+  "reset": true
  },
  {
   "text": "Skia",
@@ -1246,7 +1254,8 @@
     482,
     1366
    ]
-  }
+  },
+  "reset": true
  },
  {
   "text": "Chai Sea",
@@ -1328,7 +1337,8 @@
     800,
     1394
    ]
-  }
+  },
+  "reset": true
  },
  {
   "text": "Coniferous Forest",

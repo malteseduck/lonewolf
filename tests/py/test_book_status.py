@@ -101,6 +101,23 @@ def stats_book(env, sections, plates=None, map_name='map.png'):
     return bs.import_stats(CODE, js, os.path.join(bs.ROOT, 'assets', 'plates', 'plates.json'))
 
 
+def test_import_stats_keeps_every_book_cached(env, monkeypatch):
+    # the dashboard asks for every book on each load: a cache holding only the last one re-parses all
+    env.book(code='01fftd')
+    env.book(code='02fotw')
+    plates = os.path.join(bs.ROOT, 'assets', 'plates', 'plates.json')
+    stats = lambda c: bs.import_stats(c, os.path.join(bs.DATA, c, 'book.js'), plates)
+    stats('01fftd'), stats('02fotw')
+    loads = []
+    real = bs.load_book
+    monkeypatch.setattr(bs, 'load_book', lambda *a: loads.append(a) or real(*a))
+    stats('01fftd'), stats('02fotw')
+    assert loads == []
+    env.book(code='01fftd', t=200)  # a changed book.js is read again
+    stats('01fftd')
+    assert len(loads) == 1
+
+
 def fight(*names_art):
     return {'text': [], 'choices': [{'to': '1'}],
             'combat': {'enemies': [{'name': n, **({'art': a} if a else {})} for n, a in names_art]}}
@@ -159,6 +176,24 @@ def test_import_out_of_date_when_importer_or_a_source_page_is_newer(env):
     env.touch('tools/import_projectaon.py', 0)
     env.touch(f'data/projectaon/{CODE}/sect2.htm', 300)
     assert env.status()['stale'] == ['a source page is newer']
+
+
+def test_a_books_pages_are_dated_from_one_listing_not_a_stat_each(env, monkeypatch):
+    # the dashboard's status reads ~30 folders of ~350 pages each: a stat per page made it take seconds
+    env.book(t=100)
+    calls = []
+    real = os.stat
+    monkeypatch.setattr(bs.os, 'stat', lambda p, *a, **k: (calls.append(str(p)), real(p, *a, **k))[1])
+
+    def stats_for(sects):
+        env.downloaded(sects=sects, t=0)
+        calls.clear()
+        b = env.status()
+        return b, [c for c in calls if c.endswith('.htm')]
+    b, few = stats_for(3)
+    assert b['sectFiles'] == 3
+    b, many = stats_for(40)
+    assert b['sectFiles'] == 40 and b['stale'] == [] and len(many) == len(few)
 
 
 def test_rules_stage(env):

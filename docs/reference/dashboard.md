@@ -176,6 +176,9 @@ rules pages or a play-through show as not applicable, its item table is `demo/99
 left out of the checklist table. `tools/demo_book.py` installs it (the server runs it at start).
 
 `tools/book_status.py` works every step out; the page reads it through `GET /api/admin/status`.
+It dates each book's files from one listing of its folder (`listing()`), not a stat per file. That
+saved half the time, as a book has ~350 pages. Until the status comes back the step area says
+"Reading the books on disk...", and the setup list is fetched alongside.
 
 | Step | From | Done when |
 |---|---|---|

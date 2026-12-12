@@ -1960,6 +1960,125 @@ table are unchanged. The series section above holds its Disciplines, its Kai Wea
   Helkona is dangerous throughout, so stay on guard; some finds are useless, so keep only what is
   worth keeping; a wise choice of the five Disciplines matters more than high scores.
 
+### Book 26, The Fall of Blood Mountain (New Order)
+
+Read from its own rules pages against Book 25's (tools/rules_diff.py, 2026-12-02): the combat rules,
+the combat summary, the ranks, the Kai name tables, the Random Number Table and the combat results
+table are unchanged. The series section above holds its Disciplines, its Kai Weapons and its ranks.
+
+- **Scores**: a new character: COMBAT SKILL = **25** + a Random Number (0 counts as zero), ENDURANCE =
+  **30** + a Random Number. ENDURANCE cannot rise above its value at the start; at zero or below the
+  hero is dead. A ten-sided die may stand in for the table. Books 1-25 help but are not needed.
+  *Engine*: yes (`base`, `fresh`); the page draws its own numbers.
+- **Kai name**: the player's own, or drawn: a Random Number on each of two tables, the prefix (0-9:
+  Swift, Sun, True, Bold, Moon, Sword, Wise, Storm, Rune, Brave) and the suffix (0-9: Blade, Fire, Hawk,
+  Heart, Friend, Star, Dancer, Helm, Strider, Shield). *Engine*: yes (`LW.kaiName`, `HeroSetup.setName`).
+- **Disciplines**: every Kai and Magnakai Discipline. A new hero, as Kai Grand Master Senior, chooses
+  **five** of the sixteen New Order Disciplines; a hero who completed any of Books 21-25 chooses **one**
+  more for each New Order book completed (footnote 4), with **+1** COMBAT SKILL and **+2** ENDURANCE for
+  each Discipline past five, so a hero who completed all five reaches Sun Knight (ten). Curing gives
+  +1 ENDURANCE for each section with no further fight, **10** at most in this book; no COMBAT SKILL is
+  lost bare-handed. The summary gives the other earlier Disciplines no number. *Engine*: yes (`first`,
+  `earn`, `healCap`, `bareHanded`, `LW.readyHero`); the rest, gates only.
+- **Carried from Books 21-25**: COMBAT SKILL and ENDURANCE, Special Items, the Kai Weapon, Weapons and
+  Backpack Items, and gold (below). *Owner*: Meals do not carry (ADR 0047). *Engine*: yes
+  (`keepPack`); ENDURANCE starts full, as in every book.
+- **Completing it**: one more Discipline in Book 27, Vampirium, with the same **+1** COMBAT SKILL and
+  **+2** ENDURANCE for each past five; the page carries on the Disciplines, the bonuses, the Kai
+  Weapon, Special Items and Backpack Items. *Owner*: Weapons and gold too, Meals not (ADR 0047).
+  *Engine*: yes (`earn`, `keepPack`).
+- **Grand Weaponmastery**: +5 with a mastered weapon of the ten (Spear, Dagger, Mace, Short Sword,
+  Warhammer, Bow, Quarterstaff, Broadsword, Axe, Sword); one more mastered for each book completed;
+  with the Bow, +5 to a shot's Random Number, as the two Bow shots that name it say (164, 259). One
+  other section that names the Discipline gives a draw its own +3 for mastering the kind of Kai Weapon
+  in hand (192). *Engine*: the +5 in a fight, yes (`arms`); on a shot, yes (`LW.bowShot`); the
+  section's own number is its.
+- **Deliverance**: at 8 ENDURANCE or less in a fight, restore 20; the page says once every 20 days.
+  *Owner*: once a book (ADR 0047). *Engine*: yes (`LW.cureOf`).
+- **Gold**: 20 + a Random Number, added to any carried from Books 21-25; at most 50 in the Belt Pouch,
+  with no Monastery for the rest. *Engine*: yes, `gold: 20` in `LW.KITS[26]`, the purse's 50.
+- **Kit**: a map of Bor and the lands round it, of no stated kind. Choose any **5** of ten, at most two
+  of them Weapons: Broadsword, Sword, Quiver (Special Item, six Arrows), Flute (Backpack Item, named by
+  no section), Dagger, Axe, Bow, two Meals (one choice, a Backpack space each), Rope (Backpack Item),
+  Potion of Laumspur (Backpack Item, 4 ENDURANCE after a fight, one dose, never just before one). The
+  page offers the choice to a carried hero as well. *Engine*: yes, `LW.KITS[26]` (the map as a Special
+  Item, `mapBor`; the two Weapons, `problems`).
+- **The Kai Weapon**: a new hero chooses it or draws it by a Random Number from the series section's
+  table; a hero from Books 21-25 already has one (footnote 6). +5 in a fight; the higher bonus in its
+  place where its property holds, not added; Grand Weaponmastery's +5 besides when its kind is
+  mastered. It is a Special Item, one of the twelve, beside the two Weapons. 60 sections name it.
+  *Engine*: yes (`LW.KAI_WEAPONS`, `kaiWeaponNow`, the control on the fight's panel); the item table
+  marks each fight's `kaiWeapon` where the text says the time, the place or the foe.
+- **Money**: Bor's currency is the Ain, **1** to the Gold Crown, and Crowns are taken there; both are
+  carried in the Belt Pouch, **50** at most. The carrying page still names Chai's Ren (**10** to the
+  Gold Crown, exchangeable before setting out) and the old table of smaller coins (to the Gold Crown: 4
+  Silver Lune, 10 Kika, 1 Noble, 10 Ren, 4 Sheasu Torq, 2 Orla, 1 Ain). No section names Gold Crowns;
+  one names the Ain in talk, with no coin changing hands (41). *Engine*: yes (the purse); no other
+  coin is needed.
+- **Carrying**: two Weapons, one used at a time; ten Backpack Items, Meals included, one Backpack,
+  exchanged or dropped at any time outside a fight; a found item named with capitals or called a
+  Backpack Item goes in the Backpack unless it is said to be a Special Item; twelve Special Items, each
+  carried as the text says; all potions are Backpack Items, any other's effect given where it is found.
+  No food when told to eat: lose 3 ENDURANCE; Grand Huntmastery ticks off no Meal. *Engine*: yes
+  (`LW.backpackMax`, `LW.specialLimit`, the Meal rule).
+- **Bow**: used only when the section allows; needs a Quiver and an Arrow, one Arrow a shot; useless
+  hand to hand, so a close-combat weapon is advised beside it. *Engine*: yes (`ranged`, `hero.arrows`,
+  `bowShot`).
+- **Combat**: COMBAT SKILL with the bonuses of the Kai Weapon, Special Items and Disciplines, against
+  the enemy's, on the Combat Results Table, whose column for the hero is headed GM; Kai-surge costs 1
+  ENDURANCE each round it is used, beyond the round's loss. Evasion only where the section allows it,
+  in the first or any later round unless it says otherwise: that round is fought, the enemy's losses
+  are ignored and only the hero loses ENDURANCE. Eleven fights (8, 24, 26, 31, 57, 91, 143, 183, 226,
+  244, 298) are against foes immune to Mindblast but not to Kai-surge; six (33, 50, 113, 282, 328,
+  340) against foes immune to every psychic attack. *Engine*: yes (`evade`, `noEvade`; `immune:
+  'mindblast'` leaves Kai-surge's +8, `immune: true` takes both).
+- **Improved Disciplines** at Kai Grand Master Superior (six Disciplines): Animal Mastery deters a
+  predator of a known kind with a scent only it senses; Assimilance throws a thunder-like noise up to
+  15 yards to distract, not in a fight; Astrology works sextants, astrolabes, orreries and the like;
+  Herbmastery purifies about two pints of foul or salt water a day, more at higher ranks; Elementalism
+  draws a large bucketful of fresh water from the air, as spray, deluge or into a vessel; Bardsmanship
+  calms an excited or hostile animal with music. At Kai Grand Sentinel (seven): Grand Weaponmastery
+  senses where the Kai Weapon is when parted from it, through anything but lead, further and better by
+  rank; Grand Pathsmanship foretells the weather **3** hours ahead within **10** square miles, more by
+  rank; Astrology reads the psychic trace an owner leaves on a treasured object (most everyday or shared
+  things keep none); Herbmastery makes spoiled or tainted food safe to eat; Elementalism charges the air
+  round an object no bigger than a man, which strikes whoever touches or opens it, but not the Kai
+  himself; Bardsmanship counters a hostile sonic attack with song or music, better by rank. At Kai
+  Grand Defender (eight): Deliverance undoes rot, rust and mould in wood, stone, cloth, metal and the
+  like by touch; Telegnosis finds a known or familiar object within **15** feet, further by rank;
+  Astrology uses the common devices of fortune-telling, such as cards, dice and crystal spheres;
+  Herbmastery draws the poison out of plants, berries and fruit, which may then give ENDURANCE or COMBAT
+  SKILL when eaten; Elementalism raises a thick mist within **5** feet that hides him from sight and
+  night sight for three to five minutes, more by rank; Bardsmanship calms an intelligent creature within
+  hearing, or plants a suggestion in its mind, much as Kai-alchemy's Mind Charm. At Kai Grand Guardian
+  (nine): Assimilance calls up a fog within **15** yards that blinds sight and night sight, longer by
+  rank; Herbmastery makes explosives from plain organic matter; Elementalism keeps a sphere of still
+  air round him against storm winds, **one** minute at first, longer by rank; Grand Huntmastery moves
+  faster over any ground, on foot or mounted, to outrun pursuit; Kai-surge attacks up to **three** foes
+  at once in psychic combat; Kai-screen hides his mind and shields it from a hostile probe (Mindblend);
+  Magi-magic adds two battle-spells, Splinter (shatters glass, pottery and other breakable things,
+  further by rank) and Flameshaft (sets an Arrow's tip, or the like, on a fire that is hard to put
+  out). New at Sun Knight (ten): Grand Weaponmastery wields the two-handed weapons (Broadsword,
+  Quarterstaff, Spear) to full effect in one hand; Grand Pathsmanship drives off ordinary insects within
+  **3** yards at will, more and further by rank; Deliverance mends serious wounds of other creatures by
+  laying on hands, faster by rank; Telegnosis speaks mind to mind across about **100** miles, further by
+  rank; Grand Nexus feigns death in suspended animation, keeping only his hearing; Astrology reads
+  fortunes in the lines of the palm; Bardsmanship makes a sonic attack on anyone within earshot, as
+  strong as the target is sensitive to sound; Kai-alchemy adds two Brotherhood Spells, Halt Missile
+  (stops a missile threatening his life in the air for **2-3** seconds, one at first, more by rank) and
+  Strength (greater strength for a short time, to move heavy things or raise COMBAT SKILL and ENDURANCE
+  in a fight; the page prints no numbers). *Engine*: gates only; none carries a number for play
+  (Herbmastery's gains are the sections' to give; Strength's rise is unnumbered, so left to the text).
+- **Footnotes**: at 25 the Bow is let fall, and whether it is struck off the Action Chart is the
+  player's to decide (footnote 7). From 318 on he is underground, so Illuminatus gives its **+7** in
+  place of +5 (footnote 8). Footnotes 1, 2 and 3 only name earlier books; 4 and 6 are the carrying
+  rules above; 5 only points to the Kai Weapon's rules. *Engine*: at 25, the player's, by hand (the
+  item table takes no Bow there); after 318, the item table marks each underground fight's `kaiWeapon`
+  `underground` (Illuminatus's `when`).
+- **Wisdom**: the mission is to help King Ryvin save his ancient kingdom of Bor from sinister forces;
+  strong and cunning foes and danger throughout, so stay on guard; some finds are useless, so keep only
+  what is worth keeping; a wise choice of the five Disciplines matters more than high scores.
+
 ### Book 27, Vampirium (New Order)
 
 Read from its own rules pages against Book 26's (tools/rules_diff.py, 2026-11-16), and Book 26's

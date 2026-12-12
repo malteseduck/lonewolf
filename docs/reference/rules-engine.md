@@ -312,7 +312,7 @@ with the section before where the way he came matters. From a section it tries:
 He sets out from every section at full Endurance. The draws are seeded, so two walks agree. The
 report, by section id: crashes (the engine threw), gates that never opened even lent, gates opened
 only with an item lent that this book, its kit and the earlier books' Weapons and Special Items never
-give, or a mark no section of this book's table or an earlier one's sets (or a range no total can make), sections with no way on, fights past 100 rounds, sections linked
+give (every Kai Weapon counts as given where the hero chooses one as he sets out), or a mark no section of this book's table or an earlier one's sets (or a range no total can make), sections with no way on, fights past 100 rounds, sections linked
 from the start but never reached. Listed apart, as information: the fights no stand-in won (a hard
 fight, or one he came to unarmed), the sections no link leads to (puzzle answers, turns by hand) and
 those only past them. `look` is the first list's ids; `--json` writes it all to `walk.json` beside

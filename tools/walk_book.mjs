@@ -95,6 +95,7 @@ function obtainable(LW, B, tables) {
     else if (n < B.number) [...given(t), ...kitIds(LW.KITS[n])].filter((x) => LW.itemKind(x) !== 'backpack').forEach((x) => ids.add(x));
   }
   kitIds(LW.KITS[B.number]).forEach((x) => ids.add(x));
+  if (LW.SERIES[B.series || 'kai'] && LW.HeroSetup(B, null).needsKaiWeapon()) (LW.KAI_WEAPONS || []).forEach((k) => ids.add(k.id)); // chosen as he sets out
   if (B.number === 1) ['axe', 'map', 'broadsword', 'sword', 'helmet', 'chainmail', 'mace', 'potion', 'quarterstaff', 'spear'].forEach((x) => ids.add(x)); // makeHero's kit and bonus
   return ids;
 }

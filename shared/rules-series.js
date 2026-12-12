@@ -422,6 +422,7 @@
     23: { give: ['mapCentralSouthernMagnamund'], gold: 20, choose: 5, from: ['quarterstaff', 'bow', 'quiver', 'flute', 'dagger', 'sword', { meal: 2 }, 'rope', 'potion', 'axe'] },
     24: { give: ['mapCentralStornlands'], gold: 20, choose: 5, from: ['axe', 'sword', 'quiver', 'lute', 'dagger', 'bow', { meal: 2 }, 'rope', 'potion', 'broadsword'] },
     25: { give: ['mapGazadHelkona'], gold: 20, choose: 5, from: ['axe', 'sword', 'quiver', 'flute', 'dagger', 'bow', { meal: 2 }, 'rope', 'potion', 'broadsword'] },
+    26: { give: ['mapBor'], gold: 20, choose: 5, from: ['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion'] },
     27: { give: ['mapBhanar'], gold: 20, choose: 5, from: ['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion'] },
   };
   const entry = (x) => (typeof x === 'string' ? { item: x, n: 1 } : Object.assign({ n: 1 }, x));

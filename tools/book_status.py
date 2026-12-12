@@ -86,6 +86,16 @@ def mtime(path):
         return None
 
 
+def listing(folder):
+    """{file name: mtime in ms} for the files in a folder, {} if there is none. On Windows the listing
+    carries each file's dates, so this costs one call where a stat per file costs one each."""
+    try:
+        with os.scandir(folder) as it:
+            return {e.name: int(e.stat().st_mtime * 1000) for e in it if e.is_file()}
+    except OSError:
+        return {}
+
+
 def read(path):
     try:
         with open(path, encoding='utf-8', errors='replace') as f:
@@ -140,9 +150,10 @@ def load_book(code, js_path=None):
 
 
 def import_stats(code, js_path, plates_path):
-    key = (code, mtime(js_path), mtime(plates_path))
-    if key in _cache:
-        return _cache[key]
+    # one entry per book: the dashboard asks for all of them on every load (ADR 0022's seconds)
+    key = (mtime(js_path), mtime(plates_path))
+    if _cache.get(code, (None,))[0] == key:
+        return _cache[code][1]
     book = load_book(code, js_path)
     secs = book['sections']
     try:
@@ -177,8 +188,7 @@ def import_stats(code, js_path, plates_path):
         'ills': sorted({s['img']['file'] for s in secs.values() if s.get('img')}),
         'plateSrcs': sorted({s for s in map(shown, foes) if s}),
     }
-    _cache.clear()
-    _cache[key] = out
+    _cache[code] = (key, out)
     return out
 
 
@@ -254,7 +264,7 @@ def map_stage(code, d, imp):
     return 'not started' if has(d, 'map.png') else 'no map'
 
 
-def book_status(code, title, n, hand=None, main_js=None, rules_md=None, known=None):
+def book_status(code, title, n, hand=None, main_js=None, rules_md=None, known=None, pins=None):
     hand = load_hand() if hand is None else hand
     main_js = read(os.path.join(ROOT, 'main.js')) if main_js is None else main_js
     rules_md = read(os.path.join(ROOT, 'docs', 'reference', 'rules-books.md')) if rules_md is None else rules_md
@@ -267,16 +277,18 @@ def book_status(code, title, n, hand=None, main_js=None, rules_md=None, known=No
     waits = f"the engine's {series.title()} rules (docs/plan.md)"
     b = {'code': code, 'title': title, 'n': n, 'series': series, 'folder': os.path.isdir(d), 'known': code in known,
          'marks': marks, 'playable': playable}
-    sect = glob.glob(os.path.join(d, 'sect*.htm'))
+    # one listing of the folder dates every file in it: a stat per page took seconds over 30 books
+    files = listing(d)
+    sect = [f for f in files if f.startswith('sect') and f.endswith('.htm')]
     js_path = os.path.join(d, 'book.js')
     # imported: when the importer last ran (it rewrites import-report.json every time, book.js only when
     # its content changes), against which the importer and the source pages are compared
-    t = {'bookjs': mtime(js_path), 'imported': mtime(os.path.join(d, 'import-report.json')) or mtime(js_path), 'importer': mtime(IMPORTER), 'map4k': mtime(os.path.join(d, 'map-4k.webp')),
-         'sources': max((mtime(p) for p in glob.glob(os.path.join(d, '*.htm'))), default=None),
-         'reading': mtime(os.path.join(d, 'reading.txt')), 'itemsReading': mtime(os.path.join(d, 'items-reading.txt'))}
+    t = {'bookjs': files.get('book.js'), 'imported': files.get('import-report.json') or files.get('book.js'), 'importer': mtime(IMPORTER), 'map4k': files.get('map-4k.webp'),
+         'sources': max((m for f, m in files.items() if f.endswith('.htm')), default=None),
+         'reading': files.get('reading.txt'), 'itemsReading': files.get('items-reading.txt')}
     b['times'] = t
     b['sectFiles'] = len(sect)
-    b['rulesPage'] = os.path.isfile(os.path.join(d, 'gamerulz.htm'))
+    b['rulesPage'] = 'gamerulz.htm' in files
     imp = None
     if t['bookjs']:
         try:
@@ -286,8 +298,8 @@ def book_status(code, title, n, hand=None, main_js=None, rules_md=None, known=No
     b['imp'] = imp
     # the illustrations on disk, those with their 2x WebP beside them (tools/ill_upscale.py), and those
     # book.js still names by the original although the WebP is made
-    ills = sorted(f for f in os.listdir(d) if re.fullmatch(r'(?:ill|small)\d+\.png', f)) if b['folder'] else []
-    big = lambda f: os.path.isfile(os.path.join(d, f[:-4] + '-2x.webp'))
+    ills = sorted(f for f in files if re.fullmatch(r'(?:ill|small)\d+\.png', f))
+    big = lambda f: f[:-4] + '-2x.webp' in files
     left = [f for f in ills if not big(f)]
     unnamed = [f for f in (imp or {}).get('ills', []) if f.endswith('.png') and big(f)]
     # why the import is out of date, if it is
@@ -445,8 +457,7 @@ def book_status(code, title, n, hand=None, main_js=None, rules_md=None, known=No
         b['pins'] = {'waiting': imp['fights'], 'approved': m7, 'sections': ['all']}
         st['pictures'] = {'state': 'warn', 'src': 'disk',
                           'ev': f"Marked done {m7}, but the approved pictures are not kept yet: Approve picture changes to keep them"}
-    elif m7 and (pin_report().get(code) or {}).get('changed', []) + (pin_report().get(code) or {}).get('unpinned', []):
-        pr = pin_report()[code]
+    elif m7 and (pr := ((pin_report() if pins is None else pins).get(code) or {})).get('changed', []) + pr.get('unpinned', []):
         diff = pr['changed'] + pr['unpinned']
         secs = sorted({d['key'].split('/')[0] for d in diff}, key=lambda s: int(s) if s.isdigit() else 0)
         b['pins'] = {'waiting': len(diff), 'approved': pr.get('approved'), 'sections': secs}
@@ -509,8 +520,9 @@ def book_status(code, title, n, hand=None, main_js=None, rules_md=None, known=No
 def all_status():
     hand, main_js = load_hand(), read(os.path.join(ROOT, 'main.js'))
     rules_md, known = read(os.path.join(ROOT, 'docs', 'reference', 'rules-books.md')), importer_books(demo=True)
-    demo = [book_status(c, t, DEMO_NUMBER, hand, main_js, rules_md, known) for c, t in DEMO.items() if os.path.isdir(os.path.join(DEMO_SRC, c))]
-    return {'books': [book_status(c, t, i + 1, hand, main_js, rules_md, known) for i, (c, t) in enumerate(CATALOGUE)] + demo,
+    pins = pin_report()  # once for all the books: its cache key alone dates every book's files
+    demo = [book_status(c, t, DEMO_NUMBER, hand, main_js, rules_md, known, pins) for c, t in DEMO.items() if os.path.isdir(os.path.join(DEMO_SRC, c))]
+    return {'books': [book_status(c, t, i + 1, hand, main_js, rules_md, known, pins) for i, (c, t) in enumerate(CATALOGUE)] + demo,
             'steps': {n: {'id': s[0], 'label': s[1], 'hand': n in HAND} for n, s in STEPS.items()}}
 
 

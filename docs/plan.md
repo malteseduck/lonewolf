@@ -209,6 +209,13 @@ What a book's play-through left to the player that the engine could take over:
 - **A Kai Weapon notched for good** (Book 27's 46 and 323: its bonus 2 less; 122 and 248: 1 less). The
   bonus is the item's `cs` and `more`, the same for every hero; a hero field taken off both, kept from book
   to book, would take it. It is the table's todo there, the player taking it off by hand in each fight.
+- **A potion that heals only beside another** (Book 26's Ashexa, 206: 5 ENDURANCE a dose when swallowed
+  with a dose of Laumspur, besides the Laumspur's; from 77 on, 5 alone). `heal` restores its points
+  whenever drunk; a `heal` that needs a Laumspur dose used with it, lifted by a mark set at 77, would
+  take it. The player adds the points by hand (the item's note, and the table's todo at 77).
+- **A bag that holds more Backpack Items** (Book 26's Drodarin Bag of Holding, 330: five more, taking one
+  place). `LW.backpackMax` is the series' ten; an item field adding to it while carried would take it.
+  The player keeps the five past ten in mind (the item's note).
 - **Half the Arrows lost** (Book 27's 131, rounded up). `take` halves gold, Meals and coins (`'half'`,
   `round`) but not `arrows`; the same for Arrows would take it. It is the table's todo there.
 

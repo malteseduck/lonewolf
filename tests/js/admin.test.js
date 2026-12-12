@@ -80,6 +80,27 @@ describe('loading the status', () => {
     expect($('#loading').hidden).toBe(true);
   });
 
+  it('says it is reading the books, and asks for the setup, before the status comes back', async () => {
+    let answer;
+    const status = new Promise((r) => { answer = r; });
+    calls = [];
+    vi.stubGlobal('fetch', async (url) => {
+      const key = new URL(url, 'http://localhost').pathname.replace(/^\/api\//, '');
+      calls.push({ key: 'GET ' + key });
+      if (key === 'admin/status') return status;
+      return new Response(key === 'admin/setup' ? '[{"id":"x","label":"Stand-in","state":"ok","detail":"","what":""}]' : '[]', { status: 200 });
+    });
+    document.body.innerHTML = BODY;
+    vi.resetModules();
+    const loaded = import('../../tools/admin/admin.js');
+    await until(() => expect(calls.map((c) => c.key)).toContain('GET admin/setup'));
+    expect($('#detail').textContent).toContain('Reading the books on disk');
+    answer(new Response(JSON.stringify({ books: [book(1)], running: null }), { status: 200 }));
+    await loaded;
+    expect($('#detail').textContent).not.toContain('Reading the books on disk');
+    expect(calls.filter((c) => c.key === 'GET admin/setup')).toHaveLength(1);
+  });
+
 
 
 });

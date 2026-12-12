@@ -37,6 +37,9 @@ beforeAll(() => {
   w('items/items-01tt.js', `export const ITEMS = { lamp: { name: 'Lamp', kind: 'backpack' } }; export const SECTIONS = { 13: { give: [{ item: 'lamp' }], mark: 'met' } };`);
   w('data/projectaon/01tt/book.js', book('01tt'));
   w('data/projectaon/21no/book.js', book('21no', { number: 21, series: 'madeup' }));
+  // a New Order book gating on a Kai Weapon: any of them may be chosen as he sets out
+  w('data/projectaon/22nw/book.js', `LW.BOOKS['22nw'] = ${JSON.stringify({ id: '22nw', number: 22, series: 'neworder', start: '1', sections: {
+    1: { choices: [{ to: '2', need: { item: 'magnara' } }, { to: '3' }] }, 2: end, 3: end } })};`);
 });
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
@@ -70,6 +73,12 @@ describe('walk_book.mjs', () => {
     const saved = JSON.parse(fs.readFileSync(path.join(tmp, 'data/projectaon/01tt/walk.json'), 'utf8'));
     expect(saved.look).toEqual(a.look);
     expect(saved.standIns).toEqual(a.standIns);
+  });
+
+  it('counts every Kai Weapon as one he could have, since he chooses it as he sets out', async () => {
+    const r = await walkBook({ root: tmp, book: '22nw' });
+    expect(r.lent).toEqual([{ id: '1', to: '2', why: ['Needs Magnara'], missing: [] }]);
+    expect(r.look).toEqual([]);
   });
 
   it('does not walk a book whose series the engine has no rules for', async () => {

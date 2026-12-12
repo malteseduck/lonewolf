@@ -205,6 +205,15 @@ describe('always a new Kai, and carried on from book to book (ADR 0047)', () => 
     expect(kit.from).toEqual(['axe', 'sword', 'quiver', 'flute', 'dagger', 'bow', { meal: 2 }, 'rope', 'potion', 'broadsword']);
     expect(kit.store || kit.storeGold).toBeFalsy();
   });
+  it('Book 26 sets out with the map of Bor and Book 27\'s ten, the Broadsword first', () => {
+    const kit = LW.KITS[26];
+    expect(kit.give).toEqual(['mapBor']);
+    expect([LW.itemName('mapBor'), LW.itemKind('mapBor')]).toEqual(['Map of Bor', 'special']);
+    expect(kit.gold).toBe(20);
+    expect(kit.choose).toBe(5);
+    expect(kit.from).toEqual(['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion']);
+    expect(kit.store || kit.storeGold).toBeFalsy();
+  });
   it('Book 27 sets out with the map of Bhanar and the same ten, the Broadsword first', () => {
     const kit = LW.KITS[27];
     expect(kit.give).toEqual(['mapBhanar']);
@@ -213,6 +222,14 @@ describe('always a new Kai, and carried on from book to book (ADR 0047)', () => 
     expect(kit.choose).toBe(5);
     expect(kit.from).toEqual(['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion']);
     expect(kit.store || kit.storeGold).toBeFalsy();
+  });
+});
+
+describe('a draw\'s bonus for each Discipline past some', () => {
+  it('names the Kai rank in the New Order (Book 26: +1 for each rank above Kai Grand Sentinel), the series\' Disciplines before', () => {
+    expect(LW.condName({ plus: 1, each: 'neworder', over: 7 })).toBe('your Kai rank');
+    expect(LW.condName({ plus: 1, each: 'grandmaster', over: 5 })).toBe('your Grand Master Disciplines');
+    expect(LW.condName({ plus: 1, each: 'magnakai', over: 3 })).toBe('your Magnakai Disciplines');
   });
 });
 

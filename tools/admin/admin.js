@@ -59,9 +59,12 @@ async function load() {
   }
   books = j.books;
   running = j.running;
+  const firstLoad = first;
   if (first) { first = false; fromAddress(); }
   render();
-  loadSetup();
+  // the first setup list was asked for at start, while the status was read; drawn again now that
+  // whether a job is running is known
+  if (firstLoad) { if (setup.length) renderSetup(); } else loadSetup();
 }
 const book = (code) => books.find((b) => b.code === code);
 
@@ -634,7 +637,12 @@ function toast(t, ms = 3000) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
 
+// the status takes a moment (every book's folder is read): say so where the steps go, and ask for the
+// setup list meanwhile
+$('#detail').innerHTML = '<p class="loading">Reading the books on disk...</p>';
+const loading = load();
+loadSetup();
 // a job started before this page loaded (or from another tab) is followed too
-await load();
+await loading;
 const { j: jobs } = await api('jobs');
 if (Array.isArray(jobs) && jobs[0]?.state === 'running') follow(jobs[0]);

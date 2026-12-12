@@ -4,7 +4,7 @@ Two jobs done by hand for each imported book, after importing it and writing its
 (`tools/reading_copy.py`): the **item table**, so the engine gives, offers, takes and gates what the
 text says (spec 4.5a), and the **fight pictures**, so every fight has a plate (spec 6.5). Book 1
 has both (2026-10-01); Book 2 has both (table 2026-10-01, pictures 2026-10-02). Books 3-22 have
-their tables (Book 3 2026-10-03, 4-12 2026-10-05, 13 and 14 2026-10-17, 15, 16, 17 and 18 2026-10-25, 19 and 20 2026-10-26, 21 2026-10-31, 22 2026-11-02, 23 2026-11-03, 24 and 25 2026-11-13, 27 2026-11-16). The field reference is in `book-format.md` ("Section", "Item tables").
+their tables (Book 3 2026-10-03, 4-12 2026-10-05, 13 and 14 2026-10-17, 15, 16, 17 and 18 2026-10-25, 19 and 20 2026-10-26, 21 2026-10-31, 22 2026-11-02, 23 2026-11-03, 24 and 25 2026-11-13, 27 2026-11-16, 26 2026-12-02). The field reference is in `book-format.md` ("Section", "Item tables").
 
 Never put the book's text anywhere but `data/projectaon/`: tools print section numbers and
 counts, the table holds only the book's short item names, and everything else is in our words.
@@ -333,6 +333,15 @@ about 25 needed nothing (the importer's Meals and draws, the rangers' and the en
 the Claw and Compass given (103, 228), lost (72) and restored (246), 106's gate on Magnara, the draws by his ENDURANCE the importer left
 free (63, 237), the Arrows loosed (6, 23, 173, 253, 312), and the Kai Weapon notched by the Claw (46, 122, 248, 323: by hand, as is
 131's half of the Arrows). No importer miss came back.
+Book 26 (from the draft, 2026-12-02): no errors; 14 items, 138 sections; 111 left out. Of the draft’s 151 sections, 121 with a todo,
+about 30 needed nothing (enemy arrows and crossbow bolts read as Arrows, a Bronze Disc or Sun-crystal only used, draws the importer reads),
+its Bronze Disc was Book 19’s (another object: `bronzeDisc26`, as the Sun-crystal is not Book 18’s), and it left as todos the
+Endurance at 24, 54, 69, 91, 94, 190, 296, 315 and 333. Sections it did not touch needed an entry: every fight’s Kai Weapon mark (all
+come after 318, underground by footnote 8; the wasps winged, the golem and the tomb’s lid stone), the lid fought as an obstacle with
+no attack of the mind (27, 299), the gates the importer read in part (32, 228, 243, 251: the Bow and an Arrow besides Magi-magic and
+the rank; 194: Bardsmanship besides the rank), 118’s gate on Magnara, the draws it left free (44 the number lost, 48, 158 and 262
+odd or even, 180 the Rope, 192 the Kai Weapon’s kind), the first two rounds without loss (146, 215), the Jug of Vinegar thrown (152,
+298) and 332’s find, the same as 37’s. No importer miss came back.
 `--json` also writes `data/projectaon/<book>/check-items.json`, which `tools/book_status.py` reads
 for checklist step 5 (the dashboard's "Check items" runs it so).
 
