@@ -128,6 +128,11 @@ when the owner presses it.
 `git commit`, it runs `uv run --project tools python tools/docs_check.py`, and a failure blocks the
 commit (ADR 0044).
 
+It also lists `sandbox.excludedCommands` (`uv run *`, `npm test*`, `npm run *`, `node *`): these run
+outside Claude's sandbox, which otherwise stops Pillow's DLL loading and pytest's cache writes for
+the agent drawer's `svc-lonewolf` user. That user's own rights, limited to the repository, are the
+wall (ADR 0048).
+
 **Why.** Docs drift a little with every change, and each drift misleads the next agent. Reading for
 drift is costly, so the cheap, certain part runs on every commit and the costly part (the skill,
 below) only when it is worth it.

@@ -1,4 +1,7 @@
 {
+  "sandbox": {
+    "excludedCommands": ["uv run *", "npm test*", "npm run *", "node *"]
+  },
   "hooks": {
     "PreToolUse": [
       {
