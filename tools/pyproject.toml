@@ -21,3 +21,6 @@ dev = [
 [tool.uv]
 package = false
 system-certs = true  # Windows' certificate store: on this PC PyPI's certificate fails without it
+# copies, not hardlinks into the installing user's cache: a hardlink keeps the cache file's permissions, so a
+# package installed as the owner could not be loaded by the drawer's svc-lonewolf (Pillow: "DLL load failed")
+link-mode = "copy"

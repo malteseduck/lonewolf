@@ -35,6 +35,8 @@ export const ITEMS = {
 const bowArrow = { any: [{ weapon: ['bow'], arrows: 1, label: 'a Bow and an Arrow' }] };
 // the burning Arrow: a Bow, an Arrow, Magi-magic and Kai Grand Guardian (the importer read the last two only)
 const flameshaft = { any: [{ weapon: ['bow'], arrows: 1, disc: 'magiMagic', rank: 9, label: 'a Bow and an Arrow, Magi-magic and the rank of Kai Grand Guardian' }] };
+// below a rank: a way for who has yet to reach it, which the importer leaves open to all (as Book 20's table)
+const below = (rank, cond, label) => ({ any: [{ ...cond, not: { rank }, label }] });
 const has = (item) => ({ item });
 const hasNot = (item) => ({ item, not: true });
 const arrow = { take: [{ arrows: 1 }] };
@@ -123,6 +125,7 @@ export const SECTIONS = {
   146: { take: [{ arrows: 2 }], ...ambush },
   151: { ep: -4 },
   152: { take: [{ item: 'jugOfVinegar' }] },
+  153: { need: { 309: below(9, { disc: 'assimilance' }, 'Assimilance below Kai Grand Guardian') } },
   154: { need: { 211: bowArrow } },
   156: fight(),
   158: { rolls: oddEven(-1, -2) },
@@ -146,7 +149,7 @@ export const SECTIONS = {
   194: { need: { 295: { any: [{ disc: 'bardsmanship', rank: 10, label: 'Bardsmanship and the rank of Sun Knight' }] } } },
   196: { ep: -3, ...won(3, 65, 189) },
   199: { ep: -4 },
-  206: ashexa,
+  206: { ...ashexa, need: { 221: below(8, {}, 'below Kai Grand Defender') } },
   208: won(3, 65, 189),
   211: arrow,
   212: { need: { 19: bowArrow } },

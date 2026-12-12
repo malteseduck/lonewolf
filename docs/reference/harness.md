@@ -129,9 +129,12 @@ when the owner presses it.
 commit (ADR 0044).
 
 It also lists `sandbox.excludedCommands` (`uv run *`, `npm test*`, `npm run *`, `node *`): these run
-outside Claude's sandbox, which otherwise stops Pillow's DLL loading and pytest's cache writes for
-the agent drawer's `svc-lonewolf` user. That user's own rights, limited to the repository, are the
-wall (ADR 0048).
+outside Claude's sandbox for the agent drawer's `svc-lonewolf` user. That user's own rights, limited
+to the repository, are the wall (ADR 0048). Its "Access is denied" on Pillow's DLL and on
+`.pytest_cache` came from file permissions, not the sandbox: uv hardlinked packages from the
+installing user's cache, and a hardlink keeps the cache file's permissions. `tools/pyproject.toml`
+sets `link-mode = "copy"`, so installed files inherit the repository's permissions. If a file still
+refuses `svc-lonewolf`, `icacls <path> /reset /T` puts the inherited permissions back.
 
 **Why.** Docs drift a little with every change, and each drift misleads the next agent. Reading for
 drift is costly, so the cheap, certain part runs on every commit and the costly part (the skill,

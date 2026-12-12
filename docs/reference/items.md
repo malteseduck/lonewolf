@@ -341,7 +341,9 @@ come after 318, underground by footnote 8; the wasps winged, the golem and the t
 no attack of the mind (27, 299), the gates the importer read in part (32, 228, 243, 251: the Bow and an Arrow besides Magi-magic and
 the rank; 194: Bardsmanship besides the rank), 118’s gate on Magnara, the draws it left free (44 the number lost, 48, 158 and 262
 odd or even, 180 the Rope, 192 the Kai Weapon’s kind), the first two rounds without loss (146, 215), the Jug of Vinegar thrown (152,
-298) and 332’s find, the same as 37’s. No importer miss came back.
+298) and 332’s find, the same as 37’s. No importer miss came back. A re-read on 2026-12-11 (139 sections) added the two ways
+the importer left open to every rank, as Book 20's table gates them (`below`): 153's for Assimilance short of Kai Grand Guardian and
+206's short of Kai Grand Defender.
 `--json` also writes `data/projectaon/<book>/check-items.json`, which `tools/book_status.py` reads
 for checklist step 5 (the dashboard's "Check items" runs it so).
 

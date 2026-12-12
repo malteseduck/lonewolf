@@ -30,6 +30,11 @@ ESRGAN_URL = 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/
 ESRGAN_EXE = 'realesrgan-ncnn-vulkan.exe'
 ESRGAN_FILES = [ESRGAN_EXE, 'models/realesrgan-x4plus.param', 'models/realesrgan-x4plus.bin']
 VENV, PADDLE = 'tools/.venv', 'tools/.venv-paddle'
+# the OCR venv's Python, in the repository (git-ignored) rather than the installing user's profile, which the
+# drawer's svc-lonewolf cannot read; the name is the folder uv gives that version on Windows
+PY312 = '3.12.15'
+PY312_DIR = 'tools/python'
+PY312_EXE = f'{PY312_DIR}/cpython-{PY312}-windows-x86_64-none/python.exe'
 
 
 def p(*parts):
@@ -158,7 +163,8 @@ def unpack_realesrgan(data):
 COMMANDS = {
     'venv': lambda: [['uv', 'sync', '--project', 'tools']],  # tools/.venv at uv.lock's versions
     'npm': lambda: [[shutil.which('npm') or 'npm', 'ci']],
-    'ocr': lambda: [['uv', 'venv', '--allow-existing', '--system-certs', '--python', '3.12', PADDLE],
+    'ocr': lambda: [['uv', 'python', 'install', '--install-dir', PY312_DIR, '--no-bin', '--system-certs', PY312],
+                    ['uv', 'venv', '--allow-existing', '--system-certs', '--python', PY312_EXE, PADDLE],
                     # the GPU build (CUDA 12.6, this PC's RTX 2060): a map in a minute, where the CPU one took ten
                     ['uv', 'pip', 'install', '--system-certs', '--python', f'{PADDLE}/{PYEXE}', 'paddlepaddle-gpu==3.3.1',
                      '--index-url', 'https://www.paddlepaddle.org.cn/packages/stable/cu126/',

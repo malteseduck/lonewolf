@@ -6,7 +6,7 @@ import pytest
 from conftest import ROOT
 
 SKIP = {'data', 'art', 'node_modules', 'backups', '.git', '.venv', '.venv-paddle', '.vitest', 'release',
-        'realesrgan', '.claude', '__pycache__'}
+        'realesrgan', 'python', '.claude', '__pycache__'}  # python: tools/python, the OCR venv's own Python
 
 
 def scripts():

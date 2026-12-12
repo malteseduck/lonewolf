@@ -116,6 +116,12 @@ def test_install_runs_its_commands_and_stops_at_a_failure(root):
     ran.clear()
     assert setup.install('ocr', run=lambda argv: ran.append(argv) or 2) == 2
     assert len(ran) == 1  # stopped after the first command
+    ran.clear()
+    assert setup.install('ocr', run=lambda argv: ran.append(argv) or 0) == 0
+    # its Python 3.12 in tools/python, not the installing user's profile, so the drawer's svc-lonewolf can run it
+    assert ran[0][:4] == ['uv', 'python', 'install', '--install-dir'] and ran[0][4] == setup.PY312_DIR
+    assert ran[1][:2] == ['uv', 'venv'] and ran[1][ran[1].index('--python') + 1] == setup.PY312_EXE
+    assert setup.PY312_EXE.startswith(setup.PY312_DIR + '/')
     assert setup.install('uv') == 1  # not ours to install
     assert setup.install('nope') == 1
 
