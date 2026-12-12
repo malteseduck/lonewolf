@@ -151,22 +151,12 @@ def test_prompt_asks_every_map_for_round_8s_richness_without_new_features():
         assert 'with its colours' not in p
 
 
-def test_prompt_with_the_example_pair_shows_round_8_rather_than_describing_it():
-    # owner, 2026-11-07: Book 1's scan and round 8 attached as a before and after got Book 6 near round 8's
-    # look, where no wording had; but it took Book 1's tan ground and ivy too, so the map's own colours are named
+def test_prompt_with_the_example_pair_is_one_line_on_the_words():
+    # owner, 2026-12-12 (ADR 0004): the pictures alone painted Books 26 and 27 richer than the ~900-character
+    # prompt did, but lost a letter of one name; one line on the words kept both
     p = map_labels.prompt([PLACE, CAPTION], True, 'Repaint this map of somewhere. The plains are green.', example=True)
-    assert p.startswith('The first picture is a printed fantasy map and the second')
-    assert 'third picture' in p and p.index('third picture') < p.index('Keep every place')
-    # round 4 read "not its colours, ground..." as change little: take only the painting, not the colours
-    assert "only the way of painting, not the example's colours" in p and 'not its colours' not in p
-    assert 'each tree' in p and 'The plains are green.' not in p  # nor style.txt
-    # owner, 2026-11-08: Books 6-9 came back 35-40% darker than their scans: more shading, not darker
-    assert p.lower().count('dark') == 1 and 'not from darkening' in p and 'as light overall as' in p
-    assert 'never a flat blob' not in p  # the example shows the look; the long description is left out
-    # owner, 2026-11-07: basic guidance only, as the round that came close had; no label list
-    assert 'HOLMGARD' not in p and 'SCALE' not in p and len(p) < 1100
-    # round 6, mostly what to keep, came back a near copy: the keeping is one sentence, numbers included
-    assert p.count('Keep ') == 1 and 'word and number exactly' in p and 'add no features' in p
+    assert p == 'Keep every word and number exactly as written.\n'
+    assert 'HOLMGARD' not in p and 'The plains are green.' not in p  # no label list, no style.txt
 
 
 def test_prompt_keeps_the_maps_drawn_spirit_not_realism():

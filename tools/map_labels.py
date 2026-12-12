@@ -306,20 +306,10 @@ def names(labels):
     return ', '.join(out)
 
 
-EXAMPLE = ('The first picture is a printed fantasy map and the second is the same map repainted by hand. Repaint the '
-           'third picture, a different map, the way the second was painted. Take only the way of painting, not '
-           'the example\'s colours or ornament. Be bold: the result must look richly painted, not like the printed '
-           'original, yet as light overall as the printed original and its colours as clear: the depth comes from '
-           'shading, light against shadow, not from darkening. Ink every outline crisply. Paint the woods with '
-           'each tree given definition, a sunlit crown and a shaded side. Vary the meadows from light to rich '
-           'green with painted shading. Sculpt each mountain with a sunlit face and a shadow side. Give rivers '
-           'and lakes depth. Enrich the frame, '
-           'shields, panels and compass with shading and fine detail, in their own colours. '
-           'Keep every place, line, word and number exactly where and as it is, and add no features.\n')
-# Book 6: round 3, with no word on colour, took Book 1's tan ground, grey peaks and ivy; round 4, told
-# "not its colours, ground, border or decoration", came back clean but plain (owner, 2026-11-07).
-# Round 6, mostly clauses on what to keep, came back a near copy with its scale's figures garbled: the
-# keeping is one line now, the rest the painting (owner, 2026-11-07)
+EXAMPLE = 'Keep every word and number exactly as written.\n'
+# The pictures carry the look: Books 26 and 27 came out richer with no text than with ~900 characters on
+# the painting, which flattened it, but lost a letter of one name; this line kept both (owner,
+# 2026-12-12, ADR 0004)
 
 
 def prompt(labels, lettered=False, style=None, lettering=None, example=False):
@@ -328,8 +318,8 @@ def prompt(labels, lettered=False, style=None, lettering=None, example=False):
     round); they are erased from its picture and lettered afterwards, so the prompt only asks it not
     to letter the bare places. Book 1's rounds behind the wording: docs/reference/map-upscale.md.
     example: Book 1's lettered input and round 8 go to Gemini first, as a before and after, and the prompt
-    points at them instead of describing the look (owner, 2026-11-07, ADR 0004)."""
-    if example:  # basic guidance only: no label list, no style (owner: the close round had neither)
+    is one line on the words, nothing on the look (owner, 2026-12-12, ADR 0004)."""
+    if example:  # no label list, no style, no painting words
         return EXAMPLE
     # style: the book's own look, from style.txt beside the list. The default asks for forests and
     # water, and Gemini painted Book 3's snowfields as green woodland with it

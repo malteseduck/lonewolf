@@ -288,17 +288,17 @@ Commands run from the project root as
    hills and forests ask for the same.
    On every map but Book 1 the prompt starts instead from an example pair (`--example`, which the
    editor passes once Book 1's `work/map-2k-lettered.jpg`, round 8's own input, and
-   `work/map-gemini-8.jpg` are on disk; JPEGs, as the 4 MB `map-2k.png` is too big to paste): it points
-   at the first two pictures as a before and after, asks for the same way of painting, keeping the
-   map's own colours, ground and border but with the example's depth and variety (light meadows,
-   defined trees, sunlit and shaded mountain faces, the frame enriched; Book 6's round 4, told "not its
-   colours", came back plain), as light overall as the printed map, the depth from shading and not
-   darkening, and to keep every place, line and word and add nothing. Round 8 goes in lightened:
+   `work/map-gemini-8.jpg` are on disk; JPEGs, as the 4 MB `map-2k.png` is too big to paste): the
+   three pictures go in, a before, an after and the map, and the prompt is the one line "Keep every
+   word and number exactly as written." (owner, 2026-12-12). The ~900-character prompt it replaced,
+   on the way of painting, flattened Books 26 and 27; the pictures alone painted them richer but lost
+   a letter of one name, and the line kept both. Colour changes it brings (Book 27's roads brown,
+   its swamp water) are accepted. Round 8 goes in lightened:
    writing the prompt runs `map_example.py`, which makes `work/map-gemini-8-light.jpg` beside it, the
    mid-tones lifted to 85% of the scan's median brightness while ink and deep shadows stay put and
    colour keeps its strength (owner, 2026-11-08: Books 6-9 came back 35-40% darker than their scans,
    as round 8 is a third darker than its own; "more shading, not darker", but not washed out). That is all: no label
-   list, no `style.txt`, no description of the look (ADR 0004, 2026-11-07).
+   list, no `style.txt`, no description of the look (ADR 0004, 2026-12-12).
 6. **The owner runs it** in a new Gemini chat (Pro) with, in order, Book 1's `map-2k-lettered.jpg`,
    Book 1's round 8 (its lightened copy) and this map's `map-2k-lettered.jpg` attached (step 7's thumbnails 1 to 3)
    (about 1180 px out, 1024 px since November) and saves `map-gemini-<n>.jpg`. Or step 7's **Send to agent**
