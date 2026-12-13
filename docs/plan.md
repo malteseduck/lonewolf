@@ -156,7 +156,7 @@ What a book's play-through left to the player that the engine could take over:
   190 or 265). The hut's Rope and Lantern are found elsewhere too, so holding them proves nothing; a
   mark set when a loot entry is taken (`loot: [{ item, mark }]`) would do it.
 - **A draw that asks whether the number is even or odd** (Book 14's 177 and 232, Book 15's 105, Book 16's
-  285). `ranges` takes intervals only, so both ways stay open after the draw; an `even` / `odd`
+  285, Book 27's 64 and 293, where the Claw notches the Kai Weapon by 2 or by 1). `ranges` takes intervals only, so both ways stay open after the draw; an `even` / `odd`
   range would gate them.
 - **A gate on a rank not yet reached** (Book 17's 254 and 300: "if you have Kai-surge (Kai-screen) but
   have yet to reach" Sun Lord (Sun Thane)). The engine can gate it already, `any: [{ disc, not: { rank } }]`,
@@ -192,6 +192,9 @@ What a book's play-through left to the player that the engine could take over:
 - **A fee or, short of it, an item** (Book 23's 32: 8 Lune or 2 Gold Crowns, else 1 Weapon or 1
   Backpack Item of his choice). The section has one way on, so no gate can split it; a `take` that
   asks the price first and a `pick` only when he is short would take it. It is the table's todo there.
+  Book 27's 45 and 83 ask a price in kinds (a Weapon, 3 or 4 Gold Crowns and a Backpack Item, what he
+  lacks paid in other things of like worth): a `take` of the Crowns and a `pick` of each kind would
+  take it where he holds them all. Their todos there.
 - **Offerings that give back ENDURANCE** (Book 21's festival: 182, 1 for each Gold Crown laid down; 277,
   3 for each Backpack Item; 103, 6 for each Special Item but the Moonstone and the Iron Skull). 182's
   stake takes the Crowns but not the points; a stake or a pick that restores so much a unit would take

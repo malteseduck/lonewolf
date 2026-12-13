@@ -359,6 +359,16 @@ left open (130, which had been read as X alone, shutting out a hero with the ite
 gate read too narrowly). Books 1-26, 28, 29 unchanged by it. Left: 130 (listed as `gate`: the item table's to complete), 64, 293
 (odd or even), 54, 63, 237 (an item, weapon, wound or "0 = 10").
 
+Book 28 as of 2026-12-13, after its step 3: 300 sections, 27 fights, Random 31 (23) / 8, gates 39 / 14 / 0, illustrated 35, dead 4,
+puzzles 0, Meals 6, fights 12 / evasion 0, enemies 7 / 4 / 2 (before it: fights 10). Step 3 taught: a rank, then an item, "the rank
+of Y and possess the Xi-die" (248's way to 126: the rank read, the item the item table's; "or possess" stays open); a sentence ends
+at a closing quote after its stop, "...the Kai!’ You may add 3 to your COMBAT SKILL" (63, found by reading: the rule had been
+glued to the battle-cry and refused; 77 and 143, read before, no longer carry the battle-cry's "Weapon" into the rule); a reason
+after "because" holds no condition, "reduce your COMBAT SKILL by 4 ..., because of the disadvantage you experience while fighting"
+(39, found by reading: both were listed as design `cs-other`, the scan seeing a weapon or a second change in the glued sentence).
+Books 1-27, 29 unchanged by it, section for section. Left: 61, 164 ("0 = 10" with Endurance bonuses), 65, 73 (the Bow) — the item
+table's; 218, 221, 234, 275 (the number counts).
+
 Introductions: 7, 7, 9, 4, 10, 7, 10, 10, 8, 9, 8, 8 paragraphs. The free Random Number sections
 left are those where the number counts gold or Endurance, plays a game, or is changed by a bow, a
 weapon in hand, an item or a wound: work for each book's item table.

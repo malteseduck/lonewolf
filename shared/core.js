@@ -90,6 +90,7 @@
     mapGazadHelkona: { name: 'Map of Gazad Helkona', kind: 'special', glyph: 'treasure-map' },
     mapBor: { name: 'Map of Bor', kind: 'special', glyph: 'treasure-map' },
     mapBhanar: { name: 'Map of Bhanar and the Chai Borderlands', kind: 'special', glyph: 'treasure-map' },
+    mapLissan: { name: 'Map of the Great Lissan Plain', kind: 'special', glyph: 'treasure-map' },
     mapTentarias: { name: 'Map of the Western Tentarias', kind: 'special', glyph: 'treasure-map' },
     mapMaakengorge: { name: 'Map of the Maakengorge', kind: 'special', glyph: 'treasure-map' },
     mapIxia: { name: 'Map of Ixia and the Hardlands', kind: 'special', glyph: 'treasure-map' },

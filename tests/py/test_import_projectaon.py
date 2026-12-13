@@ -480,6 +480,10 @@ def test_grand_master_book_19_phrasings(grand, tmp_path):
         'disc': 'magiMagic', 'rank': 5}
     assert g('If you possess a Lantern and Magi-magic, turn to 5.') == {'disc': 'magiMagic'}
     assert g('If you possess a Lantern or Magi-magic, turn to 5.') is None   # the item instead: open
+    # a rank, then an item (Book 28's 248): the rank read, the item the table's; not a discipline after the "and"
+    assert g('If you have reached the rank of Kai Grand Guardian and possess the Lantern, turn to 5.') == {'rank': 5}
+    assert g('If you have reached the rank of Kai Grand Guardian and possess a Lantern, turn to 5.') == {'rank': 5}
+    assert g('If you have reached the rank of Kai Grand Guardian or possess the Lantern, turn to 5.') is None
     # a list, the rank in its middle (Book 26's 83, 250): read, not dropped; but not when the list's last word is "or"
     assert g('If you possess Magi-magic, have attained the rank of Kai Grand Guardian or higher, and you now wish to use it, '
              'turn to 5.') == {'disc': 'magiMagic', 'rank': 5}
@@ -563,6 +567,12 @@ def test_cs_rule_a_penalty_from_the_foes_weapons_is_for_the_whole_fight(kai):
     ('If you have reached the Kai rank of Guardian, reduce your COMBAT SKILL by 2.', (-2, {'rank': 7}, None)),
     # a plus sign before the figure (Book 27's 37, 186, 297)
     ('You may add +2 to your COMBAT SKILL for the duration of this fight, for your allies are helping you.', (2, None, None)),
+    # a reason given with "because", its "while" no condition (Book 28's 39)
+    ('You must reduce your COMBAT SKILL by 4 for the duration of this fight, because of the trouble you have while climbing.',
+     (-4, None, None)),
+    # the rule after a shout that ends in a closing quote, not one sentence with it (Book 28's 63)
+    ('‘Charge, if you dare!’ You may add 3 to your COMBAT SKILL for the duration of this combat.', (3, None, None)),
+    ("'Hold, when I say!' You may add 3 to your COMBAT SKILL.", (3, None, None)),
 ])
 def test_cs_rule_reads_a_whole_fight_adjustment(kai, text, expect):
     assert kai['cs_rule'](text) == expect

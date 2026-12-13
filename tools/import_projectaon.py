@@ -105,7 +105,8 @@ def rows(s):
 
 
 def sentences(text):
-    return [s.strip() for s in re.split(r'(?<!i\.e\.)(?<!e\.g\.)(?<=[.!?])\s+', text) if s.strip()]  # "(i.e. you possess ...)"
+    # "(i.e. you possess ...)" is one sentence; "...the Kai!’ You may add 3" two (Book 28's 63: a closing quote after the stop)
+    return [s.strip() for s in re.split(r'(?<!i\.e\.)(?<!e\.g\.)(?:(?<=[.!?])|(?<=[.!?][’”\'"]))\s+', text) if s.strip()]
 
 
 def gm_names(s):
@@ -270,7 +271,9 @@ def gate_head(text):
             if k and rank_of(k.group(1)):
                 need['rank'] = rank_of(k.group(1))
             return need
-    k = re.search(r'(?:reached|attained|achieved) the (?:Kai |Magnakai )?rank of ([A-Za-z -]+?)(?: or (?:higher|above|more))?(?:,|\.| you| \(|$)', head + '.')
+    # "the rank of Y and possess the Xi-die" (Book 28's 248): the rank read, the item the item table's
+    k = re.search(r'(?:reached|attained|achieved) the (?:Kai |Magnakai )?rank of ([A-Za-z -]+?)(?: or (?:higher|above|more))?'
+                  r'(?:,|\.| you| \(|$| and (?:you )?(?:possess|have|carry) (?:an?|the) (?!(?:Kai |Magnakai |Grand Master )?Disciplines?\b))', head + '.')
     if k and rank_of(k.group(1)):
         return {'rank': rank_of(k.group(1))}
     c = re.fullmatch(r'If you have completed (the Lore-circles? of .+)', head.strip())
@@ -458,7 +461,8 @@ def cs_rule(whole):
         cond = condition(u.group(1)) if u else condition(i.group(1)) if i else None
         if (u or i) and (not cond or set(cond) - {'disc', 'every', 'rank', 'circle'}):
             return None
-        if not (u or i) and re.search(r'\b(?:if|unless|when|while|whenever|should)\b', s, re.I):
+        # a reason after "because" ("... while fighting up a ladder", Book 28's 39) conditions nothing
+        if not (u or i) and re.search(r'\b(?:if|unless|when|while|whenever|should)\b', re.sub(r',?\s*\bbecause\b.*', '', s), re.I):
             return None
         found.append((n, cond if i else None, cond if u else None))
     return found[0] if len(found) == 1 else None

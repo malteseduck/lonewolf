@@ -1,109 +1,150 @@
-// DRAFT by tools/items_draft.mjs (2026-10-31): 99 sections, 71 with a todo.
-/* Book 28thos's items, drafted by script (ADR 0036): only the plain readings are filled in (Gold Crowns,
-   Meals and known items found, offered or lost; Endurance on arrival; gates; a shot's ranges; a fight's plain rules).
-   Each todo names what the draft left to read in that section. Refine it by docs/reference/items.md:
-   read every todo's section and the reading list (items-reading.txt), add the book's own items, the
-   rolls, fights and the rest, then take out this header's first line. */
-export const ITEMS = {};
+/* Book 28's items and the other bookkeeping its text asks of the player, read section by section and
+   written down by hand from the script's draft (see items-01fftd.js for the fields, docs/reference/book-format.md
+   for the later ones, and docs/reference/items.md for how). Notes on this book:
+     - The Kai Weapon's higher bonus is marked where the text says the time, the place or the foe: by night against
+       the Nahba Worms (17, 262) and the bandit (148), by day against the Chagarashi on the carriage (18, 243), in
+       the catacombs (50, 54), the yansi trapdoor (Magnara and Illuminatus named: 76), the Brumalghasts (Valiance
+       named: 200).
+     - The Kai Weapon is knocked from his hand for the fights at 106, 172 and 225, and stolen at 139: kept aside and
+       given back at 12 or 128. The robbers' fights with it (71, 136, 254) are fought as printed; footnotes 7-9
+       leave a bonus for the robber to the player.
+     - The Arrow of Atonement (267) is a Special Item, not one of the Quiver's Arrows: the shot at 65 is a plain
+       draw with Grand Weaponmastery with Bow's +5, which spends no Arrow, and 137's and 173's way there wants a Bow
+       and that Arrow. At 6, without a Bow, footnote 6 is the player's.
+     - Rakholi's prices are in Gold Crowns or Ren at 10 to the Crown (124); Kumal's bundle and swap (192) are by hand.
+     - The trapdoor's burns (138, 185, 213) are less with Deliverance.
+     - The ways for who lacks a Discipline at a rank, which the importer leaves open to all, are gated (16, 95, 178,
+       261, 289), as are 36's span of ranks and 168's and 248's ways for neither.
+     - Bow gates want an Arrow; the Arrows loosed (77, 174, 186, 276) are taken there. 73 is a bow shot.
+   Item names are the book's own labels for them; everything else is in our words. */
+export const ITEMS = {
+  kirusami: { name: 'Chai Spear', kind: 'weapon', weapon: ['spear'], cs: 1, glyph: 'halberd', about: 'A Kirusami, the halberd-like polearm of the Chai Imperial Guard: it fights as a Spear, +1 COMBAT SKILL.' },
+  angsei: { name: 'Ang’sei', kind: 'special', glyph: 'mail-shirt', fightCs: 2, free: true, about: 'A waistcoat of light golden mail from the Imperial Guard’s armoury: worn in a fight, the enemy’s COMBAT SKILL is 2 less, which the page counts as +2 to yours. Carried beyond the limit of Special Items.' },
+  xiDie: { name: 'Xi-die', kind: 'special', glyph: 'dice-six-faces-five', free: true, about: 'Captain Chan’s pair of heavy ivory fortune-telling dice, kept in a tunic pocket. Carried beyond the limit of Special Items.' },
+  arrowOfAtonement: { name: 'Arrow of Atonement', kind: 'special', glyph: 'winged-arrow', about: 'A shimmering korlinium arrow made by the Elder Magi, with the power to slay Autarch Sejanoz. Shot from a Bow where the text says; it is not one of your Arrows.' },
+  tomeOfTzu: { name: 'Tome of Tzu', kind: 'special', glyph: 'spell-book', about: 'A little book of metal leaves under a jewelled cover, written in an old Chai script you cannot read.' },
+  sabitoRoot: { name: 'Sabito Root', kind: 'backpack', glyph: 'root-tip', about: 'Lets you breathe under water for a while; used up once taken.' },
+  anduiFlask: { name: 'Andui Flask', kind: 'backpack', glyph: 'fizzing-flask', about: 'Whatever liquid is poured into it comes out pure.' },
+  ashexaConcentrate: { name: 'Ashexa Concentrate', kind: 'backpack', glyph: 'potion-ball', heal: 6, about: 'A potion of the healing fungus, one dose: it restores 6 ENDURANCE.' },
+  riceWine28: { name: 'Rice Wine', kind: 'backpack', glyph: 'square-bottle' },
+};
+
+const bowArrow = { any: [{ weapon: ['bow'], arrows: 1, label: 'a Bow and an Arrow' }] };
+const has = (item) => ({ item });
+const hasNot = (item) => ({ item, not: true });
+// the way for who does not meet `cond`, which the importer leaves open to all
+const lacks = (cond, label) => ({ any: [{ not: cond, label }] });
+const arrow = { take: [{ arrows: 1 }] };
+// a number drawn that is odd costs `odd` ENDURANCE, even `even`
+const oddEven = (odd, even) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ range: [n, n], ep: n % 2 ? odd : even }));
+const KAI = ['spawnsmite', 'alema', 'magnara', 'sunstrike', 'kaistar', 'valiance', 'ulnarias', 'raumas', 'illuminatus', 'firefall'];
+const kai = (...vs) => ({ fight: { kaiWeapon: vs } });
+// the Kai Weapon knocked from his hand: fought with his other weapons, or bare-handed
+const dropped = { fight: { barred: ['special'] } };
+// the ice-fiend's bolt: the number by his ENDURANCE, 0 as 10 (61, 164)
+const fall = { zeroTen: true, rntMod: [{ ep: [25, 99], plus: 2 }, { ep: [-99, 15], plus: -2 }], ranges: { 271: [-99, 3], 131: [4, 8], 291: [9, 99] } };
+// the trapdoor's burns, less with Deliverance
+const burns = (n, less) => ({ when: [{ unless: { disc: 'deliverance' }, ep: -n }, { if: { disc: 'deliverance' }, ep: -less }] });
+const xiDie = { loot: [{ item: 'xiDie' }] };
+const laumspur = ['potion', 'decanter25'];
+// Rakholi's prices: so many Ren, or a Gold Crown for every 10
+const ren = (n) => ({ cost: n, coin: 'ren', alt: n / 10 });
+const atonement = { 65: { any: [{ weapon: ['bow'], item: 'arrowOfAtonement', label: 'a Bow and the Arrow of Atonement' }] } };
 
 export const SECTIONS = {
-  6: { todo: 'Arrows: as the text says' },
-  8: { todo: 'an item no table knows yet: as the text says' },
-  12: { todo: 'an item no table knows yet: as the text says' },
-  17: { ep: -3, todo: 'a fight: as the text says' },
-  18: { ep: -4, todo: 'a fight: as the text says' },
+  6: { todo: 'Without a Bow, footnote 6 is yours to settle: a Bow found with the Arrow (drop a Weapon for it if need be), the Arrow loosed without one, or the mission failed' },
+  8: { take: [{ gold: 'half' }, { coin: 'ren', n: 'half' }] },
+  12: { back: ['kaiWeapon28'] },
+  16: { need: { 107: lacks({ disc: 'grandWeaponmastery', rank: 7 }, 'not Grand Weaponmastery at Kai Grand Sentinel') } },
+  17: { ep: -3, ...kai('night') },
+  18: { ep: -4, fight: { kaiWeapon: ['day'], rounds: [{ upTo: 2, foeLoss: 0, note: 'Its first attack: no loss to it' }] } },
   21: { ep: -5 },
-  28: { todo: 'Endurance: as the text says' },
+  28: { ep: -3 },
   29: { ep: -1 },
-  34: { todo: 'an item no table knows yet: as the text says' },
-  39: { todo: 'a fight: as the text says' },
-  44: { need: { '73': { any: [{ weapon: ['bow'], arrows: 1, label: 'a Bow and an Arrow' }] } }, todo: 'a gate: as the text says' },
+  34: xiDie,
+  36: { need: { 185: { any: [{ disc: 'kaiAlchemy', not: { rank: 10 }, label: 'Kai-alchemy below Sun Knight' }] } } },
+  44: { need: { 73: bowArrow } },
   46: { ep: -1 },
   48: { ep: -4 },
-  50: { todo: 'a fight: as the text says' },
-  54: { todo: 'a fight: as the text says' },
+  50: kai('underground'),
+  54: kai('underground'),
   55: { ep: -4 },
   57: { ep: -3 },
-  58: { todo: 'Meals: as the text says' },
-  61: { todo: 'a draw: as the text says' },
-  63: { todo: 'a fight: as the text says' },
+  61: fall,
   64: { ep: -3 },
-  65: { bowShot: { '79': [-99, 4], '238': [5, 8], '273': [9, 99] }, todo: 'a bow shot: as the text says' },
+  65: { rntMod: [{ mastery: 'bow', plus: 5, label: 'Grand Weaponmastery with Bow' }], ranges: { 79: [-99, 4], 238: [5, 8], 273: [9, 99] } },
   70: { ep: -1 },
-  71: { todo: 'a fight: as the text says' },
-  72: { todo: 'a fight: as the text says' },
-  73: { bowShot: { '17': [-99, 6], '26': [7, 99] }, todo: 'a bow shot: as the text says' },
+  73: { bowShot: { 17: [-99, 6], 26: [7, 99] } },
   75: { ep: -4 },
-  76: { todo: 'a fight: as the text says' },
-  77: { todo: 'Arrows and a fight: as the text says' },
-  82: { todo: 'a fight: as the text says' },
-  83: { todo: 'Endurance: as the text says' },
+  76: { fight: { kaiWeapon: ['stone', 'underground'], kind: 'obstacle', noMind: true } },
+  77: arrow,
+  83: { ep: -1 },
+  87: { loot: [{ item: 'potion' }, { item: 'potion' }, { item: 'gallowbrush' }, { item: 'ashexaConcentrate' }] },
+  95: { need: { 275: lacks({ disc: 'kaiAlchemy', rank: 10 }, 'not Kai-alchemy at Sun Knight') } },
   98: { ep: -3 },
-  102: { todo: 'items lost: as the text says' },
-  103: { todo: 'a gate: as the text says' },
-  106: { todo: 'a fight: as the text says' },
-  113: { todo: 'Arrows: as the text says' },
-  115: { todo: 'a fight: as the text says' },
-  120: { todo: 'items lost and an item no table knows yet: as the text says' },
-  124: { todo: 'Gold Crowns: as the text says' },
-  126: { todo: 'items: as the text says' },
-  128: { todo: 'an item no table knows yet: as the text says' },
+  102: { take: [{ item: 'sabitoRoot' }] },
+  103: { need: { 77: { any: [{ disc: 'magiMagic', rank: 9, weapon: ['bow'], arrows: 1, label: 'Magi-magic at Kai Grand Guardian, a Bow and an Arrow' }] } } },
+  106: dropped,
+  120: { take: [{ item: 'klorva' }] },
+  124: { loot: [{ meal: 1, ...ren(10) }, { arrows: 2, ...ren(10) }, { item: 'riceWine28', ...ren(10) }] },
+  128: { back: ['kaiWeapon28'] },
   131: { ep: -4 },
-  135: { todo: 'a fight: as the text says' },
-  136: { todo: 'a fight: as the text says' },
-  138: { ep: -3, todo: 'Endurance: as the text says' },
-  139: { todo: 'items lost: as the text says' },
+  137: { need: atonement },
+  138: burns(3, 1),
+  139: { take: [{ item: KAI, stash: 'kaiWeapon28' }] },
   142: { ep: -2 },
-  143: { todo: 'a fight: as the text says' },
-  148: { todo: 'a fight: as the text says' },
-  153: { todo: 'an item no table knows yet: as the text says' },
+  148: kai('night'),
+  153: xiDie,
   156: { ep: -4 },
   158: { ep: -1 },
-  160: { need: { '261': { any: [{ weapon: ['bow'], arrows: 1, label: 'a Bow and an Arrow' }] } } },
+  160: { need: { 261: bowArrow } },
   163: { ep: -2 },
-  164: { todo: 'a draw: as the text says' },
+  164: fall,
   165: { ep: -2 },
-  168: { todo: 'a gate: as the text says' },
+  168: { need: { 102: has('sabitoRoot'),
+    23: lacks({ any: [{ disc: 'kaiAlchemy', rank: 12 }, { disc: 'grandNexus' }, { item: 'sabitoRoot' }] }, 'none of these') } },
   169: { ep: -2 },
-  172: { todo: 'a fight: as the text says' },
-  174: { todo: 'Arrows and a fight: as the text says' },
+  172: dropped,
+  173: { need: atonement },
+  174: arrow,
   177: { ep: -2 },
-  179: { todo: 'a fight: as the text says' },
+  178: { need: { 95: lacks({ disc: 'deliverance', rank: 8 }, 'not Deliverance at Kai Grand Defender') } },
   180: { ep: -5 },
-  185: { ep: -4, todo: 'Endurance: as the text says' },
-  186: { todo: 'Arrows: as the text says' },
-  190: { todo: 'an item no table knows yet: as the text says' },
-  192: { todo: 'an item no table knows yet and Gold Crowns: as the text says' },
-  196: { todo: 'a gate: as the text says' },
-  200: { todo: 'a fight: as the text says' },
+  185: burns(4, 2),
+  186: arrow,
+  190: xiDie,
+  192: { loot: [{ item: 'klorva', cost: 4 }, { item: 'sabitoRoot', cost: 4 }, { item: 'anduiFlask', cost: 4 }],
+    todo: 'Kumal also lets all three go for 10 Gold Crowns, or for one of your Special Items: the page prices them at 4 each, so put the difference right yourself' },
+  196: { need: { 297: has(laumspur), 120: has('klorva'), 90: hasNot([...laumspur, 'klorva']) } },
+  200: kai('magic'),
   201: { ep: -4 },
   206: { ep: -1 },
   210: { ep: -1 },
-  213: { ep: -3, todo: 'Endurance: as the text says' },
-  218: { todo: 'Endurance and a draw: as the text says' },
-  221: { todo: 'Endurance and a draw: as the text says' },
-  224: { todo: 'a fight: as the text says' },
-  225: { todo: 'a fight: as the text says' },
+  213: burns(3, 2),
+  218: { rolls: oddEven(-2, -4) },
+  221: { rolls: [{ range: [0, 9], ep: 'drawn' }] },
+  225: dropped,
   227: { loot: [{ meal: 2 }] },
-  233: { need: { '213': { any: [{ weapon: ['spear'] }] } } },
-  234: { todo: 'a draw: as the text says' },
-  237: { todo: 'items, Arrows and an item no table knows yet: as the text says' },
-  238: { todo: 'a bow shot: as the text says' },
-  241: { todo: 'Endurance: as the text says' },
-  243: { ep: -2, todo: 'a fight: as the text says' },
-  248: { todo: 'a gate: as the text says' },
-  254: { todo: 'a fight: as the text says' },
-  261: { todo: 'Arrows: as the text says' },
-  262: { ep: -3, todo: 'a fight: as the text says' },
-  265: { todo: 'an item no table knows yet: as the text says' },
-  267: { todo: 'an item no table knows yet: as the text says' },
-  272: { need: { '174': { any: [{ weapon: ['bow'], arrows: 1, label: 'a Bow and an Arrow' }] } }, todo: 'a gate: as the text says' },
-  275: { todo: 'Endurance and a draw: as the text says' },
-  276: { todo: 'Arrows: as the text says' },
+  233: { need: { 213: has('kirusami') } },
+  234: { rolls: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ range: [n, n], coins: { ren: (n || 10) * 10 } })) },
+  237: { loot: [{ item: 'kirusami' }, { item: 'angsei' }, { item: 'sword' }, { item: 'broadsword' }, { item: 'quiver' }, { item: 'dagger' },
+    { item: 'shortSword' }, { arrows: 6 }, { item: 'axe' }, { item: 'warhammer' }, { item: 'bow' }, { item: 'mace' }] },
+  239: { give: [{ item: 'riceWine28' }] },
+  241: { ep: -2 },
+  243: { ep: -2, fight: { kaiWeapon: ['day'], rounds: [{ upTo: 1, foeLoss: 0, note: 'Its first attack: no loss to it' }] } },
+  248: { need: { 126: has('xiDie'), 5: lacks({ any: [{ rank: 10 }, { rank: 8, item: 'xiDie' }] }, 'below Sun Knight, and not the Xi-die at Kai Grand Defender') } },
+  261: { need: { 276: lacks({ disc: 'magiMagic', rank: 11 }, 'not Magi-magic at Sun Lord') } },
+  262: { ep: -3, ...kai('night') },
+  265: { loot: [{ item: 'tomeOfTzu' }] },
+  267: { give: [{ item: 'arrowOfAtonement' }] },
+  272: { need: { 174: bowArrow } },
+  // the number, 0 as 10, is lost, and 2 more without Deliverance
+  275: { rolls: [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ range: [n, n], ep: -((n || 10) + 2), unless: { disc: 'deliverance' } })), { range: [0, 9], ep: 'drawn' }] },
+  276: arrow,
   285: { ep: -1 },
-  288: { need: { '73': { any: [{ weapon: ['bow'], arrows: 1, label: 'a Bow and an Arrow' }] } }, todo: 'a gate: as the text says' },
+  288: { need: { 73: bowArrow } },
+  289: { need: { 104: lacks({ rank: 8 }, 'below Kai Grand Defender') } },
   291: { ep: -2 },
-  292: { todo: 'a fight: as the text says' },
   294: { ep: -1 },
-  297: { todo: 'items lost and an item no table knows yet: as the text says' },
+  297: { take: [{ item: laumspur, choose: true, dose: true, label: 'The Laumspur you gave' }] },
 };

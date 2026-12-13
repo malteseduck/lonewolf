@@ -223,6 +223,15 @@ describe('always a new Kai, and carried on from book to book (ADR 0047)', () => 
     expect(kit.from).toEqual(['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion']);
     expect(kit.store || kit.storeGold).toBeFalsy();
   });
+  it('Book 28 sets out with the map of the Great Lissan Plain and the same ten, the Broadsword first', () => {
+    const kit = LW.KITS[28];
+    expect(kit.give).toEqual(['mapLissan']);
+    expect([LW.itemName('mapLissan'), LW.itemKind('mapLissan')]).toEqual(['Map of the Great Lissan Plain', 'special']);
+    expect(kit.gold).toBe(20);
+    expect(kit.choose).toBe(5);
+    expect(kit.from).toEqual(['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion']);
+    expect(kit.store || kit.storeGold).toBeFalsy();
+  });
 });
 
 describe('a draw\'s bonus for each Discipline past some', () => {

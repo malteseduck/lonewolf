@@ -23,7 +23,7 @@ export const ITEMS = {
   siyeneseCompass: { name: 'Siyenese Compass', kind: 'special', glyph: 'compass', about: 'Its needle follows the tracker-gem set in the Claw of Naar’s shaft.' },
   clawOfNaar: { name: 'Claw of Naar', kind: 'special', glyph: 'bird-claw', about: 'A mace-like artefact of ancient evil, its head a petrified vulture’s foot: to be kept from the Autarch and destroyed.' },
   klorva: { name: 'Klorva', kind: 'backpack', glyph: 'three-leaves', heal: 6, about: 'Leaves of a healing shrub stronger than Laumspur, one dose: it restores 6 ENDURANCE, swallowed after a wound.' },
-  omaldro: { name: 'Omaldro', kind: 'backpack', glyph: 'elderberry', about: 'Stimulant berries, one dose: +2 COMBAT SKILL for one fight when swallowed (by hand).' },
+  omaldro: { name: 'Omaldro', kind: 'backpack', glyph: 'elderberry', boost: 2, about: 'Stimulant berries, one dose: swallowed before a fight, +2 COMBAT SKILL for that fight.' },
   mirror27: { name: 'Mirror', kind: 'backpack', glyph: 'mirror-mirror' },
   comb27: { name: 'Comb', kind: 'backpack', glyph: 'comb' },
   soap27: { name: 'Bar of Soap', kind: 'backpack', glyph: 'soap' },

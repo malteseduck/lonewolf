@@ -4,7 +4,7 @@ Two jobs done by hand for each imported book, after importing it and writing its
 (`tools/reading_copy.py`): the **item table**, so the engine gives, offers, takes and gates what the
 text says (spec 4.5a), and the **fight pictures**, so every fight has a plate (spec 6.5). Book 1
 has both (2026-10-01); Book 2 has both (table 2026-10-01, pictures 2026-10-02). Books 3-22 have
-their tables (Book 3 2026-10-03, 4-12 2026-10-05, 13 and 14 2026-10-17, 15, 16, 17 and 18 2026-10-25, 19 and 20 2026-10-26, 21 2026-10-31, 22 2026-11-02, 23 2026-11-03, 24 and 25 2026-11-13, 27 2026-11-16, 26 2026-12-02). The field reference is in `book-format.md` ("Section", "Item tables").
+their tables (Book 3 2026-10-03, 4-12 2026-10-05, 13 and 14 2026-10-17, 15, 16, 17 and 18 2026-10-25, 19 and 20 2026-10-26, 21 2026-10-31, 22 2026-11-02, 23 2026-11-03, 24 and 25 2026-11-13, 27 2026-11-16, 26 2026-12-02, 28 2026-12-13). The field reference is in `book-format.md` ("Section", "Item tables").
 
 Never put the book's text anywhere but `data/projectaon/`: tools print section numbers and
 counts, the table holds only the book's short item names, and everything else is in our words.
@@ -344,6 +344,18 @@ odd or even, 180 the Rope, 192 the Kai Weapon’s kind), the first two rounds wi
 298) and 332’s find, the same as 37’s. No importer miss came back. A re-read on 2026-12-11 (139 sections) added the two ways
 the importer left open to every rank, as Book 20's table gates them (`below`): 153's for Assimilance short of Kai Grand Guardian and
 206's short of Kai Grand Defender.
+Book 28 (from the draft, 2026-12-13): no errors; 9 items, 91 sections; 91 left out. Of the draft's 99 sections, 71 with a todo,
+about 20 needed nothing (the importer's Meals and fight bonuses, fights with nothing the Kai Weapon's table names, the Arrow of
+Atonement only moved about, 26's Arrow already spent at 73's shot), 233's gate on any spear is on the Kirusami the text names, and
+65's shot is the Arrow of Atonement, a Special Item: a `bowShot` there would have wanted and spent a Quiver Arrow, so it is a plain
+draw with Grand Weaponmastery with Bow's +5 (`mastery: 'bow'`) and 137's and 173's way there is gated on a Bow and that Arrow. It
+left as todos the Endurance at 28, 83 and 241. Sections it did not touch needed an entry: the Kai Weapon's marks where the text
+says night, day, underground or names the weapon (17, 18, 50, 54, 76, 148, 200, 243, 262), the Chagarashi's first rounds without
+loss (18, 243), the Kai Weapon dropped for a fight (106, 172, 225: `barred`), stolen (139) and given back (12, 128), the trapdoor
+fought as an obstacle with no attack of the mind (76), 103's gate the importer read in part (Magi-magic, besides the rank, a Bow and an
+Arrow), 36's span of ranks and the ways for who lacks a Discipline at a rank (16, 95, 178, 261, 289), 248's for neither, the
+Deliverance-lessened burns (138, 185, 213), 87's potions and 239's Rice Wine. Rakholi's prices are in Ren with their worth in Crowns
+(124, `alt`); 234's winnings are Ren by `rolls` `coins`. No importer miss came back.
 `--json` also writes `data/projectaon/<book>/check-items.json`, which `tools/book_status.py` reads
 for checklist step 5 (the dashboard's "Check items" runs it so).
 
