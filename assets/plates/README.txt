@@ -424,3 +424,7 @@ hounds-stag-wellcome.jpg
 25totw/akataz.webp
   Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
   no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-11-15.
+
+28thos/yansi-trapdoor-magically-sealed.webp
+  Made with an AI image generator from a text prompt alone (the proposal sheet's prompt);
+  no book picture was given to it, kept uncommitted (ADR 0042). Moved here 2026-12-13.

@@ -2,9 +2,13 @@
    written down by hand from the script's draft (see items-01fftd.js for the fields, docs/reference/book-format.md
    for the later ones, and docs/reference/items.md for how). Notes on this book:
      - The Kai Weapon's higher bonus is marked where the text says the time, the place or the foe: by night against
-       the Nahba Worms (17, 262) and the bandit (148), by day against the Chagarashi on the carriage (18, 243), in
-       the catacombs (50, 54), the yansi trapdoor (Magnara and Illuminatus named: 76), the Brumalghasts (Valiance
-       named: 200).
+       the Nahba Worms (17, 262) and the bandit (148); by day against the Chagarashi on the carriage (18, 243) and
+       before the scouts (135, 72, 115, 174, 224: they ride out at noon and the caravan reaches the ford before
+       dusk), the Krakalla (82, 292: late afternoon), at the command post (39, 63, 77, 143, 179: noon) and the
+       Brumalghasts (200: noon, back before dark; Valiance named too); in the catacombs (50, 54); the yansi
+       trapdoor (Magnara and Illuminatus named: 76).
+     - 147's "Kai Master Superior" is the Magnakai name, which the importer reads as seven: Kai Grand Master
+       Superior (six) is meant.
      - The Kai Weapon is knocked from his hand for the fights at 106, 172 and 225, and stolen at 139: kept aside and
        given back at 12 or 128. The robbers' fights with it (71, 136, 254) are fought as printed; footnotes 7-9
        leave a bonus for the robber to the player.
@@ -63,6 +67,7 @@ export const SECTIONS = {
   29: { ep: -1 },
   34: xiDie,
   36: { need: { 185: { any: [{ disc: 'kaiAlchemy', not: { rank: 10 }, label: 'Kai-alchemy below Sun Knight' }] } } },
+  39: kai('day'),
   44: { need: { 73: bowArrow } },
   46: { ep: -1 },
   48: { ep: -4 },
@@ -70,14 +75,17 @@ export const SECTIONS = {
   54: kai('underground'),
   55: { ep: -4 },
   57: { ep: -3 },
+  63: kai('day'),
   61: fall,
   64: { ep: -3 },
   65: { rntMod: [{ mastery: 'bow', plus: 5, label: 'Grand Weaponmastery with Bow' }], ranges: { 79: [-99, 4], 238: [5, 8], 273: [9, 99] } },
   70: { ep: -1 },
+  72: kai('day'),
   73: { bowShot: { 17: [-99, 6], 26: [7, 99] } },
   75: { ep: -4 },
   76: { fight: { kaiWeapon: ['stone', 'underground'], kind: 'obstacle', noMind: true } },
-  77: arrow,
+  77: { ...arrow, ...kai('day') },
+  82: kai('day'),
   83: { ep: -1 },
   87: { loot: [{ item: 'potion' }, { item: 'potion' }, { item: 'gallowbrush' }, { item: 'ashexaConcentrate' }] },
   95: { need: { 275: lacks({ disc: 'kaiAlchemy', rank: 10 }, 'not Kai-alchemy at Sun Knight') } },
@@ -85,14 +93,19 @@ export const SECTIONS = {
   102: { take: [{ item: 'sabitoRoot' }] },
   103: { need: { 77: { any: [{ disc: 'magiMagic', rank: 9, weapon: ['bow'], arrows: 1, label: 'Magi-magic at Kai Grand Guardian, a Bow and an Arrow' }] } } },
   106: dropped,
+  115: kai('day'),
   120: { take: [{ item: 'klorva' }] },
   124: { loot: [{ meal: 1, ...ren(10) }, { arrows: 2, ...ren(10) }, { item: 'riceWine28', ...ren(10) }] },
   128: { back: ['kaiWeapon28'] },
   131: { ep: -4 },
+  135: kai('day'),
   137: { need: atonement },
   138: burns(3, 1),
   139: { take: [{ item: KAI, stash: 'kaiWeapon28' }] },
   142: { ep: -2 },
+  143: kai('day'),
+  // "Kai Master Superior or higher": the Magnakai name, misprinted for Kai Grand Master Superior (six)
+  147: { need: { 242: { disc: 'elementalism', rank: 6 } } },
   148: kai('night'),
   153: xiDie,
   156: { ep: -4 },
@@ -106,9 +119,10 @@ export const SECTIONS = {
   169: { ep: -2 },
   172: dropped,
   173: { need: atonement },
-  174: arrow,
+  174: { ...arrow, ...kai('day') },
   177: { ep: -2 },
   178: { need: { 95: lacks({ disc: 'deliverance', rank: 8 }, 'not Deliverance at Kai Grand Defender') } },
+  179: kai('day'),
   180: { ep: -5 },
   185: burns(4, 2),
   186: arrow,
@@ -116,13 +130,14 @@ export const SECTIONS = {
   192: { loot: [{ item: 'klorva', cost: 4 }, { item: 'sabitoRoot', cost: 4 }, { item: 'anduiFlask', cost: 4 }],
     todo: 'Kumal also lets all three go for 10 Gold Crowns, or for one of your Special Items: the page prices them at 4 each, so put the difference right yourself' },
   196: { need: { 297: has(laumspur), 120: has('klorva'), 90: hasNot([...laumspur, 'klorva']) } },
-  200: kai('magic'),
+  200: kai('magic', 'day'),
   201: { ep: -4 },
   206: { ep: -1 },
   210: { ep: -1 },
   213: burns(3, 2),
   218: { rolls: oddEven(-2, -4) },
   221: { rolls: [{ range: [0, 9], ep: 'drawn' }] },
+  224: kai('day'),
   225: dropped,
   227: { loot: [{ meal: 2 }] },
   233: { need: { 213: has('kirusami') } },
@@ -142,6 +157,7 @@ export const SECTIONS = {
   275: { rolls: [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ range: [n, n], ep: -((n || 10) + 2), unless: { disc: 'deliverance' } })), { range: [0, 9], ep: 'drawn' }] },
   276: arrow,
   285: { ep: -1 },
+  292: kai('day'),
   288: { need: { 73: bowArrow } },
   289: { need: { 104: lacks({ rank: 8 }, 'below Kai Grand Defender') } },
   291: { ep: -2 },

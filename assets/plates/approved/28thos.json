@@ -1,0 +1,33 @@
+{
+ "_readme": "The fight pictures the owner approved for this book (step 7 marked done): the player shows these whatever plates.json or a re-import would now pick. Keyed by section/enemy number; name is a hash of the enemy's name, so a pin is not used for another enemy; plate is {src, crop?, levels?, flip?} or null for none (a blank plate). Written by tools/plates_pin.mjs; see docs/reference/interface.md, Art pipeline.",
+ "approved": "2026-12-13",
+ "pins": {
+  "17/0": {"name":"xhg2fk","plate":{"src":"data/projectaon/28thos/ill18.png"}},
+  "18/0": {"name":"6mdqre","plate":{"src":"data/projectaon/28thos/ill2.png"}},
+  "39/0": {"name":"rf8q0h","plate":{"src":"art/plates/28thos/bhanarian-signalman.webp"}},
+  "50/0": {"name":"6bf1dh","plate":{"src":"art/plates/28thos/imperial-guard-captain.webp"}},
+  "54/0": {"name":"1rriq5z","plate":{"src":"data/projectaon/28thos/ill4.png"}},
+  "63/0": {"name":"7yqo4i","plate":{"src":"data/projectaon/28thos/ill12.png"}},
+  "71/0": {"name":"cubnt2","plate":{"src":"data/projectaon/28thos/ill1.png"}},
+  "72/0": {"name":"6mdqre","plate":{"src":"data/projectaon/28thos/ill2.png"}},
+  "76/0": {"name":"iwfkx8","plate":{"src":"assets/plates/28thos/yansi-trapdoor-magically-sealed.webp"}},
+  "77/0": {"name":"7yqo4i","plate":{"src":"data/projectaon/28thos/ill12.png"}},
+  "82/0": {"name":"1825jqu","plate":{"src":"data/projectaon/28thos/ill6.png"}},
+  "106/0": {"name":"1825jqu","plate":{"src":"data/projectaon/28thos/ill6.png"}},
+  "115/0": {"name":"6mdqre","plate":{"src":"data/projectaon/28thos/ill2.png"}},
+  "135/0": {"name":"l5hpcj","plate":{"src":"art/plates/28thos/chagarashi-leader.webp"}},
+  "136/0": {"name":"cubnt2","plate":{"src":"data/projectaon/28thos/ill1.png"}},
+  "143/0": {"name":"7yqo4i","plate":{"src":"data/projectaon/28thos/ill12.png"}},
+  "148/0": {"name":"rw9n1z","plate":{"src":"data/projectaon/28thos/ill10.png"}},
+  "172/0": {"name":"1j3j8lt","plate":{"src":"art/plates/28thos/tomb-robber.webp"}},
+  "174/0": {"name":"6mdqre","plate":{"src":"data/projectaon/28thos/ill2.png"}},
+  "179/0": {"name":"7yqo4i","plate":{"src":"data/projectaon/28thos/ill12.png"}},
+  "200/0": {"name":"13gdvgg","plate":{"src":"data/projectaon/28thos/ill14.png"}},
+  "224/0": {"name":"6mdqre","plate":{"src":"data/projectaon/28thos/ill2.png"}},
+  "225/0": {"name":"1j3j8lt","plate":{"src":"art/plates/28thos/tomb-robber.webp"}},
+  "243/0": {"name":"6mdqre","plate":{"src":"data/projectaon/28thos/ill2.png"}},
+  "254/0": {"name":"cubnt2","plate":{"src":"data/projectaon/28thos/ill1.png"}},
+  "262/0": {"name":"xhg2fk","plate":{"src":"data/projectaon/28thos/ill18.png"}},
+  "292/0": {"name":"1825jqu","plate":{"src":"data/projectaon/28thos/ill6.png"}}
+ }
+}

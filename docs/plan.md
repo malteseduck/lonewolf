@@ -221,6 +221,20 @@ What a book's play-through left to the player that the engine could take over:
   The player keeps the five past ten in mind (the item's note).
 - **Half the Arrows lost** (Book 27's 131, rounded up). `take` halves gold, Meals and coins (`'half'`,
   `round`) but not `arrows`; the same for Arrows would take it. It is the table's todo there.
+- **A bundle price, or the lot for one Special Item** (Book 28's 192: three Backpack Items at 4 Gold
+  Crowns each, all three for 10, or all three for one Special Item of his choice). `loot` prices each
+  entry alone; a price for the whole lot, and a `pick` of a Special Item that hands over every entry,
+  would take it. It is the table's todo there.
+- **A foe who fights with the hero's own Kai Weapon** (Book 28's 71, 136 and 254, footnotes 7-9: if the
+  player allows its magic to work for him, the robber's COMBAT SKILL rises by 2 for Illuminatus
+  underground, 3 for Valiance against a hero with Kai-alchemy or Magi-magic, 2 for Kaistar at night, and
+  falls by a notch from Book 27). The panel shows the printed figure; a control on the fight's panel that
+  adds the right number for the stolen weapon would take it.
+- **The Sun Lord improvements with numbers** (rules-books.md, Book 28's addendum: Grand Weaponmastery's
+  burning edge, 1 ENDURANCE more lost by the foe in each round he wins, not with an all-wooden weapon;
+  Kai-surge's Kai-blast, two Random Numbers added, a 0 as 1, lost by the foe at a cost of 4 ENDURANCE to
+  him, with no other psychic attack). The player changes the ENDURANCE by hand; a round option for each
+  on the fight's panel, at Sun Lord with the Discipline, would take them.
 
 ### Book notes outside the steps
 

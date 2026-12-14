@@ -1,7 +1,11 @@
 {
  "_readme": "The fight pictures of this book with a copy beside them, Real-ESRGAN 2x or reduced to what the fight panel inks, <name>-2x.webp, which the player and the picture sheet show instead (platepick.js upscaledSrc). Written by tools/ill_upscale.py --fights; see ADR 0031.",
  "srcs": [
-  "data/projectaon/04tcod/ill1.png",
+  "art/plates/28thos/bhanarian-signalman.webp",
+  "art/plates/28thos/chagarashi-leader.webp",
+  "art/plates/28thos/imperial-guard-captain.webp",
+  "art/plates/28thos/tomb-robber.webp",
+  "assets/plates/28thos/yansi-trapdoor-magically-sealed.webp",
   "data/projectaon/28thos/ill1.png",
   "data/projectaon/28thos/ill10.png",
   "data/projectaon/28thos/ill12.png",

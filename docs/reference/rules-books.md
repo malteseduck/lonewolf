@@ -2234,8 +2234,10 @@ Disciplines, its Kai Weapons and its ranks.
   each Discipline past five, so a hero who completed all seven reaches Sun Thane (twelve). Curing gives
   +1 ENDURANCE for each section with no further fight, **10** at most in this book; no COMBAT SKILL is
   lost bare-handed. The summary gives the other earlier Disciplines no number. Choices gate on a rank
-  with a Discipline: Kai Grand Sentinel (16), Kai Grand Guardian (38, 209, 287), Sun Knight (36, 95, and
-  248 on the rank alone), Sun Lord (155, 261) and Sun Thane (168, 229). *Engine*: yes (`first`, `earn`,
+  with a Discipline: Kai Grand Master Superior (147, printed "Kai Master Superior", the Magnakai name,
+  which the item table reads as six), Kai Grand Sentinel (16), Kai Grand Defender (178), Kai Grand
+  Guardian (38, 103, 209, 287), Sun Knight (36, 95), Sun Lord (155, 261) and Sun Thane (168, 229); and on
+  the rank alone, Kai Grand Defender (289, and 248 with the Xi-die) and Sun Knight (248). *Engine*: yes (`first`, `earn`,
   `healCap`, `bareHanded`, `LW.readyHero`; the gates, `need.rank`); the rest, gates only.
 - **Carried from Books 21-27**: COMBAT SKILL and ENDURANCE, Special Items, the Kai Weapon, Weapons and
   Backpack Items, and gold (below). *Owner*: Meals do not carry (ADR 0047). *Engine*: yes
