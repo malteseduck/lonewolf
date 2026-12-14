@@ -369,6 +369,16 @@ after "because" holds no condition, "reduce your COMBAT SKILL by 4 ..., because 
 Books 1-27, 29 unchanged by it, section for section. Left: 61, 164 ("0 = 10" with Endurance bonuses), 65, 73 (the Bow) — the item
 table's; 218, 221, 234, 275 (the number counts).
 
+Book 29 as of 2026-12-13, after its step 3: 350 sections, 41 fights, Random 4 (3) / 22, gates 42 / 27 / 0, illustrated 0, dead 1,
+puzzles 3, Meals 0, fights 8 / evasion 0, enemies 0 / 12 / 10 (before it: gates 40 / 27 / 0, fights 7). Step 3 taught: the
+discipline's kind named in full, "the Kai Grand Master Discipline of X" (237's gate, 347's COMBAT SKILL bonus) and "Kai Grand Mastery
+of X" (102). Books 1-28 unchanged by it (no other book has either wording). Left: 293's last choice ("none of these ..., or if you
+choose not to use them": the way on without them, rightly open); 121, 256 (a foe immune to all but Kai-surge, already read as `'psi'`,
+whose smaller Kai-surge bonus, "you may only add 3", is the item table's, as Book 15's 121 and 297); 18, 91, 159, 189, 211, 234, 333
+(an item, weapon, wound or "0 = 10"), and the number-counting draws. Found by reading, none missed: the other COMBAT SKILL and
+"round" words outside fights are items, potions and fights carried on (43, 49, 50, 105, 119, 125, 128, 185, 199, 226, 241, 258, 344),
+and the psychic fights of 70, 116, 222 (no weapon bonus, a set Kai-surge or Psi-surge bonus) are the item table's.
+
 Introductions: 7, 7, 9, 4, 10, 7, 10, 10, 8, 9, 8, 8 paragraphs. The free Random Number sections
 left are those where the number counts gold or Endurance, plays a game, or is changed by a bow, a
 weapon in hand, an item or a wound: work for each book's item table.

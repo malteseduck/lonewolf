@@ -494,6 +494,13 @@ def test_grand_master_book_19_phrasings(grand, tmp_path):
     # "As you possess X, add N" (Book 26's 155): the same bonus as "If you possess X"
     assert grand['number_rules']('As you possess Assimilance, add 2 to the number you have picked.') == [
         {'disc': ['assimilance'], 'plus': 2}]
+    # the discipline's kind named in full, "the Kai Grand Master Discipline of X" and "Kai Grand Mastery of X"
+    # (Book 29's 237, 347, 102); "this Kai Grand Master Discipline" after it stays open, being a negative
+    assert g('If you possess the Kai Grand Master Discipline of Magi-magic, turn to 5.') == {'disc': 'magiMagic'}
+    assert g('If you possess Kai Grand Mastery of Magi-magic, turn to 5.') == {'disc': 'magiMagic'}
+    assert g('If you do not possess this Kai Grand Master Discipline, turn to 6.') is None
+    assert grand['cs_rule']('If you possess the Kai Grand Master Discipline of Magi-magic, add 2 to your COMBAT SKILL '
+                            'for the duration of this fight.') == (2, {'disc': ['magiMagic']}, None)
     # a draw the print forgot to link to the table is still a draw, its number counting (no ranges): free
     s = secs(tmp_path, {1: '<p>Pick a number from the Random Number (0=10). You lose that many ENDURANCE points.</p>'
                            + choice('Turn to', 2), 2: '<p>A.</p>'}, book='19wb')

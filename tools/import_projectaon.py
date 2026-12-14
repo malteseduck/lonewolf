@@ -141,11 +141,11 @@ def condition(text):
         # "the discipline of Magi-magic" in lower case (Book 18's 230)
         d = re.fullmatch(r'(?:have|possess)(?: and wish to use)? (?:either |both )?(?:of )?the (?:Kai |Magnakai )?[Dd]isciplines? (?:either |both )?(?:of )?(.+)', clause)
         if not d and series in GRAND:
-            d = re.fullmatch(r'(?:have|possess) (?:the )?(?:(?:Grand Master |Magnakai |Kai )?[Dd]isciplines? of |(?:Grand )?[Mm]astery of |skill of )?(.+)', gm_names(clause))
+            d = re.fullmatch(r'(?:have|possess) (?:the )?(?:(?:Kai Grand Master |Grand Master |Magnakai |Kai )?[Dd]isciplines? of |(?:Kai )?(?:Grand )?[Mm]astery of |skill of )?(.+)', gm_names(clause))
         # "the rank of Kai Grand Guardian in the Discipline of Grand Huntmastery" (Book 14's 107): his rank is his own, so the discipline and the rank
         # "have achieved the rank of Sun Prince" (Book 20's 329)
         r = re.fullmatch(r'(?:have )?(?:also )?(?:reached|attained|achieved) the (?:Kai |Magnakai )?[Rr]ank of ([A-Za-z -]+?)(?: or (?:higher|above|more))?(?: \([^)]*\))?'
-                         r'(?: in the (?:Grand Master |Magnakai |Kai )?Discipline of ([A-Za-z -]+))?', clause)
+                         r'(?: in the (?:Kai Grand Master |Grand Master |Magnakai |Kai )?Discipline of ([A-Za-z -]+))?', clause)
         c = re.fullmatch(r'(?:(?:have )?completed|possess) the (?:Magnakai )?Lore-circles? of (.+)', clause)
         # "your present Kai rank is Grand Guardian or higher" (Book 15's 224): the "Kai" of the rank's name may be left off
         # "your current level of Kai rank is Grand Crown or higher" (Book 20's 21)
@@ -244,11 +244,11 @@ def gate_head(text):
         return None
     d = re.search(r'If you (?:have|possess|wish to use|wish to demonstrate)[^.;]*?(?:Kai|Magnakai) Disciplines? (?:either |both )?(?:of )?((?:either |both )?[A-Za-z -]+?(?:\s*\(any weapon\))?)(?:,| to| on| you| turn| in order|\.| \(|$)', head + '.')
     if not d:  # "If you wish to use your Discipline of Kai-alchemy again" (Book 19's 179)
-        d = re.search(r'If you (?:have|possess|wish to use) your (?:Grand Master |Magnakai |Kai )?Discipline of ([A-Za-z -]+?)(?: again)?(?:,| to| on| you| turn|\.| \(|$)', head + '.')
+        d = re.search(r'If you (?:have|possess|wish to use) your (?:Kai Grand Master |Grand Master |Magnakai |Kai )?Discipline of ([A-Za-z -]+?)(?: again)?(?:,| to| on| you| turn|\.| \(|$)', head + '.')
     if not d:  # "If you wish to use your Kai-alchemy once more" (Book 25's 44): disc_list below must know the name
         d = re.search(r'If you wish to use your ([A-Za-z -]+?) (?:again|once more)(?:,| to| turn|\.|$)', head + '.')
     if not d and series in GRAND and not re.search(r'\(with (?:a |the )?Bow\)', head):
-        d = re.search(r'If you (?:have|possess) (?:the )?(?:(?:Grand Master |Magnakai |Kai )?Disciplines? of |(?:Grand )?[Mm]astery of )?([A-Za-z -]+?)(?:,| to| on| you| turn|\.| \(|$)', gm_names(head) + '.')
+        d = re.search(r'If you (?:have|possess) (?:the )?(?:(?:Kai Grand Master |Grand Master |Magnakai |Kai )?Disciplines? of |(?:Kai )?(?:Grand )?[Mm]astery of )?([A-Za-z -]+?)(?:,| to| on| you| turn|\.| \(|$)', gm_names(head) + '.')
     if d:
         got = disc_list(d.group(1))
         if not got:  # "of Hunting and wish to ...": the list stops at the first word that is not a discipline
@@ -273,7 +273,7 @@ def gate_head(text):
             return need
     # "the rank of Y and possess the Xi-die" (Book 28's 248): the rank read, the item the item table's
     k = re.search(r'(?:reached|attained|achieved) the (?:Kai |Magnakai )?rank of ([A-Za-z -]+?)(?: or (?:higher|above|more))?'
-                  r'(?:,|\.| you| \(|$| and (?:you )?(?:possess|have|carry) (?:an?|the) (?!(?:Kai |Magnakai |Grand Master )?Disciplines?\b))', head + '.')
+                  r'(?:,|\.| you| \(|$| and (?:you )?(?:possess|have|carry) (?:an?|the) (?!(?:Kai Grand Master |Kai |Magnakai |Grand Master )?Disciplines?\b))', head + '.')
     if k and rank_of(k.group(1)):
         return {'rank': rank_of(k.group(1))}
     c = re.fullmatch(r'If you have completed (the Lore-circles? of .+)', head.strip())

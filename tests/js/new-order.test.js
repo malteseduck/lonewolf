@@ -232,6 +232,15 @@ describe('always a new Kai, and carried on from book to book (ADR 0047)', () => 
     expect(kit.from).toEqual(['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion']);
     expect(kit.store || kit.storeGold).toBeFalsy();
   });
+  it('Book 29 sets out with the map of Chai and the same ten, the Broadsword first', () => {
+    const kit = LW.KITS[29];
+    expect(kit.give).toEqual(['mapChai']);
+    expect([LW.itemName('mapChai'), LW.itemKind('mapChai')]).toEqual(['Map of the Khea-Khanate of Chai', 'special']);
+    expect(kit.gold).toBe(20);
+    expect(kit.choose).toBe(5);
+    expect(kit.from).toEqual(['broadsword', 'sword', 'quiver', 'flute', 'dagger', 'axe', 'bow', { meal: 2 }, 'rope', 'potion']);
+    expect(kit.store || kit.storeGold).toBeFalsy();
+  });
 });
 
 describe('a draw\'s bonus for each Discipline past some', () => {
