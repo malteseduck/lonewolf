@@ -4,7 +4,7 @@ Two jobs done by hand for each imported book, after importing it and writing its
 (`tools/reading_copy.py`): the **item table**, so the engine gives, offers, takes and gates what the
 text says (spec 4.5a), and the **fight pictures**, so every fight has a plate (spec 6.5). Book 1
 has both (2026-10-01); Book 2 has both (table 2026-10-01, pictures 2026-10-02). Books 3-22 have
-their tables (Book 3 2026-10-03, 4-12 2026-10-05, 13 and 14 2026-10-17, 15, 16, 17 and 18 2026-10-25, 19 and 20 2026-10-26, 21 2026-10-31, 22 2026-11-02, 23 2026-11-03, 24 and 25 2026-11-13, 27 2026-11-16, 26 2026-12-02, 28 2026-12-13). The field reference is in `book-format.md` ("Section", "Item tables").
+their tables (Book 3 2026-10-03, 4-12 2026-10-05, 13 and 14 2026-10-17, 15, 16, 17 and 18 2026-10-25, 19 and 20 2026-10-26, 21 2026-10-31, 22 2026-11-02, 23 2026-11-03, 24 and 25 2026-11-13, 27 2026-11-16, 26 2026-12-02, 28 and 29 2026-12-13). The field reference is in `book-format.md` ("Section", "Item tables").
 
 Never put the book's text anywhere but `data/projectaon/`: tools print section numbers and
 counts, the table holds only the book's short item names, and everything else is in our words.
@@ -356,6 +356,21 @@ fought as an obstacle with no attack of the mind (76), 103's gate the importer r
 Arrow), 36's span of ranks and the ways for who lacks a Discipline at a rank (16, 95, 178, 261, 289), 248's for neither, the
 Deliverance-lessened burns (138, 185, 213), 87's potions and 239's Rice Wine. Rakholi's prices are in Ren with their worth in Crowns
 (124, `alt`); 234's winnings are Ren by `rolls` `coins`. No importer miss came back.
+Book 29 (from the draft, 2026-12-13): no errors; 32 items, 207 sections; 83 left out. Of the draft's 188 sections, 165 with a todo,
+about 20 needed nothing (Meals only eaten at someone's table, the Arrows of a volley already spent by its shot, a painting's Arrow, a
+Bow only dropped on deck), and 189's bow shot it left as a todo. It left as todos most of the book's Endurance, which is chiefly the Eye
+of Agarash's drains (1 with Kai-screen: `when`s), the gates on the book's own items (the Pass, the Samor Queen, Anseng's
+Kirusami, Tazheng, the Sabito tincture) and sixteen shop sections priced in Ren. Sections it did not touch needed an entry: every fight's Kai
+Weapon mark (day on the roads, night at Vabou's walls and Dwala; Xaol and Zashnor also reptile and magic, as the text names Spawnsmite
+and Valiance), the Wardstone's 3 against every undead foe, the psychic fights with no weapon (70, 116, 222) and their surge's own
+numbers (100, 121, 256), one-round passes (48, 194, 157, 324), fights won within so many rounds that go on by another section (66,
+265, 100), 131's ally from round 2, the ways for who lacks a Discipline at a rank (24 sections, 25's and 269's two ranks
+apart), the riddles' stakes and the Ferry House Inn flag (280), the Eye's drain after the garden fights (227) and its return at 350,
+the potion-shop draws the importer read into Karmo's description (38, 185, 200, 339; 72's ring), and 55's Meal. Two importer misses:
+"if you have also attained the rank" read without the rank (1, 326), and a forced Meal written "Unless you have a Meal" (55); both
+are put right in the table. The play-through (step 6) found two more: the draws counted 0 as 10 (57, 75, 323) had their rows for
+the numbers 0-9, so a 0 met none of them (`zeroTen` counts the 10 before the rows are read; a test now holds every table to it), and
+220's two ways hang on the way he came (108, the eastern tree-line, or 284, the western hills).
 `--json` also writes `data/projectaon/<book>/check-items.json`, which `tools/book_status.py` reads
 for checklist step 5 (the dashboard's "Check items" runs it so).
 

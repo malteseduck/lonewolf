@@ -75,7 +75,7 @@ shows the book's printed map. Only the prototypes travel on a map.
 | `meal` | n | more than one Meal asked for |
 | `lessen` | `[{n, if, min}]` | a loss drawn by `rolls` is `n` smaller when he meets `if`, never below `min` (0) |
 | `draws` | n | the text asks for that many numbers added: the page draws the others |
-| `zeroTen` | true | a 0 drawn counts as 10 |
+| `zeroTen` | true | a 0 drawn counts as 10, before `ranges` and `rolls` are matched: their rows are for 1-10 |
 | `against` | `'draw'` \| `'stake'` | the number is measured against a second one the page draws, or against the section's `stake` (which must be set before the draw): that is taken off the total, so the `ranges` are for the difference (Book 5's 360: second lower `[1, 99]`, higher `[-99, -1]`, the same `[0, 0]`) |
 | `ranges` | `{to: [lo, hi]}` | as `bowShot`'s, for a draw that is no shot: the ranges of the total for each choice, when `rntMod` changes the number in ways the importer could not read |
 | `ep` | number \| `'full'` | authored, or item table: Endurance change on arrival; `'full'` restores it to the maximum |

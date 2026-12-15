@@ -1,9 +1,21 @@
 {
  "_readme": "The fight pictures of this book with a copy beside them, Real-ESRGAN 2x or reduced to what the fight panel inks, <name>-2x.webp, which the player and the picture sheet show instead (platepick.js upscaledSrc). Written by tools/ill_upscale.py --fights; see ADR 0031.",
  "srcs": [
-  "data/projectaon/04tcod/ill1.png",
-  "data/projectaon/09tcof/ill6.png",
+  "art/plates/29tsoc/anseng-undead-agy.png",
+  "art/plates/29tsoc/kluz-armed-with-zukgudrak-agy.png",
+  "art/plates/29tsoc/mooldor-agy.png",
+  "art/plates/29tsoc/mooldor-wounded-agy.png",
+  "art/plates/29tsoc/spectral-entity-agy.png",
+  "art/plates/29tsoc/wild-guanza-herd-agy.png",
+  "assets/plates/29tsoc/2-skarada-in-combat-frenzy.webp",
+  "assets/plates/29tsoc/5-nagah-ghouls.webp",
+  "assets/plates/29tsoc/nagah-ghoul.webp",
+  "assets/plates/29tsoc/nagah-ghouls.webp",
+  "assets/plates/29tsoc/skarad-leader-wounded.webp",
+  "assets/plates/29tsoc/skarad.webp",
   "data/projectaon/09tcof/ill9.png",
+  "data/projectaon/14tcok/ill15.png",
+  "data/projectaon/16tlov/ill18.png",
   "data/projectaon/25totw/ill5.png",
   "data/projectaon/28thos/ill2.png"
  ]

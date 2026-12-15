@@ -2407,8 +2407,8 @@ The series section above holds its Disciplines, its Kai Weapons and its ranks.
   at 18 and 91, and **2** at 159 and 234, where a rank adds **2** more (Sun Knight at 159, Kai Grand
   Defender at 234). Three psychic fights forbid its bonus and the Kai Weapon's (70, 116, 222).
   *Engine*: the +5 in a fight, yes (`arms`); on a shot, yes (`LW.bowShot`), a section's own number
-  by the item table's `grandBow` (ruling R10) and the rank's 2 by its `rntMod`; the psychic fights,
-  by the item table.
+  by the item table's `grandBow` (ruling R10) and the rank's 2 by its `rntMod` (with the mastery, as
+  "another 2" reads); the psychic fights, by the item table (`with: 'none'`).
 - **Deliverance**: at 8 ENDURANCE or less in a fight, restore 20; the page says once every 20 days.
   *Owner*: once a book (ADR 0047). *Engine*: yes (`LW.cureOf`).
 - **Gold**: 20 + a Random Number, added to any carried from Books 21-28; at most 50 in the Belt Pouch,
@@ -2455,8 +2455,10 @@ The series section above holds its Disciplines, its Kai Weapons and its ranks.
   Weaponmastery bonus; Kai-surge gives **+8** at 70 with no cost and at 222 for 1 ENDURANCE a round,
   and Psi-surge **+6** at 116 for 2 a round.
   *Engine*: yes (`evade`, `noEvade`; `immune: 'psi'` at 121 and 256 leaves Kai-surge); the reduced
-  bonuses, the drain and the psychic fights' terms are the item table's to set (step 5): the
-  importer marks 100 `immune: true`, which takes Kai-surge too.
+  bonuses, the drain and the psychic fights' terms by the item table: `psi` for Kai-surge's 3 at 121
+  and 256; at 100, which the importer marks `immune: true`, Kai-surge's 4 and its cost and the drain as
+  round changes, given whoever has Kai-surge; at 70 and 116 the surge as a fixed bonus with no mind
+  attack offered, no weapon at all (`with: 'none'`) in all three. The Kai-blast is the player's.
 - **Improved Disciplines** at Kai Grand Master Superior (six Disciplines): Animal Mastery deters a
   predator of a known kind with a scent only it senses; Assimilance throws a thunder-like noise up to
   15 yards to distract, not in a fight; Astrology works sextants, astrolabes, orreries and the like;

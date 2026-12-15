@@ -141,7 +141,9 @@ What a book's play-through left to the player that the engine could take over:
   Vorndarol (280). Book 23's 1 asks whether he visited Caeno in an earlier New Order book (165 or
   299, both left open): a flag set where Book 22 reaches the city would gate it. Book 25's 49, 67, 132,
   294 and 325 ask the same of Duadon (255 or 136, both left open), where Book 24 is played: a flag set
-  where Book 24 reaches the city would gate them.
+  where Book 24 reaches the city would gate them. Book 29's 300 asks whether he visited Gazad Helkona in an
+  earlier New Order book (273 or 69, both left open): Book 25 is played there, so a flag set on its way in would gate it; its
+  318 asks the same of the town of Javai in any earlier Lone Wolf book (44 or 195).
 - **The weapon he fights with, chosen in the fight.** The engine fights with the weapon that adds
   most, so a choice the text leaves to him is not his: Book 12's Helshezag, which costs 1 ENDURANCE
   for good a round, is taken up only where a fight names it (133, 230, 88), so "if you wish to use
@@ -235,6 +237,30 @@ What a book's play-through left to the player that the engine could take over:
   Kai-surge's Kai-blast, two Random Numbers added, a 0 as 1, lost by the foe at a cost of 4 ENDURANCE to
   him, with no other psychic attack). The player changes the ENDURANCE by hand; a round option for each
   on the fight's panel, at Sun Lord with the Discipline, would take them.
+- **A round's change that gives back, read as a loss** (Book 29's 100: in round 7 Zashnor gains 5
+  ENDURANCE, `foeEach: -5`; 70, Kai-surge at no cost, written as a fixed +8 with no mind attack offered).
+  The numbers come out right, but a negative `heroEach` or `foeEach` would log "loses -5"; words for a
+  gain would take it. Zashnor's partial resistance (Kai-surge +4 for 1 a round) and 116's Psi-surge (+6
+  for 2) are given whoever has them, as the engine cannot offer a mind attack with a fight's own numbers;
+  a fight field for the surge's bonus and cost would leave the choice to him.
+- **A loss dealt that grows past a threshold** (Book 29's 342: each round he takes more than 3 ENDURANCE
+  from Klüz, it loses 1 more). The rounds multiply or add every round alike; a `foeEach` that holds only
+  when the round's loss passes a number would take it. It is the table's todo there.
+- **A weapon's power that grows, or costs once** (Book 29's Anseng's Kirusami: 3 ENDURANCE in the first
+  round of the first fight it is used in, and from 119 the undead's losses tripled, 4 the first time).
+  `undead` doubles only and `wieldCost` costs every fight; a multiplier and a one-time cost would take it.
+  The table's todos at 119 and 125.
+- **A drain an item may lessen by a draw** (Book 29's Kenga's Ring: each time the Eye of Agarash drains
+  him, a number drawn, 6-9 sparing 1). The drains are `when`s on arrival; a `lessen` for them, held by the
+  ring, would take it. The player draws by hand (the item's note).
+- **A loss that carries what goes with it** (Book 29's 101: the first Weapon lost, and if it is the Bow, every Arrow
+  too). `take` by place cannot look at what it took; an `also` on the taken item's kind would take it. The table's todo.
+- **A way that opens once he has traded here** (Book 29's 105: Pau Ping tells the way, 180, only to one who bought or sold
+  a potion in his shop). A `need` on a trade made in this section would take it. The table's todo.
+- **Money lent to stake** (Book 29's 114: with no Gold Crowns, Quang lends 3 for the wager). A stake with a loan when the
+  purse is empty would take it; the player adds the 3 by hand. The table's todo.
+- **A Quiver that holds more** (Book 29's 344: the Imperial Armoury's Quiver holds 12 Arrows, the page's 6). A Quiver item
+  with its own capacity would take it. The table's todo.
 
 ### Book notes outside the steps
 

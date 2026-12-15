@@ -6,7 +6,7 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { ROOT, loadShared } from './helpers.js';
 
-const CODES = ['01fftd', '02fotw', '03tcok', '04tcod', '05sots', '06tkot', '07cd', '08tjoh', '09tcof', '10tdot', '11tpot', '12tmod', '13tplor', '14tcok', '15tdc', '16tlov', '17tdoi', '18dotd', '19wb', '20tcon', '21votm', '22tbos', '23mh', '24rw', '25totw', '26tfobm', '27v', '28thos'];
+const CODES = ['01fftd', '02fotw', '03tcok', '04tcod', '05sots', '06tkot', '07cd', '08tjoh', '09tcof', '10tdot', '11tpot', '12tmod', '13tplor', '14tcok', '15tdc', '16tlov', '17tdoi', '18dotd', '19wb', '20tcon', '21votm', '22tbos', '23mh', '24rw', '25totw', '26tfobm', '27v', '28thos', '29tsoc'];
 // from tools/check_items.mjs
 const FIELDS = new Set(['give', 'loot', 'take', 'ep', 'cs', 'rolls', 'meal', 'noHunt', 'todo', 'need', 'fight', 'bowShot', 'grandBow', 'rntMod',
   'when', 'mark', 'unmark', 'rnt', 'note', 'stake', 'settle', 'sell', 'sellCoin', 'back', 'mealCost', 'lessen', 'ranges', 'draws', 'healLost', 'epMax', 'epCap', 'game',
@@ -128,6 +128,13 @@ describe.each(CODES)('items-%s.js', (code) => {
         expect(Array.isArray(r) && r.length === 2 && r[0] <= r[1], `${id}->${to}`).toBe(true);
       }
     }
+  });
+
+  // with zeroTen a 0 drawn is counted as 10 before the rows are matched: a row for 0 alone is never met
+  it('writes rolls under zeroTen for the number counted, 1 to 10', () => {
+    const bad = [];
+    for (const [id, x] of Object.entries(T().SECTIONS)) if (x.zeroTen) for (const r of x.rolls || []) if (r.range[1] < 1) bad.push(id);
+    expect(bad).toEqual([]);
   });
 
   it('writes ep as a number or "full", cs as a number, todo as a string', () => {
