@@ -268,7 +268,7 @@ def book_status(code, title, n, hand=None, main_js=None, rules_md=None, known=No
     hand = load_hand() if hand is None else hand
     main_js = read(os.path.join(ROOT, 'main.js')) if main_js is None else main_js
     rules_md = read(os.path.join(ROOT, 'docs', 'reference', 'rules-books.md')) if rules_md is None else rules_md
-    known = importer_books() if known is None else known
+    known = importer_books(demo=code in DEMO) if known is None else known
     series = SERIES(n)
     d = os.path.join(DATA, code)
     marks = hand.get('books', {}).get(code, {})

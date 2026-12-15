@@ -71,3 +71,10 @@ def test_the_whole_library_tools_and_the_checklist_leave_it_alone(monkeypatch):
         {'n': 1, 'folder': True, 'stages': {s[0]: {'state': 'done'} for s in book_status.STEPS.values()}},
         {'n': 99, 'demo': True, 'folder': True, 'stages': {s[0]: {'state': 'done'} for s in book_status.STEPS.values()}}])
     assert '99' not in shown.splitlines()[0]
+
+
+def test_one_books_status_knows_the_importer_reads_it(tmp_path, monkeypatch):
+    # `book_status.py show 99ember` and `done` work it out alone, without the list's `known`
+    monkeypatch.setattr(book_status, 'DATA', str(tmp_path))
+    b = book_status.book_status('99ember', 'The Ember Road', 99)
+    assert b['stages']['import']['state'] == 'todo'  # no book.js here, but not "the importer does not know it"
