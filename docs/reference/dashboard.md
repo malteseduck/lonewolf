@@ -14,7 +14,7 @@ with none, the last book picked (kept in `localStorage`, `lw-admin-layout`), els
 step left.
 
 - **The bar**: the whole-project tools as buttons (below), Setup's seal, the legend of who does a
-  step (a cog: a script; a hand: the owner; a quill: Claude Code), the keys (?) and the player.
+  step (a cog: a script; a hand: the owner; a quill: the agent), the keys (?) and the player.
 - **The rail**: every downloaded book under its series (the demo book last), each with its ten steps
   as small seals in the checklist's groups; the books not downloaded are folded under it (download
   only). Each book is offered every step that can work for it (ADR 0036): test play and registering
@@ -77,10 +77,10 @@ step left.
   picture, and so does one by its address (dragged from another site, pasted, or By address...: the server fetches it);
   a new picture asks for its link, or No link (ADR 0038), and Link... gives one to a picture already in `art/`; Adjust crops any card's picture, flips it left to right and sets levels, with the fight panel previewed as it will look (and, for a picture shown from its 2x copy, Show original to compare);
   Remove takes the owner's entry away. A card's buttons are Adjust, Prompt and a Picture menu (Choose file...,
-  By address..., Stand-in..., Link..., Ask Claude Code..., Send to agent...); Prompt copies the enemy's image-generator prompt
+  By address..., Stand-in..., Link..., Ask the agent..., Send to agent...); Prompt copies the enemy's image-generator prompt
   (`plateprompt.js`: its proposal row's description, count and setting, else its kind's stored prompt in
   `about/foe-scene.json`, else its `foe-about.json` entry, in its
-  `about/foe-scene.json` setting with its count; `docs/reference/items.md`, the owner, 2026-11-03). Ask Claude Code...
+  `about/foe-scene.json` setting with its count; `docs/reference/items.md`, the owner, 2026-11-03). Ask the agent...
   copies the step 7 agent prompt narrowed to that enemy (`pictureFor()` in `tools/admin/prompts.js`; the owner,
   2026-10-26): pasted into Claude Code, it proposes other pictures for it and gathers its description on the
   proposal sheet, keeping any other rows there, where the owner picks one or generates one from the sheet's
@@ -338,7 +338,7 @@ downloads and imports still need the owner's word (AGENTS.md).
 `tools/admin/prompts.js`, one per agent step: phrasings (3), rules addendum (4), item table (5, and
 a fix prompt when `check_items` reports errors), test play-through (6), fight pictures (7), the map's
 first pass, style and retype ticks, and a new book the importer does not know; and `pictureFor()`, step 7's
-narrowed to one enemy or to the cards selected, which the picture sheet's Ask Claude Code... and Prompt for N selected copy. Each is pasted into a fresh
+narrowed to one enemy or to the cards selected, which the picture sheet's Ask the agent... and Prompt for N selected copy. Each is pasted into a fresh
 Claude Code session in the project, which loads AGENTS.md by itself, so a prompt does not repeat its
 rules: it gives the book, the figures the dashboard has (counts only, never the books' words), the
 procedure's file, and the `book_status.py done` line. Where a step has a script (ADR 0036), its prompt
@@ -367,8 +367,8 @@ grid, or a tool), the sheet open and a job's log; the map editor its step, round
 there are unsaved changes; the fight-picture and proposal sheets the enemy pointed at. Ids and short names only,
 never the book's text. A page with nothing to add sets no `lwWhere`.
 
-Beside each agent prompt's copy button (the steps' and the map's rows here, the picture sheet's Ask Claude Code...
-and Prompt for N selected, the map editor's Copy request for Claude), **Send to agent** puts the same prompt in the
+Beside each agent prompt's copy button (the steps' and the map's rows here, the picture sheet's Ask the agent...
+and Prompt for N selected, the map editor's Copy request for the agent), **Send to agent** puts the same prompt in the
 drawer's box, where it waits for Send. A reply streams in (text, each tool call on a line, the result); Stop ends
 it; a message sent while it works waits in a queue above the box. The conversation goes on until New: each message
 resumes it (only conversations this server started: `.chat-sessions.json`). A reply outlives the page: leaving

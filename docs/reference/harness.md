@@ -213,7 +213,7 @@ Each book goes through nine steps, in order (ADR 0036): 1 downloaded, 2 imported
 - **The import dashboard** (`http://localhost:8766/tools/admin/`, `docs/reference/dashboard.md`)
   shows every book's steps as seals, works out each from the files on disk (or from
   `docs/book-status.json` for the judgement steps no file can show), and offers each step's buttons.
-  A legend marks who does each step: a script, the owner, or Claude Code.
+  A legend marks who does each step: a script, the owner, or the agent (Claude Code).
 - **A script for every step.** Each step has a script that does what can be done with certainty and
   drafts the rest: the phrasings scan, the rules diff, the item-table draft, the picture gatherer, the
   map chain. **Drafts lean to flagging**: a false alarm costs one read, a miss costs trusting the

@@ -1219,7 +1219,7 @@ export async function mount(host, opts = {}) {
   ${runBtn('Untick captions', 'data-do="retype"' + noRun, 'Saves, then unticks retype on what is surely not a place name: caption words (map, banner, arms, key, scale), the title\'s lines stacked on them, the key\'s entries')}
   ${runBtn('Check names', 'data-do="names"' + noRun, 'Saves, then checks every wording against the place names in the downloaded books\' text and the other checked maps: a ? marks one close to a known name (pick the suggestion in its form), a ✗ one with nothing close. A few seconds, no AI')}
   ${runBtn('Find missed labels', 'data-do="missed"' + noRun, 'Saves, then asks Claude Sonnet to look at the map for names outside the boxes (about 12k tokens of your plan, 20 s); they come in outlined in purple')}
-  <button data-do="copyclaude"${tip('Copy request for Claude', 'Saves, then copies a request to untick retype on the title, banner and captions the script missed: paste it into Claude Code, then reopen the editor')}>Copy request for Claude</button>
+  <button data-do="copyclaude"${tip('Copy request for the agent', 'Saves, then copies a request to untick retype on the title, banner and captions the script missed: paste it into the agent, then reopen the editor')}>Copy request for the agent</button>
   <button data-do="agentclaude"${tip('Send to agent', 'Saves, then puts the same request in the agent drawer, to send from there; the labels are read again when the run ends')}>Send to agent</button>
   <span class="note">${labels.length} labels, ${places} place names${found ? `, ${found} found not checked yet` : ''}${S.files['map-names.json'] ? `, ${labels.filter(flagged).length} names to look at` : ''}</span></div>`; break; }
       case 4: {
@@ -1406,7 +1406,7 @@ export async function mount(host, opts = {}) {
       window.lwAgent.put(t, { onEnd: () => { if (!signal.aborted) reloadLabels(); } });
       return;
     }
-    try { await copyText(t); msg('Request copied: paste it into Claude Code, then reopen the editor', 5000); }
+    try { await copyText(t); msg('Request copied: paste it into the agent, then reopen the editor', 5000); }
     catch (e) { msg('Copy failed: ' + e.message, 6000); }
   }
   async function markChecked(on) {  // step 3 is the one step no script marks done

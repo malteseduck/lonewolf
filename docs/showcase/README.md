@@ -84,7 +84,7 @@ book stands, runs the script steps, and hands the steps that need judgement to C
 and the step's evidence and buttons; a sheet opens inside its step, and Full window gives it the whole
 screen. The grid shows every book against every step. Everything is read from the files on disk and the
 owner's hand marks, never from a checklist that might be out of date. A cog is a script, a hand is the owner,
-a quill is Claude Code, whose prompt is copied or sent straight to a Claude Code tab in Herdr Desktop, followed
+a quill is the agent (Claude Code), whose prompt is copied or sent straight to a Claude Code tab in Herdr Desktop, followed
 in a panel on the dashboard. *All maps* shows every book's map with how far it has got. Gated buttons (download, import, re-import all) wait for the owner's go-ahead.
 
 ![The fight picture sheet](images/22-sheet-fights.jpg)

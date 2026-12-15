@@ -152,7 +152,7 @@ Commands run from the project root as
    Mtns, R., St) count as words; numbers are not judged. On the checked lists of Books 3-6 and 12
    (2026-10-19) it flagged 2-11 labels a map, mostly names printed only on the map, which take
    Right as it is once.
-   **Copy request for Claude** in step 3 saves the list and copies a ready request for what the
+   **Copy request for the agent** in step 3 saves the list and copies a ready request for what the
    script missed, to paste into Claude Code (the page cannot reach the agent itself); reload the
    editor after the agent has written the file. The editor groups each label's fields by the step that uses them and hides those that
    do not apply. The **Labels checked** button in step 3 marks this step done (it writes

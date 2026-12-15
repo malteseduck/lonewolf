@@ -508,7 +508,7 @@ or the done file (`savedFor()`), with that row's count and setting; else from it
 (`whatOf()`, `lookOf()`; the owner, 2026-11-03). A setting
 or count the row lacks comes from `about/foe-scene.json` (`sceneFor()`, its name else its plain kind), and only an
 enemy with none there leaves the setting to the generator. The count is the row's, else the stored one, else the
-number the name starts with, else one; a plural-looking name ("Ambushers") stored nowhere asks for it (`countOf()`). Its Picture menu's **Ask Claude Code...** copies
+number the name starts with, else one; a plural-looking name ("Ambushers") stored nowhere asks for it (`countOf()`). Its Picture menu's **Ask the agent...** copies
 the step 7 agent prompt for one enemy (`pictureFor()` in `tools/admin/prompts.js`), to have its row proposed
 on this sheet, with a prompt written from the book; its top
 bar's "Prompt for N selected" copies one prompt for every card ticked Select, a row for each. A

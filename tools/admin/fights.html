@@ -97,7 +97,7 @@
   <select id="pick" aria-label="Book"></select>
   <span class="sum" id="sum"></span>
   <label class="only" id="only" hidden><input type="checkbox"> Show only these</label>
-  <span id="sel-bar" hidden><button id="sel-prompt" title="Copy one prompt for Claude Code for all the cards ticked: cheaper than one each, as the session reads step 7's procedure once (best kept to about 8)"></button> <button id="sel-agent" title="The same prompt, put in the agent drawer to send from there">Send to agent</button> <button id="sel-clear">Clear</button></span>
+  <span id="sel-bar" hidden><button id="sel-prompt" title="Copy one prompt for the agent for all the cards ticked: cheaper than one each, as the session reads step 7's procedure once (best kept to about 8)"></button> <button id="sel-agent" title="The same prompt, put in the agent drawer to send from there">Send to agent</button> <button id="sel-clear">Clear</button></span>
   <nav class="links" style="margin-left:auto"><a href="./">Dashboard</a></nav>
 </header>
 <p class="note">Every enemy with the picture the player would show, inked as in a fight (checklist step 7: look, change what you want, then mark it done on the dashboard). Drop a
@@ -272,7 +272,7 @@ async function render() {
     <b>${esc(f.name)}</b><small>section${f.secs.length > 1 ? 's' : ''} ${esc(f.secs.join(', '))}</small><small>${esc(f.from)}</small><small id="size${i}"></small>
     <small class="about${about(f.name) ? '' : ' unsaid'}">${esc(about(f.name) || 'not yet said what this enemy is')}</small>
     <div class="tools">${f.src ? '<button data-do="adjust">Adjust</button>' : ''}<button data-do="image" title="Copy a prompt for an image generator: its proposal row's description, count and setting when it has one, else its description here, in its stored setting">Prompt</button>
-      <details class="more"><summary>Picture</summary><div class="menu"><button data-do="choose">Choose file...</button><button data-do="address">By address...</button><button data-do="standin">Stand-in...</button><button data-do="prompt" title="Copy a prompt for Claude Code: other pictures for this enemy, and a prompt written from the book, on the proposal sheet">Ask Claude Code...</button><button data-do="agent" title="The same prompt, put in the agent drawer to send from there">Send to agent...</button>${ownFile(f) ? '<button data-do="link">Link...</button>' : ''}</div></details>
+      <details class="more"><summary>Picture</summary><div class="menu"><button data-do="choose">Choose file...</button><button data-do="address">By address...</button><button data-do="standin">Stand-in...</button><button data-do="prompt" title="Copy a prompt for the agent: other pictures for this enemy, and a prompt written from the book, on the proposal sheet">Ask the agent...</button><button data-do="agent" title="The same prompt, put in the agent drawer to send from there">Send to agent...</button>${ownFile(f) ? '<button data-do="link">Link...</button>' : ''}</div></details>
       <label class="sel" title="Tick several, then Prompt for them all at the top"><input type="checkbox" data-pick ${picked.has(f.name) ? 'checked' : ''}> Select</label></div></div>`).join('');
   // ink them one by one, so the page shows at once
   for (const [i, f] of foes.entries()) {
@@ -408,7 +408,7 @@ const promptFor = (foe) => pictureFor({ n: book.number, title: book.title, code,
 async function copyPrompt(foe) {
   if (!await copyText(promptFor(foe))) return;
   const n = [].concat(foe).length;
-  toast(`Prompt${n > 1 ? ` for ${n} enemies` : ''} copied: paste it into Claude Code`, 3000);
+  toast(`Prompt${n > 1 ? ` for ${n} enemies` : ''} copied: paste it into the agent`, 3000);
 }
 function agentPrompt(foe) {  // the agent drawer (ADR 0048): the prompt waits in its box for Send
   if (!window.lwAgent) return toast('The agent drawer did not load: reload the page', 5000);
@@ -425,7 +425,7 @@ async function copyImagePrompt(foe) {
   const scenes = await fetch('/about/foe-scene.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const scene = sceneFor(scenes, code, foe.name), setting = saved?.setting || scene?.setting || '';
   const what = whatOf(saved, scene, about(foe.name));
-  if (!what) return toast('Nothing yet says what this enemy is: use Ask Claude Code... in the Picture menu.', 5000);
+  if (!what) return toast('Nothing yet says what this enemy is: use Ask the agent... in the Picture menu.', 5000);
   let figures = countOf(foe.name, saved, scene);
   if (figures == null) {
     const a = await ask(`How many figures does the picture of ${foe.name} show?`, '1');

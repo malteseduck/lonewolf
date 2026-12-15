@@ -159,7 +159,7 @@ describe('one book', () => {
     await setup(withStages(book(1), { phrasings: stage('todo') }));
     await pickBook('01book1');
     expect($('#bookhead .nextup').textContent).toBe('Next: Phrasings →');
-    expect($('#bookhead .nextup').title).toBe('Claude Code: copy the prompt');
+    expect($('#bookhead .nextup').title).toBe('agent: copy the prompt');
   });
 
 

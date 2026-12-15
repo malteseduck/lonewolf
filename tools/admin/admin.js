@@ -23,7 +23,7 @@ const STAGES = [
   { id: 'ills', group: 'Pictures', label: 'Illustrations', kind: 'script', step: 9 },
 ];
 const SERIES = { kai: 'Kai', magnakai: 'Magnakai', 'grand master': 'Grand Master', 'new order': 'New Order' };
-const WHO = { agent: 'Claude Code: copy the prompt', owner: 'yours', script: 'a script' };
+const WHO = { agent: 'agent: copy the prompt', owner: 'yours', script: 'a script' };
 // the step each sheet belongs to; a page not here spans the books, and takes the work area alone
 const SHEET_STEP = { 'fights.html': 'pictures', 'proposals.html': 'pictures', 'items.html': 'items', 'ills.html': 'ills', 'map-editor': 'map' };
 // the sheets that are modules mounted into this page (ADR 0021); the others are still pages in the frame
@@ -293,7 +293,7 @@ $('#detail').addEventListener('click', async (e) => {
     if (!window.lwAgent) return toast('The agent drawer did not load: reload the page', 5000);
     return window.lwAgent.put(PROMPTS[a.key](a.b), { onEnd: () => { toast(`The agent finished: status reloaded`, 5000); load(); } });
   }
-  if (a.t === 'prompt') return copy(PROMPTS[a.key](a.b), 'Prompt copied: paste it into Claude Code');
+  if (a.t === 'prompt') return copy(PROMPTS[a.key](a.b), 'Prompt copied: paste it into the agent');
   if (a.t === 'map') return openMap(a.b, a.step);
   if (a.t === 'sheet') return openSheet(a.b);
   if (a.t === 'proposals') return openProposals(a.b);
